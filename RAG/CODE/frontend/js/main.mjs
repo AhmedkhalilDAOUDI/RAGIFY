@@ -1,4 +1,5 @@
 import { initStory } from './story.mjs';
+import { initShelf } from './shelf.mjs';
 import { applyI18n, getLang, mountLangSwitch, t } from './i18n.mjs';
 import './i18n-workspace.mjs';
 import { apiRequest, mapApiError } from './api.mjs';
@@ -23,6 +24,7 @@ let busy = false;
 document.documentElement.lang = getLang();
 applyI18n();
 mountLangSwitch(document.querySelector('[data-lang-switch]'));
+initShelf(document.querySelector('[data-shelf]'));
 initStory($('hero-canvas'));
 const logos = [...document.querySelectorAll('[data-logo]')].map(mountLogo);
 const graph = mountGraph($('graph-view'), {
