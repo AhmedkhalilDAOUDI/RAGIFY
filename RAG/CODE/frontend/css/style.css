@@ -297,9 +297,9 @@ body:has(#landing[hidden]) .bar {
 
 /* ---------- Landing: hero ---------- */
 
-/* A tall scroll track; .hero-pin stays in view while the canvas plays the five story stages. */
+/* A tall scroll track; .hero-pin stays in view while the canvas plays the ten story stages. */
 .hero {
-  height: 520vh;
+  height: 900vh;
   position: relative;
 }
 
@@ -310,8 +310,8 @@ body:has(#landing[hidden]) .bar {
   width: var(--page);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: 40px;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 32px;
   align-items: center;
   overflow: hidden;
 }
@@ -347,7 +347,7 @@ body:has(#landing[hidden]) .bar {
 
 .hero-art {
   position: relative;
-  height: min(640px, calc(100vh - 140px));
+  height: min(700px, calc(100vh - 120px));
   min-width: 0;
 }
 
@@ -397,11 +397,11 @@ body:has(#landing[hidden]) .bar {
 .story::after {
   background: var(--blue);
   transform-origin: top;
-  transform: scaleY(clamp(0, calc((var(--story, 0) - 0.08) / 0.92), 1));
+  transform: scaleY(clamp(0, calc((var(--story, 0) - 0.05) / 0.95), 1));
 }
 
 .story li + li {
-  margin-top: 6px;
+  margin-top: 2px;
 }
 
 .story button {
@@ -413,9 +413,9 @@ body:has(#landing[hidden]) .bar {
   border: 0;
   background: none;
   text-align: left;
-  font-size: clamp(22px, 2.2vw, 30px);
+  font-size: clamp(17px, 1.6vw, 22px);
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   color: var(--faint);
   transition: color 0.3s var(--ease-out);
 }
@@ -430,7 +430,7 @@ body:has(#landing[hidden]) .bar {
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
   color: var(--faint);
-  min-width: 1ch;
+  min-width: 2ch;
 }
 
 .story .active .story-n {
@@ -440,10 +440,10 @@ body:has(#landing[hidden]) .bar {
 .story p {
   display: grid;
   max-width: 44ch;
-  margin-left: calc(1ch + 14px);
+  margin-left: calc(2ch + 14px);
   color: var(--slate);
-  font-size: 17px;
-  line-height: 1.6;
+  font-size: 16px;
+  line-height: 1.55;
   max-height: 0;
   opacity: 0;
   overflow: hidden;
@@ -457,32 +457,19 @@ body:has(#landing[hidden]) .bar {
   margin-bottom: 12px;
 }
 
-.story-labels {
+.story-tip {
   position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: clamp(0, calc((var(--answer, 0) - 0.75) * 4), 1);
-}
-
-.story-labels [data-rank] {
-  position: absolute;
-  transform: translateY(-50%);
-  padding: 0 5px;
-  border-radius: 3px;
-  background: var(--marker-soft);
-  box-shadow: inset 0 -2px 0 var(--marker);
-  font-size: 12px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.story-question {
-  position: absolute;
-  transform: translateY(-50%);
+  z-index: 2;
+  max-width: 280px;
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 6px 20px rgba(22, 32, 44, 0.08);
   font-size: 13px;
-  font-weight: 600;
-  color: var(--blue);
-  white-space: nowrap;
+  line-height: 1.45;
+  color: var(--ink);
+  pointer-events: none;
 }
 
 .scroll-hint {
@@ -1748,39 +1735,53 @@ html {
     transition-duration: 0.01ms !important;
   }
 
-  /* No animation, so no scroll track: the hero shows the final graph frame in place. */
+  /* No animation, so no scroll track: the rail picks a stage and the canvas shows its final frame. */
   .hero {
     height: auto;
   }
 
-  .hero-pin {
+  .hero-pin.reduced {
     position: static;
     height: auto;
-    min-height: 620px;
+    min-height: 680px;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    grid-template-rows: auto auto;
+    padding: 48px 0;
   }
 
-  .hero-pin[data-stage="all"] .hero-copy, .hero-pin[data-stage="all"] .story {
+  .hero-pin.reduced .hero-copy, .hero-pin.reduced .story {
     grid-area: auto;
+    grid-column: 1;
     opacity: 1;
     transform: none;
     pointer-events: auto;
   }
 
-  .hero-pin {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    padding: 48px 0;
-  }
-
-  .hero-pin .story {
-    grid-column: 1;
-  }
-
-  .hero-pin .hero-art {
+  .hero-pin.reduced .hero-art {
     grid-column: 2;
     grid-row: 1 / span 2;
   }
 
-  .story::after, .scroll-hint, .story-labels {
+  .story::after, .scroll-hint {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (max-width: 900px) {
+  .hero-pin.reduced {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 360px;
+    min-height: 0;
+  }
+
+  .hero-pin.reduced .hero-art {
+    grid-column: 1;
+    grid-row: auto;
+    height: 360px;
+  }
+
+  /* Every step stays reachable without scroll-driven stages. */
+  .hero-pin.reduced .story li:not(.active) {
+    display: block;
   }
 }

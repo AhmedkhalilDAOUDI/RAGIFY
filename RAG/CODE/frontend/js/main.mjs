@@ -1,4 +1,4 @@
-import { initHero } from './hero.js';
+import { initStory } from './story.mjs';
 import { apiRequest, mapApiError } from './api.mjs';
 import { createSSEParser } from './sse.mjs';
 import { tokenizeCitations } from './citations.mjs';
@@ -18,7 +18,7 @@ let registerMode = false;
 let pendingDelete = null;
 let busy = false;
 
-initHero($('hero-canvas'));
+initStory($('hero-canvas'));
 const logos = [...document.querySelectorAll('[data-logo]')].map(mountLogo);
 const graph = mountGraph($('graph-view'), {
   request: path => apiRequest(path, { token }),

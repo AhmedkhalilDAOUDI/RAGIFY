@@ -106,15 +106,28 @@ test('research formatters handle missing and odd values', () => {
   assert.equal(passageText(undefined), '');
 });
 
-test('story stages follow the scroll track and the retrieved set is graph-connected', async () => {
-  const { stageAt, STAGES, DIRECT, EXPANDED } = await import('../js/hero.js');
+test('story stages and the worked example are consistent with what the rail says', async () => {
+  const story = await import('../js/story.mjs');
+  const { stageAt, stageStart, STAGE_COUNT, CHUNKS, QUERY, RADIUS, DENSE, SPARSE, TERMS, HYBRID, GRAPH, FUSION, RERANK, KEPT, PATH, ENTITIES, RELATIONS, ANSWER } = story;
   assert.equal(stageAt(0), 0);
-  assert.equal(stageAt(STAGES[1]), 1);
-  assert.equal(stageAt(.7), 4);
-  assert.equal(stageAt(1), 5);
-  assert.equal(DIRECT.length, 5);
-  assert.equal(EXPANDED.length, 3);
-  assert.equal(new Set([...DIRECT, ...EXPANDED]).size, 8, 'eight distinct context passages, as the copy says');
+  assert.equal(stageAt(stageStart(1)), 1);
+  assert.equal(stageAt(stageStart(7) + .01), 7);
+  assert.equal(stageAt(1), STAGE_COUNT);
+  const near = CHUNKS.filter(c => Math.hypot(c.x - QUERY.x, c.y - QUERY.y) <= RADIUS).map(c => c.i);
+  assert.deepEqual([...DENSE].sort(), near.sort(), 'dense hits are exactly the points inside the search ring');
+  for (const term of TERMS) for (const c of CHUNKS) assert.equal(SPARSE[term].includes(c.i), c.text.toLowerCase().includes(term.toLowerCase()));
+  assert.deepEqual(HYBRID, [1, 0, 2, 5, 11], 'reciprocal rank fusion of the dense and keyword rankings');
+  assert.ok(GRAPH.every(i => !HYBRID.includes(i)), 'graph expansion adds passages the searches missed');
+  assert.deepEqual(RERANK.map(([i]) => i).sort(), [...FUSION].sort(), 'the reranker scores every candidate');
+  assert.ok(RERANK.every(([, s], n) => n === 0 || s <= RERANK[n - 1][1]));
+  assert.ok(KEPT.every(i => FUSION.includes(i)));
+  const linked = (a, b) => (a.chunk != null ? ENTITIES[b.entity].from.includes(a.chunk)
+    : b.chunk != null ? ENTITIES[a.entity].from.includes(b.chunk)
+      : RELATIONS.some(([x, y]) => (x === a.entity && y === b.entity) || (x === b.entity && y === a.entity)));
+  PATH.slice(1).forEach((node, k) => assert.ok(linked(PATH[k], node), `path step ${k} follows a real link`));
+  assert.equal(PATH.at(-1).chunk, GRAPH[0]);
+  for (const entity of ENTITIES) for (const i of entity.from) assert.ok(CHUNKS[i].text.includes(entity.name.split(' ')[0]), `${entity.name} is stated in #${i + 1}`);
+  assert.deepEqual(ANSWER.filter(([, n]) => n).map(([, n]) => n), KEPT.map((_, k) => k + 1), 'the answer cites every kept passage');
 });
 
 test('graph layout separates nodes, pulls linked nodes together and keeps pinned nodes still', async () => {

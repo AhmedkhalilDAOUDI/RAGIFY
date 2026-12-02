@@ -43,24 +43,29 @@
           </div>
         </div>
         <ol class="story" aria-label="How an answer is built">
-          <li><button type="button"><span class="story-n">1</span>Split</button>
-            <p>Each document is cut into passages that keep their headings and page numbers, so every answer can point back to its exact place.</p></li>
-          <li><button type="button"><span class="story-n">2</span>Embed</button>
-            <p>Every passage becomes a vector. Passages that mean similar things land close together, even when they use different words.</p></li>
-          <li><button type="button"><span class="story-n">3</span>Link</button>
-            <p>A language model names the people, organisations and places in each passage and the relations between them. Together they form a knowledge graph.</p></li>
-          <li><button type="button"><span class="story-n">4</span>Retrieve</button>
-            <p>Your question finds the passages closest in meaning and wording, then follows graph links to related passages that a plain search would miss.</p></li>
-          <li><button type="button"><span class="story-n">5</span>Answer</button>
-            <p>A reranker keeps the best eight. They are the only context the model sees, and each sentence it writes cites the passage it came from.</p></li>
+          <li><button type="button"><span class="story-n">1</span>Upload</button>
+            <p>Add PDFs, Word files and notes. RAGIFY extracts their text; scanned pages are read with OCR.</p></li>
+          <li><button type="button"><span class="story-n">2</span>Split</button>
+            <p>Each document is cut into passages. Every passage remembers its document, heading and page, so an answer can point back to the exact place.</p></li>
+          <li><button type="button"><span class="story-n">3</span>Embed</button>
+            <p>An embedding model turns each passage into a vector, a list of 2,048 numbers that encodes its meaning. Passages about the same thing land close together.</p></li>
+          <li><button type="button"><span class="story-n">4</span>Index</button>
+            <p>Vectors go into a Neo4j vector index for search by meaning. Words go into a keyword index (BM25) for exact terms.</p></li>
+          <li><button type="button"><span class="story-n">5</span>Link</button>
+            <p>A language model reads every passage, names its entities and the relations between them, and links each fact to the passage it came from. Together they form a knowledge graph.</p></li>
+          <li><button type="button"><span class="story-n">6</span>Ask</button>
+            <p>Your question is embedded with the same model, so it lands in the same space as the passages.</p></li>
+          <li><button type="button"><span class="story-n">7</span>Search</button>
+            <p>Hybrid search takes the passages nearest in meaning and the passages that share the question’s keywords, then merges both rankings.</p></li>
+          <li><button type="button"><span class="story-n">8</span>Expand</button>
+            <p>GraphRAG follows entities in the results through the graph to passages a search would miss: here, the contract clause about late shipments.</p></li>
+          <li><button type="button"><span class="story-n">9</span>Rerank</button>
+            <p>A reranking model scores every candidate against the question. Only the best are kept: three here, eight by default.</p></li>
+          <li><button type="button"><span class="story-n">10</span>Answer</button>
+            <p>The model writes the answer from the kept passages only and cites each one. In the workspace, every citation opens its source.</p></li>
         </ol>
-        <div class="hero-art" role="img" aria-label="Document fragments gathering into clusters, then linking into a knowledge graph as the page scrolls">
+        <div class="hero-art" role="img" aria-label="A worked example: three documents are split into passages, embedded, indexed and linked into a graph; a question retrieves, expands and reranks passages, and the answer cites three of them">
           <canvas id="hero-canvas"></canvas>
-          <div class="story-labels" aria-hidden="true">
-            <span class="story-question">Your question</span>
-            <span data-rank="0">[1]</span><span data-rank="1">[2]</span><span data-rank="2">[3]</span><span data-rank="3">[4]</span>
-            <span data-rank="4">[5]</span><span data-rank="5">[6]</span><span data-rank="6">[7]</span><span data-rank="7">[8]</span>
-          </div>
           <p class="scroll-hint" aria-hidden="true">Scroll to see how an answer is built</p>
         </div>
       </div>
