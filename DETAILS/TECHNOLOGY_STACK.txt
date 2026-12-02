@@ -1,0 +1,64 @@
+RAGIFY — TECHNOLOGY STACK (Phase 1 draft)
+=========================================
+Status: extracted from the project specification image and cross-checked by an independent second extraction.
+Versions are filled in when dependencies are pinned; "[TO VERIFY]" marks unconfirmed facts.
+
+1. SOURCE OF THE SPECIFICATION
+------------------------------
+File: image-1796220487598.png (project root, original user file, unmodified).
+It is a two-part project brief from the institution (EHTP logo visible), in French:
+
+  Intitulé (title):  Knowledge Graph + LLM
+  Résumé (summary):  build an intelligent knowledge-management platform based on a Knowledge Graph
+                     enriched by an LLM. The system must be able to:
+                       - automatically collect the organisation's knowledge
+                       - build a knowledge graph
+                       - identify relations between concepts
+                       - answer complex questions in natural language
+                       - explain its answers from the graph
+                       - identify the experts of a domain
+                       - recommend similar documents, procedures or projects
+                     "Unlike a classic RAG system, the platform will exploit the relations between
+                     pieces of knowledge to improve answer quality."
+  Missions:          extract knowledge from documents; build the knowledge graph automatically;
+                     answer complex questions; identify domain experts; visualise relations between concepts
+  Technologies & Outils: LLM, RAG, LangGraph, GraphRAG, OCR, Neo4j, Docker
+  Dataset:           Document d'entreprise (company documents)
+
+2. TECHNOLOGIES SPECIFIED IN THE IMAGE
+--------------------------------------
+#  Technology  Category                 Role in RAGIFY (proposed)                                  Executes
+1  LLM         Neural model             Answer generation, entity/relation extraction for the graph,
+                                        query rewriting; LLM-as-judge for evaluation               NVIDIA NIM (hosted)
+2  RAG         Architecture pattern     Retrieve evidence from indexed documents, then generate a
+                                        grounded, cited answer                                     RAGIFY backend + NIM
+3  LangGraph   Orchestration framework  Stateful graph of pipeline steps (rewrite -> retrieve ->
+                                        rerank -> graph-expand -> generate -> check) with explicit
+                                        state, branching and inspectable intermediate results      Backend (CPU)
+4  GraphRAG    Retrieval method         Use knowledge-graph structure (entities, relations,
+                                        communities) in retrieval, beyond flat chunk similarity    Backend + Neo4j + NIM
+5  OCR         Document processing      Text from scanned pages/images                             NVIDIA NIM (nemotron-ocr-v1)
+6  Neo4j       Graph database           Stores documents, chunks, entities, relations; vector index
+                                        (dense retrieval); full-text index (lexical retrieval);
+                                        graph traversal (GraphRAG)                                 Docker container
+7  Docker      Deployment/runtime       Reproducible containers for Neo4j, backend, frontend       Dev Mac / CPU server
+
+3. TECHNOLOGIES INTRODUCED DURING DEVELOPMENT (not in the image)
+----------------------------------------------------------------
+Technology             Why needed                                               Status
+NVIDIA NIM hosted APIs  Mandatory hosted inference (directive section 9)         Verified live (DETAILS/NVIDIA_NIM_MODELS.txt)
+Python 3.11+           Backend, pipeline, evaluation (LangGraph is Python-first) Chosen
+httpx                  HTTP client for NIM APIs (timeouts, retries)              In progress (task p1-nim)
+uv                     Dependency and environment management                     Installed
+pytest (+ respx)       Automated tests, mocked HTTP                              In use
+Backend web framework  REST + streaming API                                      To decide (FastAPI is the leading candidate)
+Frontend framework     Web interface (directive section 16)                      To decide
+Document parsers       PDF / DOCX / Markdown / TXT text extraction               To decide
+BM25 implementation    Lexical retrieval                                         To decide (Neo4j full-text vs dedicated)
+Evaluation tooling     Retrieval + generation metrics                            To decide
+
+4. NOT USED, AND WHY
+--------------------
+Tesseract OCR: installed on the development Mac, but it runs a local LSTM neural network, which the
+hosted-inference requirement forbids. Hosted nvidia/nemotron-ocr-v1 is used instead (verified).
+Any local model runtime (Ollama, LM Studio, local Hugging Face models, self-hosted NIM containers): forbidden.

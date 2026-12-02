@@ -1,0 +1,78 @@
+{
+ "nvidia/nemotron-3.5-lightning-30b-a3b": {
+  "status": 200,
+  "latency_s": 2.88,
+  "content": "Embeddings are stored in Neo4j. [1]",
+  "has_reasoning": true,
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 66,
+   "completion_tokens": 389,
+   "total_tokens": 455,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 375
+   }
+  }
+ },
+ "nvidia/nemotron-3.5-super-vl-120b-a12b": {
+  "status": 200,
+  "latency_s": 1.19,
+  "content": "Neo4j [1]",
+  "has_reasoning": true,
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 66,
+   "completion_tokens": 106,
+   "total_tokens": 172,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 97
+   }
+  }
+ },
+ "mistralai/mistral-large-4-1t-a52b": {
+  "status": 200,
+  "latency_s": 114.7,
+  "content": "Embeddings are stored in Neo4j [1].",
+  "has_reasoning": true,
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 64,
+   "completion_tokens": 161,
+   "total_tokens": 225,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 149
+   }
+  }
+ },
+ "nvidia/nemotron-3.5-bolt-e4b": {
+  "status": 200,
+  "latency_s": 0.37,
+  "content": "Neo4j [1]",
+  "has_reasoning": false,
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 60,
+   "completion_tokens": 7,
+   "total_tokens": 67,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  }
+ },
+ "z-ai/glm-5.3-flash": {
+  "error": "The read operation timed out",
+  "latency_s": 120.14
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "nvidia/nemoretriever-ocr-v1": {
+  "status": 410,
+  "body": "{\"type\":\"about:blank\",\"title\":\"Gone\",\"status\":410,\"detail\":\"This endpoint has reached its end of life on 2026-05-18T00:00:00Z and is no longer available.\"}\n"
+ },
+ "nvidia/nemotron-ocr-v1": {
+  "status": 200,
+  "latency_s": 0.41,
+  "sample": "{\"data\":[{\"index\":0,\"text_detections\":[{\"text_prediction\":{\"text\":\"\u0627\u0644\u0639\u0645\u0648\u0645\u064a\u0629\",\"confidence\":0.9900211095809937},\"bounding_box\":{\"points\":[{\"x\":0.2891300618648529,\"y\":0.20151446759700775},{\"x\":0.46720531582832336,\"y\":0.20151446759700775},{\"x\":0.46720531582832336,\"y\":0.41444048285484314},{\"x\":0.28913006"
+ },
+ "baidu/paddleocr": {
+  "status": 200,
+  "latency_s": 0.4,
+  "sample": "{\"data\":[{\"index\":0,\"text_detections\":[{\"text_prediction\":{\"text\":\"iog ooJI JLoW iy iwJI i wj3 oJ\",\"confidence\":0.7404134273529053},\"bounding_box\":{\"points\":[{\"x\":0.29375,\"y\":0.2068345323741007},{\"x\":0.9979166666666667,\"y\":0.19334532374100719},{\"x\":0.9979166666666667,\"y\":0.39118705035971224},{\"x\":0."
+ },
+ "nvidia/nemoretriever-page-elements-v2": {
+  "status": 410,
+  "body": "{\"type\":\"about:blank\",\"title\":\"Gone\",\"status\":410,\"detail\":\"This endpoint has reached its end of life on 2026-08-25T09:00:00Z and is no longer available.\"}\n"
+ },
+ "nvidia/nemotron-parse": {
+  "status": 404,
+  "body": "404 page not found\n"
+ }
+}

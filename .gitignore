@@ -1,0 +1,14 @@
+.DS_Store
+__pycache__/
+.venv/
+.env
+*.env
+
+# Downloaded papers: arXiv default licence does not allow redistribution
+RESEARCH PAPERS/Papers/*.pdf
+
+# evaluation datasets (not redistributed)
+EXPERIMENTS/data/
+
+# Local test account credentials (never commit)
+LOCAL_TEST_ACCOUNT.md

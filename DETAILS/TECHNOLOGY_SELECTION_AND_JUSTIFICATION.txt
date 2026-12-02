@@ -1,0 +1,110 @@
+RAGIFY — TECHNOLOGY SELECTION AND JUSTIFICATION (Phase 1)
+==========================================================
+For each technology: origin (S = specified in the user's image, I = introduced), purpose, position,
+input/output, execution location, why needed, why selected, alternatives, communication, effect of
+removal, official documentation, literature, implementation location. Literature references are
+provisional until verified in the Phase 2 bibliography (RESEARCH PAPERS/REFERENCES.bib).
+
+-----------------------------------------------------------------------------------------------
+1. NEO4J (S) — graph database with vector index
+-----------------------------------------------------------------------------------------------
+Version: neo4j:2026.10.2 Community (Docker). Category: database.
+Purpose: store documents, chunks, embeddings, entities and relations; serve vector search and
+graph traversal. Position: end of indexing; dense retrieval and graph expansion at query time.
+Input: nodes/relationships/properties via Cypher over Bolt. Output: ranked nodes with scores.
+Runs in: Docker container (dev Mac, later CPU host).
+Why needed: the specification is a knowledge-graph platform; relations between knowledge items are
+the stated differentiator from "classic RAG".
+Why selected: specified; also provides HNSW vector indexes (1–4096 dims, cosine) in Community
+Edition, so one store keeps chunk IDs consistent across dense and graph retrieval.
+Alternatives: separate vector DB (Qdrant, pgvector) + graph DB — rejected (duplication, extra
+service on 8 GB RAM, not specified). Neo4j Lucene full-text for BM25 — kept only as an extra
+baseline because its scoring parameters are not documented (see BM25).
+If removed: no knowledge graph, no GraphRAG, no persistent vector index.
+Docs: https://neo4j.com/docs/cypher-manual/current/indexes/search-indexes/vector-indexes/
+      https://neo4j.com/docs/cypher-manual/current/indexes/search-indexes/full-text-indexes/
+      https://neo4j.com/docs/operations-manual/current/docker/introduction/
+Literature: Malkov & Yashunin, HNSW (IEEE TPAMI) [verify in Phase 2].
+Implementation: RAG/CODE/configs (compose), RAG/CODE/retrieval (planned).
+
+-----------------------------------------------------------------------------------------------
+2. NVIDIA NIM HOSTED INFERENCE (I, mandatory)
+-----------------------------------------------------------------------------------------------
+Purpose: run every neural model remotely so RAGIFY needs no local GPU or model weights.
+Endpoints (verified live): integrate.api.nvidia.com/v1 (OpenAI-compatible chat/embeddings),
+ai.api.nvidia.com/v1/retrieval/{model}/reranking, ai.api.nvidia.com/v1/cv/{model} (OCR).
+Input/Output: HTTPS JSON with bearer token -> JSON. Runs on: NVIDIA infrastructure.
+Why selected: user requirement; key verified on 2026-12-02.
+Alternatives: local inference (forbidden), other hosted providers (need approval).
+If removed: no embeddings, reranking, generation or OCR.
+Implementation: RAG/CODE/backend/nim/ (task p1-nim). Model matrix: DETAILS/NVIDIA_NIM_MODELS.txt.
+
+-----------------------------------------------------------------------------------------------
+3. LLM (S) — generation, graph extraction, query rewriting
+-----------------------------------------------------------------------------------------------
+Provisional: nvidia/nemotron-3.5-super-vl-120b-a12b (correct cited answer in 1.19 s in a single
+probe). Candidates: nemotron-3.5-lightning-30b-a3b, nemotron-3.5-bolt-e4b (fastest, no reasoning
+tokens), mistral-large-4 (slow: 114.7 s). Final choice by generation experiments, not size.
+Input: system + user messages with numbered context. Output: answer text, usage incl. reasoning tokens.
+Literature: Lewis et al. 2020, Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks
+(NeurIPS) [verify].
+
+-----------------------------------------------------------------------------------------------
+4. EMBEDDING MODEL (I) — nvidia/nemotron-3.5-embed-1b
+-----------------------------------------------------------------------------------------------
+Output 2048-d vectors (verified). Documents: input_type=passage; questions: input_type=query, same
+model. The 8B model (4096-d) is an experimental alternative. Model id is stored with the index;
+changing it requires reindexing. Literature: Karpukhin et al. 2020 (DPR); Reimers & Gurevych 2019
+(Sentence-BERT) [verify].
+
+-----------------------------------------------------------------------------------------------
+5. RERANKER (I) — nvidia/nemotron-3.5-rerank-1b
+-----------------------------------------------------------------------------------------------
+Cross-encoder scoring of (query, passage) pairs after first-stage retrieval; returns logits
+(verified). If removed: hybrid ranking only (an experimental condition). Literature: Nogueira & Cho
+2019 (BERT passage re-ranking) [verify].
+
+-----------------------------------------------------------------------------------------------
+6. BM25 (I) — implemented in the backend
+-----------------------------------------------------------------------------------------------
+Lexical relevance from term frequency, inverse document frequency and length normalisation with
+explicit k1 and b. Own implementation so every score shown in research mode and in the report is
+traceable and its parameters documented. Literature: Robertson & Zaragoza 2009, The Probabilistic
+Relevance Framework: BM25 and Beyond [verify]. Implementation: RAG/CODE/retrieval (planned).
+
+-----------------------------------------------------------------------------------------------
+7. RECIPROCAL RANK FUSION (I)
+-----------------------------------------------------------------------------------------------
+score(d) = sum over lists of 1/(k + rank(d)); merges dense and BM25 rankings without score
+calibration. Literature: Cormack, Clarke & Büttcher 2009 (SIGIR) [verify].
+
+-----------------------------------------------------------------------------------------------
+8. LANGGRAPH (S)
+-----------------------------------------------------------------------------------------------
+Explicit state graph for the query pipeline (rewrite, retrieve, fuse, rerank, expand, generate,
+check). Gives inspectable intermediate state for research mode and conditional branches (e.g.
+insufficient evidence). Docs: https://langchain-ai.github.io/langgraph/concepts/low_level/
+Alternative: plain Python functions (simpler, but loses the specified framework).
+
+-----------------------------------------------------------------------------------------------
+9. GRAPHRAG (S)
+-----------------------------------------------------------------------------------------------
+Approach, not a library: LLM-extracted entities/relations stored in Neo4j with provenance links to
+chunks; retrieval expands from entities of top chunks to related chunks. Evaluated as condition 6
+(proposed D-004). Literature: Edge et al. 2024, From Local to Global: A Graph RAG Approach to
+Query-Focused Summarization (arXiv preprint) [verify].
+
+-----------------------------------------------------------------------------------------------
+10. OCR (S) — engine: nvidia/nemotron-ocr-v1 (hosted)
+-----------------------------------------------------------------------------------------------
+Only for pages without a text layer. Verified live (0.41 s; read Arabic logo text with confidence
+0.99; baidu/paddleocr was less accurate on the same image). Tesseract rejected: local LSTM neural
+inference (D-003). Tesseract --oem 0 (legacy, non-neural) remains a possible fallback; not
+needed while hosted OCR works.
+
+-----------------------------------------------------------------------------------------------
+11. DOCKER (S); 12. PYTHON + FASTAPI (I, D-007); 13. httpx, pytest, respx, uv (I)
+-----------------------------------------------------------------------------------------------
+Docker: reproducible Neo4j/backend/frontend services. FastAPI: typed validation, async, SSE.
+httpx: timeouts and streaming for NIM. pytest/respx: deterministic mocked tests. uv: reproducible
+environments without touching the system Python.

@@ -1,0 +1,73 @@
+# RAGIFY
+
+Question answering over your own documents, with every answer linked to the passages it was written from.
+RAGIFY indexes PDF, Word, Markdown and text files, builds a Neo4j knowledge graph of the entities and relations
+they mention, and compares six retrieval strategies, from keyword search to GraphRAG.
+
+Executive Master in Data Engineering (PFE), EHTP, 2025–2026. Student: Daoudi Ahmed Khalil.
+Supervisor: Dr. Abdelali El Bouchti.
+
+## What it does
+
+- **Ingestion**: PDF, DOCX, MD and TXT up to 25 MB; scanned pages go through hosted OCR. Documents are split into
+  passages that keep their section headings and page numbers. Duplicate uploads are detected.
+- **Indexing**: passages are embedded and stored in a Neo4j vector index; a BM25 index is kept per user. A language
+  model extracts entities and relations from each passage into an owner-scoped knowledge graph, with each fact
+  linked to the passage that states it.
+- **Six retrieval modes**: GraphRAG (hybrid search, graph expansion, reranking), hybrid with reranking, hybrid
+  (reciprocal rank fusion), dense, sparse (BM25), and an LLM-only baseline.
+- **Grounded answers**: the model sees only the selected passages and cites them; citations are validated and the
+  answer streams over server-sent events. When the passages do not support an answer, it says so.
+- **Research mode**: every ranking, score, dropped passage and timing behind an answer.
+- **Web app**: accounts, document library, chat with clickable citations, an interactive knowledge-graph explorer,
+  and a floating assistant on every page.
+- **Evaluation harness**: MultiHop-RAG loader, resumable indexer, retrieval and generation runs, metrics and report
+  (protocol in `EXPERIMENTS/PROTOCOL.md`).
+
+All models are called through NVIDIA NIM APIs from the server; no model runs locally and no key reaches the browser.
+
+## Layout
+
+```
+RAG/CODE/
+  backend/        FastAPI app, accounts, rate limits, NIM client
+  ingestion/      validation and parsing (PDF, DOCX, MD, TXT, OCR)
+  preprocessing/  normalisation and chunking strategies
+  retrieval/      Neo4j store, BM25, fusion, knowledge-graph store
+  graph/          entity and relation extraction
+  generation/     context selection, prompts, citations, streaming
+  pipeline/       retrieval graph (LangGraph) and the six modes
+  evaluation/     dataset loader, indexer, run and report CLIs
+  frontend/       static web app (no build step)
+  tests/          unit, API and Neo4j integration tests
+  configs/        docker-compose for Neo4j
+docs/             architecture, decisions, technology matrix
+DETAILS/          technology stack, model selection, NIM model notes
+EXPERIMENTS/      datasets, protocol, results
+RESEARCH PAPERS/  verified bibliography
+```
+
+## Run locally
+
+Requirements: Python 3.11+, [uv](https://docs.astral.sh/uv/), Docker (for Neo4j), an NVIDIA API key.
+
+```bash
+cp .env.example .env            # fill in the NVIDIA key and a Neo4j password
+docker compose --env-file .env -f RAG/CODE/configs/docker-compose.yml up -d
+RAG/CODE/scripts/serve.sh       # http://127.0.0.1:8000
+```
+
+Self-registration is off by default. Set `RAGIFY_ALLOW_REGISTRATION=true` in `.env` to create accounts from the
+sign-in dialog. Other settings (session length, upload size, rate limits, allowed origins) are read from
+`RAGIFY_*` variables in `RAG/CODE/backend/api/settings.py`.
+
+## Tests
+
+```bash
+RAG/CODE/scripts/test.sh                      # Python suite; Neo4j tests run when NEO4J_* is set
+node --test RAG/CODE/frontend/tests/          # frontend logic
+```
+
+## Data
+
+Datasets are not included. MultiHop-RAG (ODC-BY) is downloaded separately; see `EXPERIMENTS/DATASETS.md`.

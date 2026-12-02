@@ -1,0 +1,1222 @@
+{
+ "vaswani2017attention": {
+  "paperId": "204e3073870fae3d05bcbc2f6a8e263d9b72e776",
+  "externalIds": {
+   "MAG": "2963403868",
+   "DBLP": "journals/corr/VaswaniSPUJGKP17",
+   "ArXiv": "1706.03762",
+   "DOI": "10.48550/arXiv.1706.03762",
+   "CorpusId": 13756489
+  },
+  "publicationVenue": {
+   "id": "d9720b90-d60b-48bc-9df8-87a30b9a60dd",
+   "name": "Neural Information Processing Systems",
+   "type": "conference",
+   "alternate_names": [
+    "Neural Inf Process Syst",
+    "NeurIPS",
+    "NIPS"
+   ],
+   "url": "http://neurips.cc/"
+  },
+  "title": "Attention is All you Need",
+  "venue": "Neural Information Processing Systems",
+  "year": 2017,
+  "isOpenAccess": true,
+  "openAccessPdf": {
+   "url": "https://arxiv.org/pdf/1706.03762",
+   "status": "CLOSED",
+   "license": null
+  },
+  "publicationTypes": [
+   "JournalArticle",
+   "Conference"
+  ],
+  "publicationDate": "2017-06-12",
+  "journal": {
+   "pages": "5998-6008"
+  },
+  "authors": [
+   {
+    "authorId": "40348417",
+    "name": "Ashish Vaswani"
+   },
+   {
+    "authorId": "1846258",
+    "name": "Noam Shazeer"
+   },
+   {
+    "authorId": "3877127",
+    "name": "N. Parmar"
+   },
+   {
+    "authorId": "39328010",
+    "name": "J. Uszkoreit"
+   },
+   {
+    "authorId": "145024664",
+    "name": "L. Jones"
+   },
+   {
+    "authorId": "19177000",
+    "name": "Aidan N. Gomez"
+   },
+   {
+    "authorId": "40527594",
+    "name": "L. Kaiser"
+   },
+   {
+    "authorId": "3443442",
+    "name": "I. Polosukhin"
+   }
+  ],
+  "_id": "ARXIV:1706.03762",
+  "_category": "foundational"
+ },
+ "lewis2020rag": {
+  "paperId": "659bf9ce7175e1ec266ff54359e2bd76e0b7ff31",
+  "externalIds": {
+   "MAG": "3027879771",
+   "DBLP": "conf/nips/LewisPPPKGKLYR020",
+   "ArXiv": "2005.11401",
+   "DOI": "10.48550/arXiv.2005.11401",
+   "CorpusId": 218869575
+  },
+  "publicationVenue": {
+   "id": "d9720b90-d60b-48bc-9df8-87a30b9a60dd",
+   "name": "Neural Information Processing Systems",
+   "type": "conference",
+   "alternate_names": [
+    "Neural Inf Process Syst",
+    "NeurIPS",
+    "NIPS"
+   ],
+   "url": "http://neurips.cc/"
+  },
+  "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+  "venue": "Neural Information Processing Systems",
+  "year": 2020,
+  "isOpenAccess": false,
+  "openAccessPdf": {
+   "url": "",
+   "status": null,
+   "license": null
+  },
+  "publicationTypes": [
+   "JournalArticle"
+  ],
+  "publicationDate": "2020-05-22",
+  "journal": {
+   "name": "ArXiv",
+   "volume": "abs/2005.11401"
+  },
+  "authors": [
+   {
+    "authorId": "145222654",
+    "name": "Patrick Lewis"
+   },
+   {
+    "authorId": "3439053",
+    "name": "Ethan Perez"
+   },
+   {
+    "authorId": "120174856",
+    "name": "Aleksandra Piktus"
+   },
+   {
+    "authorId": "40052301",
+    "name": "F. Petroni"
+   },
+   {
+    "authorId": "2067091563",
+    "name": "Vladimir Karpukhin"
+   },
+   {
+    "authorId": "2519247661",
+    "name": "Naman Goyal"
+   },
+   {
+    "authorId": "3373807",
+    "name": "Heinrich Küttler"
+   },
+   {
+    "authorId": "35084211",
+    "name": "M. Lewis"
+   },
+   {
+    "authorId": "144105277",
+    "name": "Wen-tau Yih"
+   },
+   {
+    "authorId": "2620211",
+    "name": "Tim Rocktäschel"
+   },
+   {
+    "authorId": "48662861",
+    "name": "Sebastian Riedel"
+   },
+   {
+    "authorId": "1743722",
+    "name": "Douwe Kiela"
+   }
+  ],
+  "_id": "ARXIV:2005.11401",
+  "_category": "foundational"
+ },
+ "karpukhin2020dpr": {
+  "paperId": "b26f2037f769d5ffc5f7bdcec2de8da28ec14bee",
+  "externalIds": {
+   "MAG": "3015883388",
+   "ArXiv": "2004.04906",
+   "DBLP": "conf/emnlp/KarpukhinOMLWEC20",
+   "ACL": "2020.emnlp-main.550",
+   "DOI": "10.48550/arXiv.2004.04906",
+   "CorpusId": 215737187
+  },
+  "publicationVenue": {
+   "id": "41bf9ed3-85b3-4c90-b015-150e31690253",
+   "name": "Conference on Empirical Methods in Natural Language Processing",
+   "type": "conference",
+   "alternate_names": [
+    "Empir Method Nat Lang Process",
+    "Empirical Methods in Natural Language Processing",
+    "Conf Empir Method Nat Lang Process",
+    "EMNLP"
+   ],
+   "url": "https://www.aclweb.org/portal/emnlp"
+  },
+  "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+  "venue": "Conference on Empirical Methods in Natural Language Processing",
+  "year": 2020,
+  "isOpenAccess": true,
+  "openAccessPdf": {
+   "url": "https://www.aclweb.org/anthology/2020.emnlp-main.550.pdf",
+   "status": "HYBRID",
+   "license": "CCBY"
+  },
+  "publicationTypes": [
+   "JournalArticle",
+   "Conference"
+  ],
+  "publicationDate": "2020-04-10",
+  "journal": {
+   "pages": "6769-6781"
+  },
+  "authors": [
+   {
+    "authorId": "2067091563",
+    "name": "Vladimir Karpukhin"
+   },
+   {
+    "authorId": "9185192",
+    "name": "Barlas Oğuz"
+   },
+   {
+    "authorId": "48872685",
+    "name": "Sewon Min"
+   },
+   {
+    "authorId": "145222654",
+    "name": "Patrick Lewis"
+   },
+   {
+    "authorId": "51183248",
+    "name": "Ledell Yu Wu"
+   },
+   {
+    "authorId": "2068070",
+    "name": "Sergey Edunov"
+   },
+   {
+    "authorId": "50536468",
+    "name": "Danqi Chen"
+   },
+   {
+    "authorId": "144105277",
+    "name": "Wen-tau Yih"
+   }
+  ],
+  "_id": "ARXIV:2004.04906",
+  "_category": "foundational"
+ },
+ "reimers2019sbert": {
+  "paperId": "93d63ec754f29fa22572615320afe0521f7ec66d",
+  "externalIds": {
+   "DBLP": "journals/corr/abs-1908-10084",
+   "MAG": "2971193649",
+   "ACL": "D19-1410",
+   "ArXiv": "1908.10084",
+   "DOI": "10.18653/v1/D19-1410",
+   "CorpusId": 201646309
+  },
+  "publicationVenue": {
+   "id": "41bf9ed3-85b3-4c90-b015-150e31690253",
+   "name": "Conference on Empirical Methods in Natural Language Processing",
+   "type": "conference",
+   "alternate_names": [
+    "Empir Method Nat Lang Process",
+    "Empirical Methods in Natural Language Processing",
+    "Conf Empir Method Nat Lang Process",
+    "EMNLP"
+   ],
+   "url": "https://www.aclweb.org/portal/emnlp"
+  },
+  "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+  "venue": "Conference on Empirical Methods in Natural Language Processing",
+  "year": 2019,
+  "isOpenAccess": true,
+  "openAccessPdf": {
+   "url": "https://www.aclweb.org/anthology/D19-1410.pdf",
+   "status": "HYBRID",
+   "license": "CCBY"
+  },
+  "publicationTypes": [
+   "JournalArticle",
+   "Conference"
+  ],
+  "publicationDate": "2019-08-14",
+  "journal": {
+   "pages": "3980-3990"
+  },
+  "authors": [
+   {
+    "authorId": "2959414",
+    "name": "Nils Reimers"
+   },
+   {
+    "authorId": "1730400",
+    "name": "Iryna Gurevych"
+   }
+  ],
+  "_id": "ARXIV:1908.10084",
+  "_category": "foundational"
+ },
+ "khattab2020colbert": {
+  "paperId": "60b8ad6177230ad5402af409a6edb5af441baeb4",
+  "externalIds": {
+   "ArXiv": "2004.12832",
+   "MAG": "3021397474",
+   "DBLP": "journals/corr/abs-2004-12832",
+   "DOI": "10.1145/3397271.3401075",
+   "CorpusId": 216553223
+  },
+  "publicationVenue": {
+   "id": "8dce23a9-44e0-4381-a39e-2acc1edff700",
+   "name": "Annual International ACM SIGIR Conference on Research and Development in Information Retrieval",
+   "type": "conference",
+   "alternate_names": [
+    "International ACM SIGIR Conference on Research and Development in Information Retrieval",
+    "Int ACM SIGIR Conf Res Dev Inf Retr",
+    "SIGIR",
+    "Annu Int ACM SIGIR Conf Res Dev Inf Retr"
+   ],
+   "url": "http://www.acm.org/sigir/"
+  },
+  "title": "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT",
+  "venue": "Annual International ACM SIGIR Conference on Research and Development in Information Retrieval",
+  "year": 2020,
+  "isOpenAccess": false,
+  "openAccessPdf": {
+   "url": "",
+   "status": "CLOSED",
+   "license": null
+  },
+  "publicationTypes": [
+   "JournalArticle",
+   "Book",
+   "Conference"
+  ],
+  "publicationDate": "2020-04-27",
+  "journal": {
+   "name": "Proceedings of the 43rd International ACM SIGIR Conference on Research and Development in Information Retrieval"
+  },
+  "authors": [
+   {
+    "authorId": "144112155",
+    "name": "O. Khattab"
+   },
+   {
+    "authorId": "143834867",
+    "name": "M. Zaharia"
+   }
+  ],
+  "_id": "ARXIV:2004.12832",
+  "_category": "implementation"
+ },
+ "santhanam2022colbertv2": {
+  "paperId": "590432f953b6ce1b4b36bf66a2ac65eeee567515",
+  "externalIds": {
+   "ArXiv": "2112.01488",
+   "ACL": "2022.naacl-main.272",
+   "DBLP": "conf/naacl/SanthanamKSPZ22",
+   "DOI": "10.48550/arXiv.2112.01488",
+   "CorpusId": 244799249
+  },
+  "publicationVenue": {
+   "id": "01103732-3808-4930-b8e4-7e9e68d5c68d",
+   "name": "North American Chapter of the Association for Computational Linguistics",
+   "type": "conference",
+   "alternate_names": [
+    "North Am Chapter Assoc Comput Linguistics",
+    "NAACL"
+   ],
+   "url": "https://www.aclweb.org/portal/naacl"
+  },
+  "title": "ColBERTv2: Effective and Efficient Retrieval via Lightweight Late Interaction",
+  "venue": "North American Chapter of the Association for Computational Linguistics",
+  "year": 2021,
+  "isOpenAccess": true,
+  "openAccessPdf": {
+   "url": "http://arxiv.org/pdf/2112.01488",
+   "status": "GREEN",
+   "license": null
+  },
+  "publicationTypes": [
+   "JournalArticle",
+   "Conference"
+  ],
+  "publicationDate": "2021-12-02",
+  "journal": {
+   "pages": "3715-3734"
+  },
+  "authors": [
+   {
+    "authorId": "50818255",
+    "name": "Keshav Santhanam"
+   },
+   {
+    "authorId": "144112155",
+    "name": "O. Khattab"
+   },
+   {
+    "authorId": "2127522115",
+    "name": "Jon Saad-Falcon"
+   },
+   {
+    "authorId": "144922861",
+    "name": "Christopher Potts"
+   },
+   {
+    "authorId": "143834867",
+    "name": "M. Zaharia"
+   }
+  ],
+  "_id": "ARXIV:2112.01488",
+  "_category": "supporting"
+ },
+ "robertson2009bm25": {
+  "paperId": "47ced790a563344efae66588b5fb7fe6cca29ed3",
+  "externalIds": {
+   "MAG": "2155482025",
+   "DBLP": "journals/ftir/RobertsonZ09",
+   "DOI": "10.1561/1500000019",
+   "CorpusId": 207178704
+  },
+  "publicationVenue": {
+   "id": "f84f2e3a-8af9-48e4-911c-c3c324b02627",
+   "name": "Foundations and Trends in Information Retrieval",
+   "type": "journal",
+   "alternate_names": [
+    "Found Trends Inf Retr"
+   ],
+   "issn": "1554-0669",
+   "url": "https://www.nowpublishers.com/ir",
+   "alternate_urls": [
+    "https://www.nowpublishers.com/product.aspx?product=INR"
+   ]
+  },
+  "title": "The Probabilistic Relevance Framework: BM25 and Beyond",
+  "venue": "Foundations and Trends in Information Retrieval",
+  "year": 2009,
+  "isOpenAccess": false,
+  "openAccessPdf": {
+   "url": "",
+   "status": "CLOSED",
+   "license": null
+  },
+  "publicationTypes": [
+   "JournalArticle"
+  ],
+  "publicationDate": "2009-04-01",
+  "journal": {
+   "name": "Found. Trends Inf. Retr.",
+   "pages": "333-389",
+   "volume": "3"
+  },
+  "authors": [
+   {
+    "authorId": "144430625",
+    "name": "S. Robertson"
+   },
+   {
+    "authorId": "2833561",
+    "name": "H. Zaragoza"
+   }
+  ],
+  "_id": "DOI:10.1561/1500000019",
+  "_category": "foundational"
+ },
+ "cormack2009rrf": {
+  "paperId": "9e698010f9d8fa374e7f49f776af301dd200c548",
+  "externalIds": {
+   "MAG": "2148972377",
+   "DBLP": "conf/sigir/CormackCB09",
+   "DOI": "10.1145/1571941.1572114",
+   "CorpusId": 12408211
+  },
+  "publicationVenue": {
+   "id": "8dce23a9-44e0-4381-a39e-2acc1edff700",
+   "name": "Annual International ACM SIGIR Conference on Research and Development in Information Retrieval",
+   "type": "conference",
+   "alternate_names": [
+    "International ACM SIGIR Conference on Research and Development in Information Retrieval",
+    "Int ACM SIGIR Conf Res Dev Inf Retr",
+    "SIGIR",
+    "Annu Int ACM SIGIR Conf Res Dev Inf Retr"
+   ],
+   "url": "http://www.acm.org/sigir/"
+  },
+  "title": "Reciprocal rank fusion outperforms condorcet and individual rank learning methods",
+  "venue": "Annual International ACM SIGIR Conference on Research and Development in Information Retrieval",
+  "year": 2009,
+  "isOpenAccess": false,
+  "openAccessPdf": {
+   "url": "",
+   "status": "CLOSED",
+   "license": null
+  },
+  "publicationTypes": [
+   "JournalArticle",
+   "Book",
+   "Conference"
+  ],
+  "publicationDate": "2009-07-19",
+  "journal": {
+   "name": "Proceedings of the 32nd international ACM SIGIR conference on Research and development in information retrieval"
+  },
+  "authors": [
+   {
+    "authorId": "3114123",
+    "name": "G. Cormack"
+   },
+   {
+    "authorId": "1751287",
+    "name": "C. Clarke"
+   },
+   {
+    "authorId": "2178188",
+    "name": "Stefan Büttcher"
+   }
+  ],
+  "_id": "DOI:10.1145/1571941.1572114",
+  "_category": "foundational"
+ },
+ "malkov2018hnsw": {
+  "paperId": "699a2e3b653c69aff5cf7a9923793b974f8ca164",
+  "externalIds": {
+   "MAG": "2953234795",
+   "DBLP": "journals/pami/MalkovY20",
+   "ArXiv": "1603.09320",
+   "DOI": "10.1109/TPAMI.2018.2889473",
+   "CorpusId": 8915893,
+   "PubMed": "30602420"
+  },
+  "publicationVenue": {
+   "id": "25248f80-fe99-48e5-9b8e-9baef3b8e23b",
+   "name": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+   "type": "journal",
+   "alternate_names": [
+    "IEEE Trans Pattern Anal Mach Intell"
+   ],
+   "issn": "0162-8828",
+   "url": "http://www.computer.org/tpami/",
+   "alternate_urls": [
+    "http://www.computer.org/portal/web/tpami",
+    "http://ieeexplore.ieee.org/servlet/opac?punumber=34"
+   ]
+  },
+  "title": "Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs",
+  "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+  "year": 2016,
+  "isOpenAccess": true,
+  "openAccessPdf": {
+   "url": "https://arxiv.org/pdf/1603.09320",
+   "status": "GREEN",
+   "license": null
+  },
+  "publicationTypes": [
+   "JournalArticle"
+  ],
+  "publicationDate": "2016-03-30",
+  "journal": {
+   "name": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+   "pages": "824-836",
+   "volume": "42"
+  },
+  "authors": [
+   {
+    "authorId": "2104662",
+    "name": "Yury Malkov"
+   },
+   {
+    "authorId": "3386321",
+    "name": "D. A. Yashunin"
+   }
+  ],
+  "_id": "ARXIV:1603.09320",
+  "_category": "implementation"
+ },
+ "nogueira2019rerank": {
+  "error": "rate-limited",
+  "_id": "ARXIV:1901.04085",
+  "_category": "implementation"
+ },
+ "thakur2021beir": {
+  "paperId": "807600ef43073cd9c59d4208ee710e90cf14efa8",
+  "externalIds": {
+   "DBLP": "journals/corr/abs-2104-08663",
+   "ArXiv": "2104.08663",
+   "DOI": "10.48550/arXiv.2104.08663",
+   "CorpusId": 233296016
+  },
+  "publicationVenue": null,
+  "title": "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models",
+  "venue": "NeurIPS Datasets and Benchmarks",
+  "year": 2021,
+  "isOpenAccess": true,
+  "openAccessPdf": {
+   "url": "http://arxiv.org/pdf/2104.08663",
+   "status": "GREEN",
+   "license": null
+  },
+  "publicationTypes": [
+   "JournalArticle"
+  ],
+  "publicationDate": "2021-04-17",
+  "journal": {
+   "name": "ArXiv",
+   "volume": "abs/2104.08663"
+  },
+  "authors": [
+   {
+    "authorId": "47583894",
+    "name": "Nandan Thakur"
+   },
+   {
+    "authorId": "2959414",
+    "name": "Nils Reimers"
+   },
+   {
+    "authorId": "1404060894",
+    "name": "Andreas Ruckl'e"
+   },
+   {
+    "authorId": "153257123",
+    "name": "Abhishek Srivastava"
+   },
+   {
+    "authorId": "69033154",
+    "name": "Iryna Gurevych"
+   }
+  ],
+  "_id": "ARXIV:2104.08663",
+  "_category": "evaluation"
+ },
+ "muennighoff2023mteb": {
+  "paperId": "88a74e972898de887ad9587d4c87c3a9f03f1dc5",
+  "externalIds": {
+   "ACL": "2023.eacl-main.148",
+   "ArXiv": "2210.07316",
+   "DBLP": "conf/eacl/MuennighoffTMR23",
+   "DOI": "10.18653/v1/2023.eacl-main.148",
+   "CorpusId": 252907685
+  },
+  "publicationVenue": {
+   "id": "8de18c35-6785-4e54-99f2-21ee961302c6",
+   "name": "Conference of the European Chapter of the Association for Computational Linguistics",
+   "type": "conference",
+   "alternate_names": [
+    "Conf Eur Chapter Assoc Comput Linguistics",
+    "EACL"
+   ],
+   "url": "https://www.aclweb.org/anthology/venues/eacl/"
+  },
+  "title": "MTEB: Massive Text Embedding Benchmark",
+  "venue": "Conference of the European Chapter of the Association for Computational Linguistics",
+  "year": 2022,
+  "isOpenAccess": true,
+  "openAccessPdf": {
+   "url": "https://aclanthology.org/2023.eacl-main.148.pdf",
+   "status": "HYBRID",
+   "license": "CCBY"
+  },
+  "publicationTypes": [
+   "JournalArticle",
+   "Conference"
+  ],
+  "publicationDate": "2022-10-13",
+  "journal": {
+   "pages": "2006-2029"
+  },
+  "authors": [
+   {
+    "authorId": "2037383772",
+    "name": "Niklas Muennighoff"
+   },
+   {
+    "authorId": "2179884903",
+    "name": "Nouamane Tazi"
+   },
+   {
+    "authorId": "2350862986",
+    "name": "Loic Magne"
+   },
+   {
+    "authorId": "2959414",
+    "name": "Nils Reimers"
+   }
+  ],
+  "_id": "ARXIV:2210.07316",
+  "_category": "evaluation"
+ },
+ "es2024ragas": {
+  "error": "rate-limited",
+  "_id": "ARXIV:2309.15217",
+  "_category": "evaluation"
+ },
+ "saadfalcon2024ares": {
+  "error": "rate-limited",
+  "_id": "ARXIV:2311.09476",
+  "_category": "evaluation"
+ },
+ "liu2024lostmiddle": {
+  "error": "rate-limited",
+  "_id": "ARXIV:2307.03172",
+  "_category": "supporting"
+ },
+ "gao2023ragsurvey": {
+  "error": "rate-limited",
+  "_id": "ARXIV:2312.10997",
+  "_category": "supporting"
+ },
+ "huang2023hallucination": {
+  "paperId": "1e909e2a8cdacdcdff125ebcc566f37cb869a1c8",
+  "externalIds": {
+   "ArXiv": "2311.05232",
+   "DBLP": "journals/tois/HuangYMZFWCPFQL25",
+   "DOI": "10.1145/3703155",
+   "CorpusId": 265067168
+  },
+  "publicationVenue": null,
+  "title": "A Survey on Hallucination in Large Language Models: Principles, Taxonomy, Challenges, and Open Questions",
+  "venue": "ACM Trans. Inf. Syst.",
+  "year": 2023,
+  "isOpenAccess": true,
+  "openAccessPdf": {
+   "url": "https://arxiv.org/pdf/2311.05232",
+   "status": "GREEN",
+   "license": null
+  },
+  "publicationTypes": [
+   "JournalArticle",
+   "Review"
+  ],
+  "publicationDate": "2023-11-09",
+  "journal": {
+   "name": "ACM Transactions on Information Systems",
+   "pages": "1 - 55",
+   "volume": "43"
+  },
+  "authors": [
+   {
+    "authorId": "2265930173",
+    "name": "Lei Huang"
+   },
+   {
+    "authorId": "2248673673",
+    "name": "Weijiang Yu"
+   },
+   {
+    "authorId": "2265878959",
+    "name": "Wei-Tao Ma"
+   },
+   {
+    "authorId": "2208739098",
+    "name": "Weihong Zhong"
+   },
+   {
+    "authorId": "51056532",
+    "name": "Zhang-Yin Feng"
+   },
+   {
+    "authorId": "2256768984",
+    "name": "Haotian Wang"
+   },
+   {
+    "authorId": "1500384901",
+    "name": "Qianglong Chen"
+   },
+   {
+    "authorId": "2247980601",
+    "name": "Weihua Peng"
+   },
+   {
+    "authorId": "2674998",
+    "name": "Xiao-Cheng Feng"
+   },
+   {
+    "authorId": "2257004102",
+    "name": "Bing Qin"
+   },
+   {
+    "authorId": "2238862997",
+    "name": "Ting Liu"
+   }
+  ],
+  "_id": "ARXIV:2311.05232",
+  "_category": "supporting"
+ },
+ "guu2020realm": {
+  "error": "rate-limited",
+  "_id": "ARXIV:2002.08909",
+  "_category": "supporting"
+ },
+ "izacard2021fid": {
+  "paperId": "ea8c46e193d5121e440daf96edfd15a47151c293",
+  "externalIds": {
+   "ACL": "2021.eacl-main.74",
+   "MAG": "3039017601",
+   "ArXiv": "2007.01282",
+   "DBLP": "conf/eacl/IzacardG21",
+   "DOI": "10.48550/arXiv.2007.01282",
+   "CorpusId": 220302360
+  },
+  "publicationVenue": {
+   "id": "8de18c35-6785-4e54-99f2-21ee961302c6",
+   "name": "Conference of the European Chapter of the Association for Computational Linguistics",
+   "type": "conference",
+   "alternate_names": [
+    "Conf Eur Chapter Assoc Comput Linguistics",
+    "EACL"
+   ],
+   "url": "https://www.aclweb.org/anthology/venues/eacl/"
+  },
+  "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+  "venue": "Conference of the European Chapter of the Association for Computational Linguistics",
+  "year": 2020,
+  "isOpenAccess": true,
+  "openAccessPdf": {
+   "url": "http://arxiv.org/pdf/2007.01282",
+   "status": "GREEN",
+   "license": null
+  },
+  "publicationTypes": [
+   "JournalArticle",
+   "Conference"
+  ],
+  "publicationDate": "2020-07-02",
+  "journal": {
+   "pages": "874-880"
+  },
+  "authors": [
+   {
+    "authorId": "1410231361",
+    "name": "Gautier Izacard"
+   },
+   {
+    "authorId": "3024698",
+    "name": "E. Grave"
+   }
+  ],
+  "_id": "ARXIV:2007.01282",
+  "_category": "supporting"
+ },
+ "edge2024graphrag": {
+  "paperId": "c1799bf28d1ae93e1631be5b59196ee1e568f538",
+  "externalIds": {
+   "ArXiv": "2404.16130",
+   "DBLP": "journals/corr/abs-2404-16130",
+   "CorpusId": 269363075
+  },
+  "publicationVenue": {
+   "id": "1901e811-ee72-4b20-8f7e-de08cd395a10",
+   "name": "arXiv.org",
+   "alternate_names": [
+    "ArXiv"
+   ],
+   "issn": "2331-8422",
+   "url": "https://arxiv.org"
+  },
+  "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+  "venue": "arXiv.org",
+  "year": 2024,
+  "isOpenAccess": false,
+  "openAccessPdf": {
+   "url": "",
+   "status": null,
+   "license": null
+  },
+  "publicationTypes": [
+   "JournalArticle"
+  ],
+  "publicationDate": "2024-04-24",
+  "journal": {
+   "name": "ArXiv",
+   "volume": "abs/2404.16130"
+  },
+  "authors": [
+   {
+    "authorId": "144497921",
+    "name": "D. Edge"
+   },
+   {
+    "authorId": "2213073417",
+    "name": "Ha Trinh"
+   },
+   {
+    "authorId": "2298273973",
+    "name": "Newman Cheng"
+   },
+   {
+    "authorId": "2086592914",
+    "name": "J. Bradley"
+   },
+   {
+    "authorId": "2346334015",
+    "name": "Alex Chao"
+   },
+   {
+    "authorId": "2210994342",
+    "name": "Apurva Mody"
+   },
+   {
+    "authorId": "2298273810",
+    "name": "Steven Truitt"
+   },
+   {
+    "authorId": "2298278846",
+    "name": "Jonathan Larson"
+   }
+  ],
+  "_id": "ARXIV:2404.16130",
+  "_category": "implementation"
+ },
+ "peng2024graphragsurvey": {
+  "error": "rate-limited",
+  "_id": "ARXIV:2408.08921",
+  "_category": "supporting"
+ },
+ "guo2024lightrag": {
+  "paperId": "1ea143c34b9bc359780f79ba4d68dee68bcc1129",
+  "externalIds": {
+   "DBLP": "conf/emnlp/GuoXYAH25",
+   "ArXiv": "2410.05779",
+   "DOI": "10.48550/arXiv.2410.05779",
+   "CorpusId": 273227829
+  },
+  "publicationVenue": {
+   "id": "41bf9ed3-85b3-4c90-b015-150e31690253",
+   "name": "Conference on Empirical Methods in Natural Language Processing",
+   "type": "conference",
+   "alternate_names": [
+    "Empir Method Nat Lang Process",
+    "Empirical Methods in Natural Language Processing",
+    "Conf Empir Method Nat Lang Process",
+    "EMNLP"
+   ],
+   "url": "https://www.aclweb.org/portal/emnlp"
+  },
+  "title": "LightRAG: Simple and Fast Retrieval-Augmented Generation",
+  "venue": "Conference on Empirical Methods in Natural Language Processing",
+  "year": 2024,
+  "isOpenAccess": false,
+  "openAccessPdf": {
+   "url": "",
+   "status": null,
+   "license": null
+  },
+  "publicationTypes": [
+   "JournalArticle",
+   "Conference"
+  ],
+  "publicationDate": "2024-10-08",
+  "journal": {
+   "name": "ArXiv",
+   "volume": "abs/2410.05779"
+  },
+  "authors": [
+   {
+    "authorId": "2281799094",
+    "name": "Zirui Guo"
+   },
+   {
+    "authorId": "1830455155",
+    "name": "Lianghao Xia"
+   },
+   {
+    "authorId": "2281950230",
+    "name": "Yan-Hua Yu"
+   },
+   {
+    "authorId": "2325093711",
+    "name": "Tu Ao"
+   },
+   {
+    "authorId": "2110926729",
+    "name": "Chao Huang"
+   }
+  ],
+  "_id": "ARXIV:2410.05779",
+  "_category": "future"
+ },
+ "gutierrez2024hipporag": {
+  "paperId": "4308208fac24626e0c927ee728038aadc4e87266",
+  "externalIds": {
+   "DBLP": "conf/nips/GutierrezS0Y024",
+   "ArXiv": "2405.14831",
+   "DOI": "10.48550/arXiv.2405.14831",
+   "CorpusId": 269982289
+  },
+  "publicationVenue": {
+   "id": "d9720b90-d60b-48bc-9df8-87a30b9a60dd",
+   "name": "Neural Information Processing Systems",
+   "type": "conference",
+   "alternate_names": [
+    "Neural Inf Process Syst",
+    "NeurIPS",
+    "NIPS"
+   ],
+   "url": "http://neurips.cc/"
+  },
+  "title": "HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models",
+  "venue": "Neural Information Processing Systems",
+  "year": 2024,
+  "isOpenAccess": false,
+  "openAccessPdf": {
+   "url": "",
+   "status": null,
+   "license": null
+  },
+  "publicationTypes": [
+   "JournalArticle"
+  ],
+  "publicationDate": "2024-05-23",
+  "journal": {
+   "name": "ArXiv",
+   "volume": "abs/2405.14831"
+  },
+  "authors": [
+   {
+    "authorId": "1666169546",
+    "name": "Bernal Jimenez Gutierrez"
+   },
+   {
+    "authorId": "1406331721",
+    "name": "Yiheng Shu"
+   },
+   {
+    "authorId": "2022231256",
+    "name": "Yu Gu"
+   },
+   {
+    "authorId": "19168196",
+    "name": "Michihiro Yasunaga"
+   },
+   {
+    "authorId": "1758652",
+    "name": "Yu Su"
+   }
+  ],
+  "_id": "ARXIV:2405.14831",
+  "_category": "future"
+ },
+ "asai2024selfrag": {
+  "paperId": "ddbd8fe782ac98e9c64dd98710687a962195dd9b",
+  "externalIds": {
+   "DBLP": "conf/iclr/AsaiWWSH24",
+   "ArXiv": "2310.11511",
+   "CorpusId": 264288947
+  },
+  "publicationVenue": {
+   "id": "939c6e1d-0d17-4d6e-8a82-66d960df0e40",
+   "name": "International Conference on Learning Representations",
+   "type": "conference",
+   "alternate_names": [
+    "Int Conf Learn Represent",
+    "ICLR"
+   ],
+   "url": "https://iclr.cc/"
+  },
+  "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+  "venue": "International Conference on Learning Representations",
+  "year": 2023,
+  "isOpenAccess": false,
+  "openAccessPdf": {
+   "url": "",
+   "status": null,
+   "license": null
+  },
+  "publicationTypes": [
+   "JournalArticle"
+  ],
+  "publicationDate": "2023-10-17",
+  "journal": {
+   "name": "ArXiv",
+   "volume": "abs/2310.11511"
+  },
+  "authors": [
+   {
+    "authorId": "35584853",
+    "name": "Akari Asai"
+   },
+   {
+    "authorId": "7806955",
+    "name": "Zeqiu Wu"
+   },
+   {
+    "authorId": "1705260",
+    "name": "Yizhong Wang"
+   },
+   {
+    "authorId": "2707234",
+    "name": "Avirup Sil"
+   },
+   {
+    "authorId": "2548384",
+    "name": "Hannaneh Hajishirzi"
+   }
+  ],
+  "_id": "ARXIV:2310.11511",
+  "_category": "future"
+ },
+ "yan2024crag": {
+  "paperId": "5bbc2b5aa6c63c6a2cfccf095d6020b063ad47ac",
+  "externalIds": {
+   "ArXiv": "2401.15884",
+   "DBLP": "journals/corr/abs-2401-15884",
+   "DOI": "10.48550/arXiv.2401.15884",
+   "CorpusId": 267312595
+  },
+  "publicationVenue": null,
+  "title": "Corrective Retrieval Augmented Generation",
+  "venue": "Findings of the Association for Computational Linguistics: IJCNLP-AACL 2026",
+  "year": 2024,
+  "isOpenAccess": false,
+  "openAccessPdf": {
+   "url": "",
+   "status": null,
+   "license": null
+  },
+  "publicationTypes": [
+   "JournalArticle"
+  ],
+  "publicationDate": "2024-01-29",
+  "journal": {
+   "name": "ArXiv",
+   "volume": "abs/2401.15884"
+  },
+  "authors": [
+   {
+    "authorId": "2281761331",
+    "name": "Shi-Qi Yan"
+   },
+   {
+    "authorId": "3028818",
+    "name": "Jia-Chen Gu"
+   },
+   {
+    "authorId": "2281839893",
+    "name": "Yun Zhu"
+   },
+   {
+    "authorId": "2072392338",
+    "name": "Zhen-Hua Ling"
+   }
+  ],
+  "_id": "ARXIV:2401.15884",
+  "_category": "future"
+ },
+ "gao2023hyde": {
+  "error": "rate-limited",
+  "_id": "ARXIV:2212.10496",
+  "_category": "future"
+ },
+ "lee2024nvembed": {
+  "paperId": "cde48b24264e44355abb0e548a2cf7c70bb072b4",
+  "externalIds": {
+   "DBLP": "conf/iclr/Lee0XRSCP25",
+   "ArXiv": "2405.17428",
+   "DOI": "10.48550/arXiv.2405.17428",
+   "CorpusId": 270064259
+  },
+  "publicationVenue": {
+   "id": "939c6e1d-0d17-4d6e-8a82-66d960df0e40",
+   "name": "International Conference on Learning Representations",
+   "type": "conference",
+   "alternate_names": [
+    "Int Conf Learn Represent",
+    "ICLR"
+   ],
+   "url": "https://iclr.cc/"
+  },
+  "title": "NV-Embed: Improved Techniques for Training LLMs as Generalist Embedding Models",
+  "venue": "International Conference on Learning Representations",
+  "year": 2024,
+  "isOpenAccess": false,
+  "openAccessPdf": {
+   "url": "",
+   "status": null,
+   "license": null
+  },
+  "publicationTypes": [
+   "JournalArticle"
+  ],
+  "publicationDate": "2024-05-27",
+  "journal": {
+   "name": "ArXiv",
+   "volume": "abs/2405.17428"
+  },
+  "authors": [
+   {
+    "authorId": "2109435520",
+    "name": "Chankyu Lee"
+   },
+   {
+    "authorId": "2279834711",
+    "name": "Rajarshi Roy"
+   },
+   {
+    "authorId": "2312332664",
+    "name": "Meng-Yao Xu"
+   },
+   {
+    "authorId": "34042420",
+    "name": "Jonathan Raiman"
+   },
+   {
+    "authorId": "1911755",
+    "name": "Mohammad Shoeybi"
+   },
+   {
+    "authorId": "2264406909",
+    "name": "B. Catanzaro"
+   },
+   {
+    "authorId": "2253664013",
+    "name": "Wei Ping"
+   }
+  ],
+  "_id": "ARXIV:2405.17428",
+  "_category": "implementation"
+ },
+ "moreira2024nvretriever": {
+  "error": "rate-limited",
+  "_id": "ARXIV:2407.15831",
+  "_category": "implementation"
+ },
+ "devlin2019bert": {
+  "error": "rate-limited",
+  "_id": "ARXIV:1810.04805",
+  "_category": "foundational"
+ }
+}

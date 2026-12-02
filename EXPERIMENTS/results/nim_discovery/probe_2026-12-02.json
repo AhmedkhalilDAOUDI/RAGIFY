@@ -1,0 +1,139 @@
+{
+ "nvidia/nemotron-3.5-embed-1b": {
+  "op": "embed",
+  "status": 200,
+  "latency_s": 0.38,
+  "dim": 2048,
+  "usage": {
+   "prompt_tokens": 10,
+   "total_tokens": 10
+  },
+  "err": null
+ },
+ "nvidia/nemotron-3.5-embed-8b": {
+  "op": "embed",
+  "status": 200,
+  "latency_s": 0.53,
+  "dim": 4096,
+  "usage": {
+   "prompt_tokens": 10,
+   "total_tokens": 10
+  },
+  "err": null
+ },
+ "nvidia/llama-3.2-nv-embedqa-1b-v1": {
+  "op": "embed",
+  "status": 404,
+  "latency_s": 0.31,
+  "dim": null,
+  "usage": null,
+  "err": "{\"status\":404,\"title\":\"Not Found\",\"detail\":\"Function 'b51e8011-e772-4c9a-8b02-618e99ae4467': Not found for account 'DD6v7AkOf6GLJz8tAEqt9eFuOu2cIlf7haBRW0qVdCU'\"}"
+ },
+ "nvidia/nv-embedqa-mistral-7b-v2": {
+  "op": "embed",
+  "status": 404,
+  "latency_s": 0.4,
+  "dim": null,
+  "usage": null,
+  "err": "{\"status\":404,\"title\":\"Not Found\",\"detail\":\"Function '6caf65cf-1c3a-4823-89a5-21b821640d99': Not found for account 'DD6v7AkOf6GLJz8tAEqt9eFuOu2cIlf7haBRW0qVdCU'\"}"
+ },
+ "nvidia/nemotron-3.5-lightning-30b-a3b": {
+  "op": "chat",
+  "status": 200,
+  "latency_s": 0.46,
+  "reply": null,
+  "usage": {
+   "prompt_tokens": 23,
+   "completion_tokens": 16,
+   "total_tokens": 39,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 16
+   }
+  },
+  "err": null
+ },
+ "mistralai/mistral-large-4-1t-a52b": {
+  "op": "chat",
+  "status": 200,
+  "latency_s": 14.35,
+  "reply": null,
+  "usage": {
+   "prompt_tokens": 22,
+   "completion_tokens": 16,
+   "total_tokens": 38,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 15
+   }
+  },
+  "err": null
+ },
+ "google/gemma-3-12b-it": {
+  "op": "chat",
+  "status": 404,
+  "latency_s": 0.35,
+  "reply": null,
+  "usage": null,
+  "err": "{\"status\":404,\"title\":\"Not Found\",\"detail\":\"Function 'ee47df99-c92b-4dc9-b3a7-f3fb0f087b73': Not found for account 'DD6v7AkOf6GLJz8tAEqt9eFuOu2cIlf7haBRW0qVdCU'\"}"
+ },
+ "nvidia/nemotron-3.5-super-vl-120b-a12b": {
+  "op": "chat",
+  "status": 200,
+  "latency_s": 0.57,
+  "reply": null,
+  "usage": {
+   "prompt_tokens": 23,
+   "completion_tokens": 16,
+   "total_tokens": 39,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 16
+   }
+  },
+  "err": null
+ },
+ "nvidia/llama-3.2-nv-rerankqa-1b-v2": {
+  "op": "rerank",
+  "status": 404,
+  "latency_s": 0.33,
+  "rankings": null,
+  "err": "404 page not found\n"
+ },
+ "nvidia/llama-3.2-nemoretriever-500m-rerank-v2": {
+  "op": "rerank",
+  "status": 404,
+  "latency_s": 0.18,
+  "rankings": null,
+  "err": "404 page not found\n"
+ },
+ "nvidia/nv-rerankqa-mistral-4b-v3": {
+  "op": "rerank",
+  "status": 404,
+  "latency_s": 0.34,
+  "rankings": null,
+  "err": "{\"status\":404,\"title\":\"Not Found\",\"detail\":\"Function '98b83903-f595-48c4-b727-b69067b7c069': Not found for account 'DD6v7AkOf6GLJz8tAEqt9eFuOu2cIlf7haBRW0qVdCU'\"}"
+ },
+ "nvidia/nemotron-3.5-rerank-1b": {
+  "op": "rerank",
+  "status": 200,
+  "latency_s": 0.34,
+  "rankings": [
+   {
+    "index": 1,
+    "logit": -3.3985324
+   },
+   {
+    "index": 0,
+    "logit": -3.799606
+   }
+  ],
+  "err": null
+ }
+}

@@ -1,0 +1,32 @@
+[project]
+name = "ragify"
+version = "0.1.0"
+description = "Knowledge-graph-enriched retrieval over company documents"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.28.1",
+    "pypdf>=7.2.0",
+    "python-docx>=1.2.0",
+    "pypdfium2>=5.15.2",
+    "pillow>=11.3.0",
+    "neo4j>=6.4.1",
+    "fastapi>=0.165.0",
+    "python-multipart>=0.0.34",
+    "uvicorn>=0.55.0",
+    "langgraph>=1.2.25",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9.0.3", "respx>=0.23.1"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["backend*", "ingestion*", "preprocessing*", "retrieval*", "generation*", "evaluation*", "pipeline*", "graph*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
