@@ -1,11 +1,14 @@
+import { t } from './i18n.mjs';
+import './i18n-workspace.mjs';
+
 // Turns the server's research trace into display-ready rows. Every value comes from the trace.
 
 const STAGES = [
-  ['dense', 'Dense retrieval', 'cosine'],
-  ['sparse', 'BM25 retrieval', 'BM25'],
-  ['fused', 'RRF fusion', 'RRF'],
-  ['graph', 'Graph expansion', 'graph'],
-  ['rerank', 'Reranking', 'logit'],
+  ['dense', 'research.dense', 'cosine'],
+  ['sparse', 'research.sparse', 'BM25'],
+  ['fused', 'research.fused', 'RRF'],
+  ['graph', 'research.graph', 'graph'],
+  ['rerank', 'research.rerank', 'logit'],
 ];
 
 // Display text for a passage: drop a leading markdown heading (the section is shown separately),
@@ -29,8 +32,8 @@ export function termText(terms) {
 export function graphText(explanation) {
   if (!explanation || typeof explanation !== 'object') return '';
   const parts = [];
-  if (explanation.entities?.length) parts.push(`Entities: ${explanation.entities.join(', ')}`);
-  if (explanation.paths?.length) parts.push(`Paths: ${explanation.paths.join('; ')}`);
+  if (explanation.entities?.length) parts.push(t('research.entities', { names: explanation.entities.join(', ') }));
+  if (explanation.paths?.length) parts.push(t('research.paths', { paths: explanation.paths.join('; ') }));
   for (const [key, value] of Object.entries(explanation)) {
     if (key !== 'entities' && key !== 'paths') parts.push(`${key}: ${[].concat(value).join(' → ')}`);
   }
@@ -45,7 +48,7 @@ export function buildResearchView(result) {
     question: result?.question ?? null,
     stages: STAGES.map(([key, title, unit]) => ({
       key,
-      label: title,
+      label: t(title),
       unit,
       ran: Array.isArray(trace[key]),
       rows: Array.isArray(trace[key])

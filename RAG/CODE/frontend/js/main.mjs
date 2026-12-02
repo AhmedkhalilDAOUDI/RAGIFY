@@ -1,4 +1,6 @@
 import { initStory } from './story.mjs';
+import { applyI18n, getLang, mountLangSwitch, t } from './i18n.mjs';
+import './i18n-workspace.mjs';
 import { apiRequest, mapApiError } from './api.mjs';
 import { createSSEParser } from './sse.mjs';
 import { tokenizeCitations } from './citations.mjs';
@@ -18,20 +20,39 @@ let registerMode = false;
 let pendingDelete = null;
 let busy = false;
 
+document.documentElement.lang = getLang();
+applyI18n();
+mountLangSwitch(document.querySelector('[data-lang-switch]'));
 initStory($('hero-canvas'));
 const logos = [...document.querySelectorAll('[data-logo]')].map(mountLogo);
 const graph = mountGraph($('graph-view'), {
   request: path => apiRequest(path, { token }),
   onAsk: question => { openAssistant(); askAssistant(question); },
 });
+let currentDocuments = null;
+const researchResults = new WeakMap();
+const sourceCards = new WeakMap();
+function localized(element, key, vars = {}) {
+  element.dataset.i18nDynamic = key;
+  element.dataset.i18nVars = JSON.stringify(vars);
+  element.textContent = t(key, vars);
+  return element;
+}
+function warningNode(warning) {
+  const page = /^Page (\d+) has little or no extractable text; OCR was not provided\.$/.exec(warning);
+  return page ? localized(node('p', 'error'), 'documents.ocrWarning', { page: page[1] }) : node('p', 'error', warning);
+}
 for (const id of ['nav-signin', 'hero-signin', 'footer-signin']) $(id).addEventListener('click', () => $('auth-dialog').showModal());
 $('close-auth').addEventListener('click', () => $('auth-dialog').close());
 $('auth-dialog').addEventListener('close', () => { $('auth-error').textContent = ''; });
+function renderAuthMode() {
+  $('auth-title').textContent = t(registerMode ? 'auth.createTitle' : 'auth.signin');
+  $('auth-form').querySelector('.primary').textContent = t(registerMode ? 'auth.createButton' : 'auth.signin');
+  $('register-switch').textContent = t(registerMode ? 'auth.haveAccount' : 'auth.createTitle');
+}
 $('register-switch').addEventListener('click', () => {
   registerMode = !registerMode;
-  $('auth-title').textContent = registerMode ? 'Create an account' : 'Sign in';
-  $('auth-form').querySelector('.primary').textContent = registerMode ? 'Create account' : 'Sign in';
-  $('register-switch').textContent = registerMode ? 'I already have an account' : 'Create an account';
+  renderAuthMode();
   $('auth-password').autocomplete = registerMode ? 'new-password' : 'current-password';
   $('auth-error').textContent = '';
 });
@@ -43,12 +64,13 @@ function showLanding() {
   $('landing').hidden = false;
   // Account-specific state must not survive into the next session on this tab.
   for (const id of ['upload-list', 'document-list']) $(id).replaceChildren();
+  currentDocuments = null;
   $('library-status').textContent = '';
   $('account').hidden = true;
   $('nav-signin').hidden = false;
   graph.reset();
   // Questions and answers belong to the account that asked them; clear them on sign-out and on session expiry.
-  $('conversation').replaceChildren(node('div', 'chat-empty', 'Ask a question to begin.'));
+  $('conversation').replaceChildren(localized(node('div', 'chat-empty'), 'documents.begin'));
   $('assistant-log').querySelectorAll('.turn').forEach(turn => turn.remove());
   showView('ask');
   setAssistantSignedIn(false);
@@ -72,7 +94,7 @@ function handleError(error, target) {
     showLanding();
     $('auth-dialog').showModal();
   }
-  if (target) target.textContent = error?.message || 'The request could not be completed.';
+  if (target) target.textContent = error?.message || t('api.failed');
 }
 
 $('auth-form').addEventListener('submit', async event => {
@@ -117,38 +139,48 @@ $('view-ask').addEventListener('click', () => showView('ask'));
 $('view-graph').addEventListener('click', () => showView('graph'));
 for (const tab of document.querySelectorAll('[data-view]')) tab.addEventListener('click', () => showView(tab.dataset.view));
 
-async function loadDocuments() {
+function renderDocuments(documents) {
   const list = $('document-list');
-  $('library-status').textContent = 'Loading documents…';
   list.replaceChildren();
-  try {
-    const documents = await apiRequest('/api/documents', { token });
+  delete $('library-status').dataset.i18nDynamic;
     $('library-status').textContent = documents.length
-      ? `${documents.length} document${documents.length === 1 ? '' : 's'}`
-      : 'No documents yet. Add one above.';
+      ? t(documents.length === 1 ? 'documents.count.one' : 'documents.count.other', { count: documents.length })
+      : t('documents.none');
     for (const document of documents) {
       const card = node('article', 'document-card');
-      card.append(node('h3', '', document.title || document.filename || 'Untitled document'));
+      card.append(node('h3', '', document.title || document.filename || t('documents.untitled')));
       card.append(node('p', '', document.filename || ''));
       const facts = [
-        document.pages != null ? `${document.pages} pages` : null,
-        document.chunks != null ? `${document.chunks} chunks` : null,
-        document.indexed_at ? new Date(document.indexed_at).toLocaleDateString() : null,
+        document.pages != null ? t('documents.pages', { count: document.pages }) : null,
+        document.chunks != null ? t('documents.chunks', { count: document.chunks }) : null,
+        document.indexed_at ? new Date(document.indexed_at).toLocaleDateString(getLang() === 'fr' ? 'fr-FR' : undefined) : null,
       ].filter(Boolean);
       card.append(node('p', '', facts.join(', ')));
-      if (document.status) card.append(node('p', '', document.status));
-      for (const warning of document.warnings || []) card.append(node('p', 'error', warning));
-      const remove = node('button', '', 'Delete');
+      if (document.status) card.append(node('p', '', document.status === 'indexed' ? t('documents.status.indexed') : document.status));
+      for (const warning of document.warnings || []) card.append(warningNode(warning));
+      const remove = node('button', '', t('documents.delete'));
       remove.type = 'button';
       remove.addEventListener('click', () => {
         pendingDelete = document.doc_id;
-        $('delete-message').textContent = document.title || document.filename || 'This document';
+        if (document.title || document.filename) {
+          delete $('delete-message').dataset.i18nDynamic;
+          $('delete-message').textContent = document.title || document.filename;
+        } else localized($('delete-message'), 'documents.this');
         $('delete-dialog').showModal();
       });
       card.append(remove);
       list.append(card);
     }
-  } catch (error) { handleError(error, $('library-status')); }
+}
+async function loadDocuments() {
+  currentDocuments = null;
+  localized($('library-status'), 'documents.loading');
+  $('document-list').replaceChildren();
+  try {
+    const documents = await apiRequest('/api/documents', { token });
+    currentDocuments = documents;
+    renderDocuments(documents);
+  } catch (error) { delete $('library-status').dataset.i18nDynamic; handleError(error, $('library-status')); }
 }
 $('refresh-docs').addEventListener('click', loadDocuments);
 $('cancel-delete').addEventListener('click', () => $('delete-dialog').close());
@@ -171,7 +203,7 @@ function uploadFiles(files) { for (const file of files) uploadFile(file); }
 function uploadFile(file) {
   const card = node('div', 'upload-card');
   card.append(node('strong', '', file.name));
-  const state = node('p', '', 'Uploading…');
+  const state = localized(node('p'), 'upload.uploading');
   const progress = node('progress');
   progress.max = 100;
   progress.value = 0;
@@ -179,7 +211,7 @@ function uploadFile(file) {
   $('upload-list').prepend(card);
   if (!allowed.test(file.name) || file.size > MAX_BYTES) {
     card.classList.add('failed');
-    state.textContent = !allowed.test(file.name) ? 'Unsupported file type.' : 'File exceeds 25 MB.';
+    localized(state, !allowed.test(file.name) ? 'upload.unsupported' : 'upload.tooLarge');
     progress.remove();
     return;
   }
@@ -189,27 +221,27 @@ function uploadFile(file) {
   request.upload.onprogress = event => {
     if (event.lengthComputable) progress.value = Math.round(event.loaded / event.total * 100);
   };
-  request.upload.onload = () => { state.textContent = 'Indexing…'; progress.value = 100; };
+  request.upload.onload = () => { localized(state, 'upload.indexing'); progress.value = 100; };
   request.onload = async () => {
     progress.remove();
     if (request.status >= 200 && request.status < 300) {
       try {
         const report = JSON.parse(request.responseText);
         card.classList.add('done');
-        state.textContent = report.duplicate ? 'Already indexed.' : `Indexed: ${report.pages} pages, ${report.chunks} chunks`;
-        for (const warning of report.warnings || []) card.append(node('p', 'error', warning));
+        localized(state, report.duplicate ? 'upload.duplicate' : 'upload.indexed', { pages: report.pages, chunks: report.chunks });
+        for (const warning of report.warnings || []) card.append(warningNode(warning));
         await loadDocuments();
-      } catch (_) { state.textContent = 'Indexed; could not read the server report.'; }
+      } catch (_) { localized(state, 'upload.reportError'); }
     } else {
       let detail;
       try { detail = JSON.parse(request.responseText).detail; } catch (_) { /* Generic message below. */ }
       const error = mapApiError(request.status, detail, request.getResponseHeader('Retry-After'));
       card.classList.add('failed');
-      state.textContent = error.message;
+      delete state.dataset.i18nDynamic; state.textContent = error.message;
       handleError(error);
     }
   };
-  request.onerror = () => { progress.remove(); card.classList.add('failed'); state.textContent = 'Upload failed. Check your connection and retry.'; };
+  request.onerror = () => { progress.remove(); card.classList.add('failed'); localized(state, 'upload.failed'); };
   const body = new FormData();
   body.append('file', file);
   request.send(body);
@@ -226,9 +258,10 @@ function sourceCard(source) {
   card.id = `source-${number}-${Math.random().toString(36).slice(2)}`;
   card.tabIndex = -1;
   card.dataset.sourceNumber = String(number);
-  card.append(node('h4', '', `[${number}] ${candidate.title || 'Untitled document'}`));
+  sourceCards.set(card, source);
+  card.append(node('h4', '', `[${number}] ${candidate.title || t('documents.untitled')}`));
   const section = Array.isArray(candidate.section_path) ? candidate.section_path.join(' › ') : candidate.section_path;
-  card.append(node('p', 'source-meta', [candidate.page != null ? `Page ${candidate.page}` : null, section || null].filter(Boolean).join(', ')));
+  card.append(node('p', 'source-meta', [candidate.page != null ? t('source.page', { page: candidate.page }) : null, section || null].filter(Boolean).join(', ')));
   card.append(node('p', '', passageText(candidate.text)));
   return card;
 }
@@ -243,7 +276,8 @@ function renderAnswer(container, text, sources) {
       if (index) container.append(document.createTextNode(', '));
       const button = node('button', 'citation', number);
       button.type = 'button';
-      button.setAttribute('aria-label', `Show source ${number}`);
+      button.dataset.sourceNumber = String(number);
+      button.setAttribute('aria-label', t('source.show', { number }));
       button.addEventListener('click', () => {
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
         card.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'center' });
@@ -267,7 +301,7 @@ function sourceCell(row) {
 function stageTable(stage) {
   const table = node('table', 'trace-table');
   const head = node('tr');
-  for (const label of ['#', 'Source', stage.unit, ...(stage.key === 'sparse' || stage.key === 'graph' ? ['Why'] : [])]) {
+  for (const label of ['#', t('research.source'), stage.unit, ...(stage.key === 'sparse' || stage.key === 'graph' ? [t('research.why')] : [])]) {
     head.append(node('th', '', label));
   }
   table.append(node('thead'));
@@ -286,7 +320,7 @@ function stageTable(stage) {
 function renderResearch(result) {
   const data = buildResearchView(result);
   const section = node('section', 'research-view');
-  section.append(node('h4', '', 'Pipeline trace'));
+  section.append(node('h4', '', t('research.trace')));
   for (const stage of data.stages.filter(item => item.ran)) {
     const details = node('details', 'stage');
     details.append(node('summary', '', `${stage.label} (${stage.rows.length})`));
@@ -294,10 +328,10 @@ function renderResearch(result) {
     section.append(details);
   }
   const skipped = data.stages.filter(item => !item.ran).map(item => item.label);
-  if (skipped.length) section.append(node('p', 'trace-note', `Not run in this mode: ${skipped.join(', ')}`));
+  if (skipped.length) section.append(node('p', 'trace-note', t('research.skipped', { stages: skipped.join(', ') })));
 
   const selected = node('details', 'stage');
-  selected.append(node('summary', '', `Context sent to the model (${data.selected.length})`));
+  selected.append(node('summary', '', t('research.context', { count: data.selected.length })));
   const selectedList = node('ol');
   for (const item of data.selected) {
     selectedList.append(node('li', '', `[${item.number}] ${item.title || item.chunk_id}`));
@@ -307,17 +341,18 @@ function renderResearch(result) {
 
   if (data.dropped.length) {
     const dropped = node('details', 'stage');
-    dropped.append(node('summary', '', `Dropped from context (${data.dropped.length})`));
+    dropped.append(node('summary', '', t('research.dropped', { count: data.dropped.length })));
     const droppedList = node('ol');
     for (const item of data.dropped) droppedList.append(node('li', '', `${item.title || item.chunkId}: ${item.reason}`));
     dropped.append(droppedList);
     section.append(dropped);
   }
 
-  const coverage = data.coverage == null ? 'not returned' : `${Math.round(data.coverage * 100)}%`;
-  section.append(node('p', 'trace-note', `Citation coverage ${coverage}. Prompt ${data.promptVersion ?? 'not returned'}. Model ${data.model ?? 'not returned'}.`));
+  const coverage = data.coverage == null ? t('research.notReturned') : `${Math.round(data.coverage * 100)}%`;
+  section.append(node('p', 'trace-note', t('research.coverage', { coverage, prompt: data.promptVersion ?? t('research.notReturned'), model: data.model ?? t('research.notReturned') })));
   const timings = data.timings.map(item => `${item.stage} ${item.seconds}`).join(', ');
-  section.append(node('p', 'trace-note', `Timings (s): ${timings || 'not returned'}`));
+  section.append(node('p', 'trace-note', t('research.timings', { timings: timings || t('research.notReturned') })));
+  researchResults.set(section, result);
   return section;
 }
 
@@ -326,7 +361,7 @@ async function ask(question, mode, topK, research, conversation = $('conversatio
   conversation.querySelectorAll('.assistant-empty').forEach(item => { item.hidden = true; });
   const turn = node('article', 'turn');
   turn.append(node('h3', 'user-question', question));
-  const answer = node('div', 'answer', 'Searching…');
+  const answer = localized(node('div', 'answer'), 'answer.searching');
   answer.setAttribute('aria-live', 'polite');
   answer.setAttribute('aria-atomic', 'false');
   const sources = node('div', 'source-list');
@@ -337,16 +372,21 @@ async function ask(question, mode, topK, research, conversation = $('conversatio
   let completed = false;
   const parser = createSSEParser(({ event, data }) => {
     if (event === 'retrieved') { /* The final event supplies the selected source list. */ }
-    if (event === 'delta') { partial += data; answer.textContent = partial; conversation.scrollTop = conversation.scrollHeight; }
-    if (event === 'reset') { partial = ''; answer.textContent = 'Retrying answer…'; }
-    if (event === 'error') throw new Error(`${data.detail || 'Query could not be completed.'} Try Hybrid + rerank if this mode is unavailable.`);
+    if (event === 'delta') { partial += data; delete answer.dataset.i18nDynamic; answer.textContent = partial; conversation.scrollTop = conversation.scrollHeight; }
+    if (event === 'reset') { partial = ''; localized(answer, 'answer.retrying'); }
+    if (event === 'error') throw new Error(`${getLang() === 'fr' ? t('answer.failed') : data.detail || t('answer.failed')} ${t('answer.modeHint')}`);
     if (event === 'final') {
       completed = true;
       answer.classList.toggle('insufficient', Boolean(data.insufficient_evidence));
       sources.replaceChildren(...(data.sources || []).map(sourceCard));
       // The insufficient-evidence flag carries the meaning; the generator's sentinel token is not for readers.
       const text = data.insufficient_evidence ? (data.answer || '').replace(/^\s*INSUFFICIENT_EVIDENCE[:.\s]*/, '') : data.answer;
-      renderAnswer(answer, text || 'The documents do not contain enough evidence to answer this.', sources);
+      delete answer.dataset.i18nDynamic;
+      renderAnswer(answer, text || t('answer.insufficient'), sources);
+      if (!text) {
+        answer.dataset.i18nDynamic = 'answer.insufficient';
+        answer.dataset.i18nVars = '{}';
+      }
       if (research) turn.append(renderResearch(data));
     }
   });
@@ -363,11 +403,12 @@ async function ask(question, mode, topK, research, conversation = $('conversatio
     }
     parser.push(decoder.decode());
     parser.finish();
-    if (!completed) throw new Error('The answer stream ended before completion.');
+    if (!completed) throw new Error(t('answer.streamEnded'));
   } catch (error) {
-    answer.textContent = error.message || 'Query could not be completed.';
+    delete answer.dataset.i18nDynamic;
+    answer.textContent = error.message || t('answer.failed');
     answer.classList.add('answer-error');
-    if (error.status === 409) answer.append(document.createTextNode(' Try Hybrid + rerank.'));
+    if (error.status === 409) answer.append(document.createTextNode(t('answer.shortHint')));
     handleError(error);
   }
 }
@@ -394,7 +435,7 @@ $('question').addEventListener('keydown', event => {
 if (token) apiRequest('/api/auth/me', { token }).then(showWorkspace).catch(() => { showLanding(); $('auth-dialog').showModal(); });
 
 // Floating assistant: the same streamed, cited answers, on every page.
-const SUGGESTIONS = ['What are the main topics across my documents?', 'Which organisations come up most often?', 'Summarise what my documents say about risks.'];
+const SUGGESTIONS = ['assistant.suggestion.1', 'assistant.suggestion.2', 'assistant.suggestion.3'];
 let assistantBusy = false;
 function setAssistantSignedIn(signedIn) {
   $('assistant-guest').hidden = signedIn;
@@ -425,12 +466,15 @@ async function askAssistant(question) {
   assistantBusy = false;
   $('assistant-send').disabled = false;
 }
-$('assistant-suggestions').append(...SUGGESTIONS.map(text => {
-  const button = node('button', 'assistant-suggestion', text);
-  button.type = 'button';
-  button.addEventListener('click', () => askAssistant(text));
-  return button;
-}));
+function renderSuggestions() {
+  $('assistant-suggestions').replaceChildren(...SUGGESTIONS.map(key => {
+    const button = node('button', 'assistant-suggestion', t(key));
+    button.type = 'button';
+    button.addEventListener('click', () => askAssistant(t(key)));
+    return button;
+  }));
+}
+renderSuggestions();
 $('assistant-toggle').addEventListener('click', () => ($('assistant').classList.contains('open') ? closeAssistant() : openAssistant()));
 $('assistant-close').addEventListener('click', closeAssistant);
 $('assistant-signin').addEventListener('click', () => $('auth-dialog').showModal());
@@ -450,3 +494,27 @@ $('assistant-question').addEventListener('keydown', event => {
   if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); $('assistant-form').requestSubmit(); }
 });
 setAssistantSignedIn(Boolean(token));
+
+document.addEventListener('langchange', () => {
+  renderAuthMode();
+  renderSuggestions();
+  if (currentDocuments) renderDocuments(currentDocuments);
+  for (const element of document.querySelectorAll('[data-i18n-dynamic]')) {
+    element.textContent = t(element.dataset.i18nDynamic, JSON.parse(element.dataset.i18nVars));
+  }
+  for (const card of document.querySelectorAll('.source-card')) {
+    const source = sourceCards.get(card);
+    if (!source) continue;
+    const candidate = source.candidate || source;
+    card.querySelector('h4').textContent = `[${source.number}] ${candidate.title || t('documents.untitled')}`;
+    const section = Array.isArray(candidate.section_path) ? candidate.section_path.join(' › ') : candidate.section_path;
+    card.querySelector('.source-meta').textContent = [candidate.page != null ? t('source.page', { page: candidate.page }) : null, section || null].filter(Boolean).join(', ');
+  }
+  for (const button of document.querySelectorAll('.citation[data-source-number]')) {
+    button.setAttribute('aria-label', t('source.show', { number: button.dataset.sourceNumber }));
+  }
+  for (const section of document.querySelectorAll('.research-view')) {
+    const result = researchResults.get(section);
+    if (result) section.replaceWith(renderResearch(result));
+  }
+});

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f8fa">
+  <meta name="theme-color" content="#f5f7fb">
   <meta name="description" content="RAGIFY answers questions about your documents and shows the passages each answer is based on.">
   <title>RAGIFY</title>
   <link rel="stylesheet" href="./css/style.css">
@@ -12,18 +12,21 @@
 <body>
   <header class="site-header">
     <div class="bar">
-      <a class="brand" href="#top" aria-label="RAGIFY home">
+      <a class="brand" href="#top" aria-label="RAGIFY home" data-i18n-attr="aria-label:nav.home">
         <svg class="brand-mark" data-logo viewBox="0 0 24 24" aria-hidden="true"></svg>
         RAGIFY
       </a>
-      <nav aria-label="Main navigation" class="nav">
-        <a href="#top" data-story-start>How it works</a>
-        <a href="#modes">Retrieval modes</a>
-        <button id="nav-signin" class="button button-quiet" type="button">Sign in</button>
+      <nav aria-label="Main navigation" class="nav" data-i18n-attr="aria-label:nav.main">
+        <a href="#top" data-story-start data-i18n="nav.how">How it works</a>
+        <a href="#modes" data-i18n="nav.modes">Retrieval modes</a>
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:nav.lang" data-lang-switch>
+          <button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="fr" lang="fr">FR</button>
+        </div>
+        <button id="nav-signin" class="button button-quiet" type="button" data-i18n="nav.signin">Sign in</button>
       </nav>
       <div id="account" class="account" hidden>
         <span id="username"></span>
-        <button id="signout" type="button" class="button button-quiet">Sign out</button>
+        <button id="signout" type="button" class="button button-quiet" data-i18n="nav.signout">Sign out</button>
       </div>
     </div>
   </header>
@@ -32,41 +35,41 @@
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="hero-pin">
         <div class="hero-copy">
-          <h1 id="hero-title">Ask your documents. Check every answer against its source.</h1>
-          <p class="lede">
-            RAGIFY indexes your PDFs, Word files and notes, answers questions about them,
-            and links each sentence of the answer to the passage it came from.
-          </p>
+          <h1 id="hero-title" data-i18n="hero.title">Ask your documents. Check every answer against its source.</h1>
+          <p class="lede" data-i18n="hero.lede">RAGIFY indexes your PDFs, Word files and notes, answers questions about them, and links each sentence of the answer to the passage it came from.</p>
           <div class="hero-actions">
-            <button id="hero-signin" class="button button-primary" type="button">Open workspace</button>
-            <a class="button button-quiet" href="#top" data-story-start>See how it works</a>
+            <button id="hero-signin" class="button button-primary" type="button" data-i18n="hero.open">Open workspace</button>
+            <a class="button button-quiet" href="#top" data-story-start data-i18n="hero.how">See how it works</a>
+            <button class="button button-quiet" type="button" data-present data-i18n="hero.present">Present</button>
           </div>
         </div>
-        <ol class="story" aria-label="How an answer is built">
-          <li><button type="button"><span class="story-n">1</span>Upload</button>
-            <p>Add PDFs, Word files and notes. RAGIFY extracts their text; scanned pages are read with OCR.</p></li>
-          <li><button type="button"><span class="story-n">2</span>Split</button>
-            <p>Each document is cut into passages. Every passage remembers its document, heading and page, so an answer can point back to the exact place.</p></li>
-          <li><button type="button"><span class="story-n">3</span>Embed</button>
-            <p>An embedding model turns each passage into a vector, a list of 2,048 numbers that encodes its meaning. Passages about the same thing land close together.</p></li>
-          <li><button type="button"><span class="story-n">4</span>Index</button>
-            <p>Vectors go into a Neo4j vector index for search by meaning. Words go into a keyword index (BM25) for exact terms.</p></li>
-          <li><button type="button"><span class="story-n">5</span>Link</button>
-            <p>A language model reads every passage, names its entities and the relations between them, and links each fact to the passage it came from. Together they form a knowledge graph.</p></li>
-          <li><button type="button"><span class="story-n">6</span>Ask</button>
-            <p>Your question is embedded with the same model, so it lands in the same space as the passages.</p></li>
-          <li><button type="button"><span class="story-n">7</span>Search</button>
-            <p>Hybrid search takes the passages nearest in meaning and the passages that share the question’s keywords, then merges both rankings.</p></li>
-          <li><button type="button"><span class="story-n">8</span>Expand</button>
-            <p>GraphRAG follows entities in the results through the graph to passages a search would miss: here, the contract clause about late shipments.</p></li>
-          <li><button type="button"><span class="story-n">9</span>Rerank</button>
-            <p>A reranking model scores every candidate against the question. Only the best are kept: three here, eight by default.</p></li>
-          <li><button type="button"><span class="story-n">10</span>Answer</button>
-            <p>The model writes the answer from the kept passages only and cites each one. In the workspace, every citation opens its source.</p></li>
-        </ol>
-        <div class="hero-art" role="img" aria-label="A worked example: three documents are split into passages, embedded, indexed and linked into a graph; a question retrieves, expands and reranks passages, and the answer cites three of them">
+        <div class="story" data-story>
+          <div class="steps" role="group" aria-label="How an answer is built" data-i18n-attr="aria-label:story.label">
+            <div class="phase"><p data-i18n="story.phase1">Indexing your documents</p><div><button type="button" data-step="1" data-i18n-attr="aria-label:story.s1.title" aria-label="Upload"><span>1</span></button><button type="button" data-step="2" data-i18n-attr="aria-label:story.s2.title" aria-label="Split"><span>2</span></button><button type="button" data-step="3" data-i18n-attr="aria-label:story.s3.title" aria-label="Embed"><span>3</span></button><button type="button" data-step="4" data-i18n-attr="aria-label:story.s4.title" aria-label="Index"><span>4</span></button><button type="button" data-step="5" data-i18n-attr="aria-label:story.s5.title" aria-label="Link"><span>5</span></button></div></div>
+            <div class="phase"><p data-i18n="story.phase2">Answering a question</p><div><button type="button" data-step="6" data-i18n-attr="aria-label:story.s6.title" aria-label="Ask"><span>6</span></button><button type="button" data-step="7" data-i18n-attr="aria-label:story.s7.title" aria-label="Search"><span>7</span></button><button type="button" data-step="8" data-i18n-attr="aria-label:story.s8.title" aria-label="Expand"><span>8</span></button><button type="button" data-step="9" data-i18n-attr="aria-label:story.s9.title" aria-label="Rerank"><span>9</span></button><button type="button" data-step="10" data-i18n-attr="aria-label:story.s10.title" aria-label="Answer"><span>10</span></button></div></div>
+          </div>
+          <div class="captions" aria-live="polite">
+            <article data-step="1"><h2><span class="caption-n">1</span><span data-i18n="story.s1.title">Upload</span></h2><p data-i18n="story.s1.text">Add PDFs, Word files and notes. RAGIFY extracts their text; scanned pages are read with OCR.</p></article>
+            <article data-step="2"><h2><span class="caption-n">2</span><span data-i18n="story.s2.title">Split</span></h2><p data-i18n="story.s2.text">Each document is cut into passages. Every passage remembers its document, heading and page, so an answer can point back to the exact place.</p></article>
+            <article data-step="3"><h2><span class="caption-n">3</span><span data-i18n="story.s3.title">Embed</span></h2><p data-i18n="story.s3.text">An embedding model turns each passage into a vector, a list of 2,048 numbers that encodes its meaning. Passages about the same thing land close together.</p></article>
+            <article data-step="4"><h2><span class="caption-n">4</span><span data-i18n="story.s4.title">Index</span></h2><p data-i18n="story.s4.text">Vectors go into a Neo4j vector index for search by meaning. Words go into a keyword index (BM25) for exact terms.</p></article>
+            <article data-step="5"><h2><span class="caption-n">5</span><span data-i18n="story.s5.title">Link</span></h2><p data-i18n="story.s5.text">A language model reads every passage, names its entities and the relations between them, and links each fact to the passage it came from. Together they form a knowledge graph.</p></article>
+            <article data-step="6"><h2><span class="caption-n">6</span><span data-i18n="story.s6.title">Ask</span></h2><p data-i18n="story.s6.text">Your question is embedded with the same model, so it lands in the same space as the passages.</p></article>
+            <article data-step="7"><h2><span class="caption-n">7</span><span data-i18n="story.s7.title">Search</span></h2><p data-i18n="story.s7.text">Hybrid search takes the passages nearest in meaning and the passages that share the question’s keywords, then merges both rankings.</p></article>
+            <article data-step="8"><h2><span class="caption-n">8</span><span data-i18n="story.s8.title">Expand</span></h2><p data-i18n="story.s8.text">GraphRAG follows entities in the results through the graph to passages a search would miss: here, the contract clause about late shipments.</p></article>
+            <article data-step="9"><h2><span class="caption-n">9</span><span data-i18n="story.s9.title">Rerank</span></h2><p data-i18n="story.s9.text">A reranking model scores every candidate against the question. Only the best are kept: three here, eight by default.</p></article>
+            <article data-step="10"><h2><span class="caption-n">10</span><span data-i18n="story.s10.title">Answer</span></h2><p data-i18n="story.s10.text">The model writes the answer from the kept passages only and cites each one. In the workspace, every citation opens its source.</p></article>
+          </div>
+        </div>
+          <div class="present-bar">
+            <button type="button" data-present-prev data-i18n-attr="aria-label:present.prev" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button type="button" data-present-next data-i18n-attr="aria-label:present.next" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            <button type="button" data-present-exit data-i18n-attr="aria-label:present.exit" aria-label="Exit presentation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            <span data-present-count></span>
+          </div>
+        <div class="hero-art" role="img" data-i18n-attr="aria-label:story.art" aria-label="A worked example: three documents are split into passages, embedded, indexed and linked into a graph; a question retrieves, expands and reranks passages, and the answer cites three of them">
           <canvas id="hero-canvas"></canvas>
-          <p class="scroll-hint" aria-hidden="true">Scroll to see how an answer is built</p>
+          <p class="scroll-hint" aria-hidden="true" data-i18n="hero.scroll">Scroll to see how an answer is built</p>
         </div>
       </div>
     </section>
@@ -74,27 +77,25 @@
     <section id="modes" class="section section-tinted">
       <div class="container split">
         <div class="split-intro">
-          <h2>Six retrieval modes</h2>
-          <p>
-            Switch mode per question to see how the retrieval strategy changes the passages found and the answer written.
-            Research mode shows every ranking, score and timing behind the answer.
-          </p>
+          <h2 data-i18n="modes.title">Six retrieval modes</h2>
+          <p data-i18n="modes.lede">Switch mode per question to see how the retrieval strategy changes the passages found and the answer written. Research mode shows every ranking, score and timing behind the answer.</p>
+          <p class="signal-key"><span><i class="sig sig-meaning"></i><span data-i18n="signal.meaning">Search by meaning</span></span><span><i class="sig sig-keywords"></i><span data-i18n="signal.keywords">Keyword search</span></span><span><i class="sig sig-graph"></i><span data-i18n="signal.graph">Knowledge graph</span></span></p>
         </div>
         <dl class="modes">
-          <div><dt>GraphRAG</dt><dd>Hybrid search, then expansion through linked entities, then reranking.</dd></div>
-          <div><dt>Hybrid with reranking</dt><dd>Meaning and keyword results combined, then reordered by a reranking model.</dd></div>
-          <div><dt>Hybrid</dt><dd>Meaning and keyword rankings merged with reciprocal rank fusion.</dd></div>
-          <div><dt>Dense</dt><dd>Passages closest in meaning to the question.</dd></div>
-          <div><dt>Sparse</dt><dd>Passages that share the question's terms (BM25).</dd></div>
-          <div><dt>LLM only</dt><dd>The model answers without your documents. A baseline for comparison.</dd></div>
+          <div><dt><span class="sigs" aria-hidden="true"><i class="sig sig-meaning"></i><i class="sig sig-keywords"></i><i class="sig sig-graph"></i></span>GraphRAG</dt><dd data-i18n="modes.graphrag">Hybrid search, then expansion through linked entities, then reranking.</dd></div>
+          <div><dt><span class="sigs" aria-hidden="true"><i class="sig sig-meaning"></i><i class="sig sig-keywords"></i></span><span data-i18n="modes.hybrid_rerank.name">Hybrid with reranking</span></dt><dd data-i18n="modes.hybrid_rerank">Meaning and keyword results combined, then reordered by a reranking model.</dd></div>
+          <div><dt><span class="sigs" aria-hidden="true"><i class="sig sig-meaning"></i><i class="sig sig-keywords"></i></span><span data-i18n="modes.hybrid.name">Hybrid</span></dt><dd data-i18n="modes.hybrid">Meaning and keyword rankings merged with reciprocal rank fusion.</dd></div>
+          <div><dt><span class="sigs" aria-hidden="true"><i class="sig sig-meaning"></i></span><span data-i18n="modes.dense.name">Dense</span></dt><dd data-i18n="modes.dense">Passages closest in meaning to the question.</dd></div>
+          <div><dt><span class="sigs" aria-hidden="true"><i class="sig sig-keywords"></i></span><span data-i18n="modes.sparse.name">Sparse</span></dt><dd data-i18n="modes.sparse">Passages that share the question's terms (BM25).</dd></div>
+          <div><dt><span class="sigs" aria-hidden="true"><i class="sig sig-none"></i></span><span data-i18n="modes.llm.name">LLM only</span></dt><dd data-i18n="modes.llm">The model answers without your documents. A baseline for comparison.</dd></div>
         </dl>
       </div>
     </section>
 
     <section class="section end-cta">
       <div class="container">
-        <h2>Start with your own documents.</h2>
-        <button id="footer-signin" class="button button-primary" type="button">Open workspace</button>
+        <h2 data-i18n="cta.title">Start with your own documents.</h2>
+        <button id="footer-signin" class="button button-primary" type="button" data-i18n="hero.open">Open workspace</button>
       </div>
     </section>
   </main>
@@ -103,14 +104,14 @@
     <div class="workspace-grid">
       <aside class="panel library" aria-labelledby="library-title">
         <div class="panel-head">
-          <h2 id="library-title">Documents</h2>
-          <button id="refresh-docs" class="icon-button" type="button" aria-label="Refresh documents">
+          <h2 id="library-title" data-i18n="workspace.documents">Documents</h2>
+          <button id="refresh-docs" class="icon-button" type="button" aria-label="Refresh documents" data-i18n-attr="aria-label:workspace.refresh">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>
           </button>
         </div>
         <label id="dropzone" class="dropzone" for="file-input">
-          <strong>Add documents</strong>
-          <span>Drop files here or click to choose. PDF, DOCX, MD or TXT, up to 25 MB each.</span>
+          <strong data-i18n="workspace.add">Add documents</strong>
+          <span data-i18n="workspace.drop">Drop files here or click to choose. PDF, DOCX, MD or TXT, up to 25 MB each.</span>
           <input id="file-input" type="file" accept=".pdf,.docx,.md,.txt" multiple>
         </label>
         <div id="upload-list" aria-live="polite"></div>
@@ -120,55 +121,55 @@
 
       <section class="panel chat" id="ask-view" aria-labelledby="view-ask">
         <div class="panel-head">
-          <div class="view-switch" role="tablist" aria-label="Workspace view">
-            <button id="view-ask" role="tab" type="button" aria-selected="true" aria-controls="ask-view">Ask</button>
-            <button id="view-graph" role="tab" type="button" aria-selected="false" aria-controls="graph-view">Knowledge graph</button>
+          <div class="view-switch" role="tablist" aria-label="Workspace view" data-i18n-attr="aria-label:workspace.view">
+            <button id="view-ask" role="tab" type="button" aria-selected="true" aria-controls="ask-view" data-i18n="workspace.ask">Ask</button>
+            <button id="view-graph" role="tab" type="button" aria-selected="false" aria-controls="graph-view" data-i18n="workspace.graph">Knowledge graph</button>
           </div>
-          <label class="switch"><input id="research-toggle" type="checkbox"><span>Research mode</span></label>
+          <label class="switch"><input id="research-toggle" type="checkbox"><span data-i18n="workspace.research">Research mode</span></label>
         </div>
         <div id="conversation" class="conversation" aria-live="polite">
           <div class="chat-empty">
-            <p>Ask a question about your documents. Answers cite the passages they use; select a citation to see the passage.</p>
+            <p data-i18n="workspace.chatIntro">Ask a question about your documents. Answers cite the passages they use; select a citation to see the passage.</p>
           </div>
         </div>
         <form id="query-form" class="composer">
-          <label for="question" class="visually-hidden">Your question</label>
-          <textarea id="question" rows="2" maxlength="4000" required placeholder="Ask about your documents"></textarea>
+          <label for="question" class="visually-hidden" data-i18n="workspace.question">Your question</label>
+          <textarea id="question" rows="2" maxlength="4000" required placeholder="Ask about your documents" data-i18n-attr="placeholder:workspace.questionPlaceholder"></textarea>
           <div class="composer-controls">
-            <label for="mode">Mode
+            <label for="mode"><span data-i18n="workspace.mode">Mode</span>
               <select id="mode">
-                <option value="graphrag">GraphRAG</option>
-                <option value="hybrid_rerank">Hybrid with reranking</option>
-                <option value="hybrid">Hybrid</option>
-                <option value="dense">Dense</option>
-                <option value="sparse">Sparse</option>
-                <option value="llm_only">LLM only (no documents)</option>
+                <option value="graphrag" data-i18n="workspace.mode.graphrag">GraphRAG</option>
+                <option value="hybrid_rerank" data-i18n="workspace.mode.hybrid_rerank">Hybrid with reranking</option>
+                <option value="hybrid" data-i18n="workspace.mode.hybrid">Hybrid</option>
+                <option value="dense" data-i18n="workspace.mode.dense">Dense</option>
+                <option value="sparse" data-i18n="workspace.mode.sparse">Sparse</option>
+                <option value="llm_only" data-i18n="workspace.mode.llm_only">LLM only (no documents)</option>
               </select>
             </label>
-            <label for="top-k">Sources <input id="top-k" type="number" min="1" max="40" value="8" inputmode="numeric"></label>
-            <button id="send" class="button button-primary" type="submit">Ask</button>
+            <label for="top-k"><span data-i18n="workspace.sources">Sources</span> <input id="top-k" type="number" min="1" max="40" value="8" inputmode="numeric"></label>
+            <button id="send" class="button button-primary" type="submit" data-i18n="workspace.ask">Ask</button>
           </div>
         </form>
       </section>
 
       <section class="panel graph-panel" id="graph-view" aria-labelledby="view-graph-2" hidden>
         <div class="panel-head">
-          <div class="view-switch" role="tablist" aria-label="Workspace view">
-            <button role="tab" type="button" aria-selected="false" data-view="ask">Ask</button>
-            <button id="view-graph-2" role="tab" type="button" aria-selected="true" data-view="graph">Knowledge graph</button>
+          <div class="view-switch" role="tablist" aria-label="Workspace view" data-i18n-attr="aria-label:workspace.view">
+            <button role="tab" type="button" aria-selected="false" data-view="ask" data-i18n="workspace.ask">Ask</button>
+            <button id="view-graph-2" role="tab" type="button" aria-selected="true" data-view="graph" data-i18n="workspace.graph">Knowledge graph</button>
           </div>
-          <label class="graph-search"><span class="visually-hidden">Find an entity</span>
-            <input data-graph-search list="graph-names" type="search" placeholder="Find an entity" autocomplete="off">
+          <label class="graph-search"><span class="visually-hidden" data-i18n="workspace.findEntity">Find an entity</span>
+            <input data-graph-search list="graph-names" type="search" placeholder="Find an entity" data-i18n-attr="placeholder:workspace.findEntity" autocomplete="off">
           </label>
           <datalist id="graph-names"></datalist>
         </div>
         <div class="graph-stage">
-          <canvas aria-label="Knowledge graph of your documents. Select an entity to see its relations and passages."></canvas>
+          <canvas aria-label="Knowledge graph of your documents. Select an entity to see its relations and passages." data-i18n-attr="aria-label:workspace.graphCanvas"></canvas>
           <div class="graph-tools">
-            <button class="icon-button" type="button" data-graph-zoom-in aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-            <button class="icon-button" type="button" data-graph-zoom-out aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-            <button class="icon-button" type="button" data-graph-fit aria-label="Fit graph to view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-            <button class="icon-button" type="button" data-graph-reload aria-label="Reload graph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button>
+            <button class="icon-button" type="button" data-graph-zoom-in aria-label="Zoom in" data-i18n-attr="aria-label:workspace.zoomIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            <button class="icon-button" type="button" data-graph-zoom-out aria-label="Zoom out" data-i18n-attr="aria-label:workspace.zoomOut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <button class="icon-button" type="button" data-graph-fit aria-label="Fit graph to view" data-i18n-attr="aria-label:workspace.fitGraph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+            <button class="icon-button" type="button" data-graph-reload aria-label="Reload graph" data-i18n-attr="aria-label:workspace.reloadGraph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button>
           </div>
           <div class="graph-foot">
             <p data-graph-status role="status"></p>
@@ -185,60 +186,60 @@
       <header class="assistant-head">
         <svg class="assistant-mark" data-logo viewBox="0 0 24 24" aria-hidden="true"></svg>
         <div>
-          <h2 id="assistant-title">Ask RAGIFY</h2>
-          <p id="assistant-sub">Answers from your documents, with sources</p>
+          <h2 id="assistant-title" data-i18n="assistant.title">Ask RAGIFY</h2>
+          <p id="assistant-sub" data-i18n="assistant.subtitle">Answers from your documents, with sources</p>
         </div>
-        <button id="assistant-close" class="icon-button" type="button" aria-label="Close assistant">
+        <button id="assistant-close" class="icon-button" type="button" aria-label="Close assistant" data-i18n-attr="aria-label:assistant.close">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
       </header>
       <div id="assistant-log" class="assistant-log" aria-live="polite">
         <div class="assistant-empty" id="assistant-guest">
-          <p>Sign in to ask questions about your documents. Every answer links to the passages it uses.</p>
-          <button id="assistant-signin" class="button button-primary" type="button">Sign in</button>
+          <p data-i18n="assistant.guest">Sign in to ask questions about your documents. Every answer links to the passages it uses.</p>
+          <button id="assistant-signin" class="button button-primary" type="button" data-i18n="auth.signin">Sign in</button>
         </div>
         <div class="assistant-empty" id="assistant-hello" hidden>
-          <p>Ask anything about your documents.</p>
+          <p data-i18n="assistant.hello">Ask anything about your documents.</p>
           <div class="assistant-suggestions" id="assistant-suggestions"></div>
         </div>
       </div>
       <form id="assistant-form" class="assistant-form" hidden>
-        <label for="assistant-question" class="visually-hidden">Question for the assistant</label>
-        <textarea id="assistant-question" rows="1" maxlength="4000" required placeholder="Ask about your documents"></textarea>
-        <button id="assistant-send" class="assistant-send" type="submit" aria-label="Send question">
+        <label for="assistant-question" class="visually-hidden" data-i18n="assistant.question">Question for the assistant</label>
+        <textarea id="assistant-question" rows="1" maxlength="4000" required placeholder="Ask about your documents" data-i18n-attr="placeholder:workspace.questionPlaceholder"></textarea>
+        <button id="assistant-send" class="assistant-send" type="submit" aria-label="Send question" data-i18n-attr="aria-label:assistant.send">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
         </button>
       </form>
     </section>
     <button id="assistant-toggle" class="assistant-toggle" type="button" aria-expanded="false" aria-controls="assistant-panel">
       <svg class="assistant-mark" data-logo viewBox="0 0 24 24" aria-hidden="true"></svg>
-      <span>Ask</span>
+      <span data-i18n="workspace.ask">Ask</span>
     </button>
   </div>
 
   <dialog id="auth-dialog" aria-labelledby="auth-title">
     <form id="auth-form" class="auth-form">
-      <button id="close-auth" class="dialog-close" type="button" aria-label="Close">
+      <button id="close-auth" class="dialog-close" type="button" aria-label="Close" data-i18n-attr="aria-label:auth.close">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
-      <h2 id="auth-title">Sign in</h2>
-      <p>Your documents and questions are private to your account.</p>
-      <label>Username<input id="auth-user" name="username" autocomplete="username" required minlength="3"></label>
-      <label>Password<input id="auth-password" name="password" type="password" autocomplete="current-password" required></label>
+      <h2 id="auth-title" data-i18n="auth.signin">Sign in</h2>
+      <p data-i18n="auth.privacy">Your documents and questions are private to your account.</p>
+      <label><span data-i18n="auth.username">Username</span><input id="auth-user" name="username" autocomplete="username" required minlength="3"></label>
+      <label><span data-i18n="auth.password">Password</span><input id="auth-password" name="password" type="password" autocomplete="current-password" required></label>
       <p id="auth-error" class="error" role="alert"></p>
-      <button class="button button-primary primary" type="submit">Sign in</button>
-      <button id="register-switch" class="link-button" type="button">Create an account</button>
+      <button class="button button-primary primary" type="submit" data-i18n="auth.signin">Sign in</button>
+      <button id="register-switch" class="link-button" type="button" data-i18n="auth.createTitle">Create an account</button>
     </form>
   </dialog>
 
   <dialog id="delete-dialog" aria-labelledby="delete-title">
     <div class="confirm">
-      <h2 id="delete-title">Delete document?</h2>
+      <h2 id="delete-title" data-i18n="delete.title">Delete document?</h2>
       <p id="delete-message"></p>
-      <p>This removes the document and its indexed passages. It cannot be undone.</p>
+      <p data-i18n="delete.warning">This removes the document and its indexed passages. It cannot be undone.</p>
       <div class="confirm-actions">
-        <button id="cancel-delete" class="button button-quiet" type="button">Cancel</button>
-        <button id="confirm-delete" class="button button-danger" type="button">Delete document</button>
+        <button id="cancel-delete" class="button button-quiet" type="button" data-i18n="delete.cancel">Cancel</button>
+        <button id="confirm-delete" class="button button-danger" type="button" data-i18n="delete.confirm">Delete document</button>
       </div>
     </div>
   </dialog>
@@ -246,7 +247,7 @@
   <footer class="site-footer">
     <div class="bar">
       <span>RAGIFY</span>
-      <span>Executive Master in Data Engineering, EHTP, 2025–2026</span>
+      <span data-i18n="footer.program">Executive Master in Data Engineering, EHTP, 2025–2026</span>
     </div>
   </footer>
 </body>

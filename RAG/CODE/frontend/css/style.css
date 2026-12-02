@@ -4,16 +4,23 @@
   Highlighter yellow appears only where evidence is marked: citations and the passage a citation points to.
 */
 :root {
-  --paper: #f7f8fa;
+  --paper: #f5f7fb;
   --surface: #ffffff;
-  --ink: #16202c;
-  --slate: #5a6575;
-  --faint: #8a93a1;
-  --rule: #dee2e8;
-  --rule-soft: #eceff3;
-  --blue: #2b59c3;
-  --marker: #f5d547;
-  --marker-soft: #fff1b8;
+  --ink: #111a36;
+  --slate: #4e5a72;
+  --faint: #7f8aa1;
+  --rule: #dce2ec;
+  --rule-soft: #eaeef5;
+  --blue: #2f5bea;
+  --marker: #ffd84d;
+  --marker-soft: #fff3bf;
+  /* Story palette: one colour per example document, one per retrieval signal. */
+  --coral: #f0643f;
+  --violet: #7b5cff;
+  --teal: #0f9f94;
+  --amber: #e29a00;
+  --green: #1f9e57;
+  --night: #101833;
   --danger: #b4372c;
   --ok: #2f7d4f;
 
@@ -295,11 +302,11 @@ body:has(#landing[hidden]) .bar {
   font-size: 13px;
 }
 
-/* ---------- Landing: hero ---------- */
+/* ---------- Landing: hero and story ---------- */
 
-/* A tall scroll track; .hero-pin stays in view while the canvas plays the ten story stages. */
+/* A tall scroll track; .hero-pin stays in view while the canvas plays the ten story steps. */
 .hero {
-  height: 900vh;
+  height: 1000vh;
   position: relative;
 }
 
@@ -307,27 +314,27 @@ body:has(#landing[hidden]) .bar {
   position: sticky;
   top: 60px;
   height: calc(100vh - 60px);
-  width: var(--page);
+  width: min(1480px, calc(100% - 48px));
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-  gap: 32px;
+  grid-template-columns: minmax(300px, 3fr) minmax(0, 7fr);
+  gap: 40px;
   align-items: center;
   overflow: hidden;
 }
 
 .hero h1 {
-  font-size: clamp(36px, 4.2vw, 58px);
-  line-height: 1.05;
+  font-size: clamp(36px, 4vw, 60px);
+  line-height: 1.04;
   letter-spacing: -0.035em;
-  font-weight: 700;
-  max-width: 17ch;
+  font-weight: 750;
+  max-width: 16ch;
   text-wrap: balance;
 }
 
 .lede {
   margin-top: 24px;
-  max-width: 46ch;
+  max-width: 44ch;
   font-size: 18px;
   line-height: 1.6;
   color: var(--slate);
@@ -347,7 +354,7 @@ body:has(#landing[hidden]) .bar {
 
 .hero-art {
   position: relative;
-  height: min(700px, calc(100vh - 120px));
+  height: min(860px, calc(100vh - 100px));
   min-width: 0;
 }
 
@@ -375,98 +382,117 @@ body:has(#landing[hidden]) .bar {
 }
 
 .story {
-  list-style: none;
-  margin: 0;
-  padding: 0 0 0 22px;
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
   align-self: center;
 }
 
-/* Progress line: fills as the story advances. */
-.story::before, .story::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 10px;
-  bottom: 10px;
-  width: 2px;
-  border-radius: 2px;
-  background: var(--rule);
-}
-
-.story::after {
-  background: var(--blue);
-  transform-origin: top;
-  transform: scaleY(clamp(0, calc((var(--story, 0) - 0.05) / 0.95), 1));
-}
-
-.story li + li {
-  margin-top: 2px;
-}
-
-.story button {
+/* Step bar: two phases, five steps each. Done steps fill blue, the current one is ink. */
+.steps {
   display: flex;
-  align-items: baseline;
-  gap: 14px;
-  width: 100%;
-  padding: 6px 0;
-  border: 0;
-  background: none;
-  text-align: left;
-  font-size: clamp(17px, 1.6vw, 22px);
+  flex-wrap: wrap;
+  gap: 14px 22px;
+}
+
+.phase p {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--slate);
+}
+
+.phase > div {
+  display: flex;
+  gap: 6px;
+}
+
+.steps button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1.5px solid var(--rule);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--faint);
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--faint);
-  transition: color 0.3s var(--ease-out);
-}
-
-.story button:hover, .story .active button {
-  color: var(--ink);
-}
-
-.story-n {
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
-  color: var(--faint);
-  min-width: 2ch;
+  transition: background-color 0.3s var(--ease-out), border-color 0.3s var(--ease-out), color 0.3s var(--ease-out), transform 0.3s var(--ease-out);
 }
 
-.story .active .story-n {
+.steps button:hover {
+  border-color: var(--blue);
   color: var(--blue);
 }
 
-.story p {
-  display: grid;
-  max-width: 44ch;
-  margin-left: calc(2ch + 14px);
-  color: var(--slate);
-  font-size: 16px;
-  line-height: 1.55;
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  transition: max-height 0.45s var(--ease-out), opacity 0.3s var(--ease-out), margin 0.45s var(--ease-out);
+.steps button.done {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
 }
 
-.story .active p {
-  max-height: 9em;
+.steps button[aria-current="step"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+  transform: scale(1.14);
+}
+
+.captions {
+  display: grid;
+}
+
+.captions article {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(10px);
+  visibility: hidden;
+  transition: opacity 0.35s var(--ease-out), transform 0.45s var(--ease-out), visibility 0s linear 0.35s;
+}
+
+.captions article.active {
   opacity: 1;
-  margin-top: 4px;
-  margin-bottom: 12px;
+  transform: none;
+  visibility: visible;
+  transition: opacity 0.45s var(--ease-out) 0.08s, transform 0.55s var(--ease-out) 0.08s, visibility 0s;
+}
+
+.captions h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-size: clamp(32px, 3.2vw, 48px);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+
+.caption-n {
+  font-size: 0.5em;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+
+.captions p {
+  margin-top: 16px;
+  max-width: 34ch;
+  font-size: clamp(17px, 1.35vw, 21px);
+  line-height: 1.55;
+  color: var(--slate);
 }
 
 .story-tip {
   position: absolute;
   z-index: 2;
-  max-width: 280px;
-  padding: 8px 10px;
+  max-width: 300px;
+  padding: 9px 12px;
   border: 1px solid var(--rule);
   border-radius: 8px;
   background: var(--surface);
-  box-shadow: 0 6px 20px rgba(22, 32, 44, 0.08);
-  font-size: 13px;
+  box-shadow: 0 8px 24px rgba(17, 26, 54, 0.12);
+  font-size: 13.5px;
   line-height: 1.45;
   color: var(--ink);
   pointer-events: none;
@@ -485,6 +511,117 @@ body:has(#landing[hidden]) .bar {
 
 .hero-pin:not([data-stage="0"]) .scroll-hint {
   opacity: 0;
+}
+
+/* Presentation: the story fills the screen and the keyboard drives it. */
+.present-bar {
+  display: none;
+}
+
+body.presenting {
+  overflow: hidden;
+}
+
+body.presenting .site-header, body.presenting .assistant, body.presenting .scroll-hint {
+  display: none;
+}
+
+body.presenting .hero-pin {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  width: 100vw;
+  height: 100vh;
+  padding: 4vh 3vw;
+  gap: 3vw;
+  grid-template-columns: minmax(340px, 26fr) 74fr;
+  background: var(--paper);
+}
+
+body.presenting .hero-art {
+  height: calc(100vh - 8vh);
+}
+
+body.presenting .captions h2 {
+  font-size: clamp(36px, 3.6vw, 64px);
+}
+
+body.presenting .captions p {
+  font-size: clamp(20px, 1.7vw, 30px);
+  max-width: 30ch;
+}
+
+body.presenting .steps button {
+  width: 40px;
+  height: 40px;
+  font-size: 15px;
+}
+
+body.presenting .present-bar {
+  position: absolute;
+  left: 3vw;
+  bottom: 4vh;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--slate);
+  font-size: 14px;
+}
+
+.present-bar button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.present-bar button:hover {
+  border-color: var(--ink);
+}
+
+.present-bar svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.present-bar span {
+  margin-left: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Language switch */
+.lang-switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.lang-switch button {
+  min-width: 34px;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--slate);
+}
+
+.lang-switch button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
 }
 
 /* ---------- Landing: sections ---------- */
@@ -506,7 +643,13 @@ body:has(#landing[hidden]) .bar {
 }
 
 .section-tinted {
-  background: var(--surface);
+  background: var(--night);
+  color: #eef1f8;
+  border-top: 0;
+}
+
+.section-tinted .split-intro p {
+  color: #b9c1d6;
 }
 
 .split {
@@ -522,6 +665,34 @@ body:has(#landing[hidden]) .bar {
   max-width: 40ch;
 }
 
+/* The same three colours as the story: meaning, keywords, graph. */
+.signal-key {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 14px;
+  color: #d5dbea;
+}
+
+.signal-key span, .modes dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sig {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.sig-meaning { background: #6f8dff; }
+.sig-keywords { background: #f5b52e; }
+.sig-graph { background: #3fc47a; }
+.sig-none { border: 1.5px solid #6c7694; }
+
 .modes {
   margin: 0;
   display: grid;
@@ -530,17 +701,23 @@ body:has(#landing[hidden]) .bar {
 }
 
 .modes > div {
-  padding: 18px 0;
-  border-top: 1px solid var(--rule);
+  padding: 20px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .modes dt {
   font-weight: 650;
+  font-size: 17px;
+}
+
+.modes .sigs {
+  display: inline-flex;
+  gap: 4px;
 }
 
 .modes dd {
-  margin: 4px 0 0;
-  color: var(--slate);
+  margin: 6px 0 0;
+  color: #b9c1d6;
   font-size: 15px;
 }
 
@@ -1594,13 +1771,42 @@ html {
     height: 100%;
   }
 
-  /* Phones show only the active stage, so the canvas keeps most of the screen. */
-  .story li:not(.active) {
-    display: none;
+  .story {
+    gap: 14px;
+    padding-top: 14px;
   }
 
-  .story p {
+  .steps {
+    gap: 8px 14px;
+  }
+
+  .phase p {
+    margin-bottom: 4px;
+    font-size: 11.5px;
+  }
+
+  .phase > div {
+    gap: 4px;
+  }
+
+  .steps button {
+    width: 26px;
+    height: 26px;
+    font-size: 11px;
+  }
+
+  .captions h2 {
+    font-size: 24px;
+  }
+
+  .captions p {
+    margin-top: 6px;
+    max-width: none;
     font-size: 15.5px;
+  }
+
+  .hero-actions [data-present] {
+    display: none;
   }
 
   .graph-panel {
@@ -1743,8 +1949,8 @@ html {
   .hero-pin.reduced {
     position: static;
     height: auto;
-    min-height: 680px;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    min-height: 760px;
+    grid-template-columns: minmax(300px, 3fr) minmax(0, 7fr);
     grid-template-rows: auto auto;
     padding: 48px 0;
   }
@@ -1762,7 +1968,7 @@ html {
     grid-row: 1 / span 2;
   }
 
-  .story::after, .scroll-hint {
+  .scroll-hint {
     display: none;
   }
 }
@@ -1770,18 +1976,13 @@ html {
 @media (prefers-reduced-motion: reduce) and (max-width: 900px) {
   .hero-pin.reduced {
     grid-template-columns: 1fr;
-    grid-template-rows: auto auto 360px;
+    grid-template-rows: auto auto 420px;
     min-height: 0;
   }
 
   .hero-pin.reduced .hero-art {
     grid-column: 1;
     grid-row: auto;
-    height: 360px;
-  }
-
-  /* Every step stays reachable without scroll-driven stages. */
-  .hero-pin.reduced .story li:not(.active) {
-    display: block;
+    height: 420px;
   }
 }

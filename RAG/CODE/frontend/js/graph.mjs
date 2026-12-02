@@ -1,3 +1,6 @@
+import { t } from './i18n.mjs';
+import './i18n-workspace.mjs';
+
 // Knowledge-graph explorer: force layout on a 2D canvas, zoom/pan/drag, click an entity for its neighbours and passages.
 const TYPE_COLORS = {
   PERSON: '#c2571a',
@@ -74,6 +77,13 @@ export function mountGraph(root, { request, onAsk }) {
   let alpha = 0;
   let frame = 0;
   let loaded = false;
+  let currentEntity = null;
+  let statusMessage = null;
+  const setStatus = (key, vars = {}) => { statusMessage = [key, vars]; status.textContent = t(key, vars); };
+  const typeLabel = type => {
+    const key = `graph.type.${String(type || '').toLowerCase()}`;
+    return t(key) === key ? String(type || t('graph.entity')).toLowerCase() : t(key);
+  };
   let selected = null;
   let hovered = null;
   let flow = 0;
@@ -251,7 +261,8 @@ export function mountGraph(root, { request, onAsk }) {
     selected = byId.get(id) || null;
     near = neighbours(selected);
     detail.hidden = false;
-    detail.replaceChildren(node('p', 'graph-loading', 'Loading entity…'));
+    currentEntity = null;
+    detail.replaceChildren(node('p', 'graph-loading', t('graph.loadingEntity')));
     if (selected) centreOn(selected);
     wake();
     const asked = generation;
@@ -261,43 +272,44 @@ export function mountGraph(root, { request, onAsk }) {
       renderDetail(entity);
     } catch (error) {
       if (asked !== generation || !selected || selected.id !== id) return;
-      detail.replaceChildren(node('p', 'error', error?.message || 'This entity could not be loaded.'));
+      detail.replaceChildren(node('p', 'error', error?.message || t('graph.entityError')));
     }
   }
 
   function renderDetail(entity) {
+    currentEntity = entity;
     const head = node('div', 'graph-detail-head');
     const swatch = node('span', 'graph-swatch');
     swatch.style.background = typeColor(entity.type);
     const title = node('div');
-    title.append(node('h3', '', entity.name), node('p', 'graph-type', String(entity.type || 'Entity').toLowerCase()));
+    title.append(node('h3', '', entity.name), node('p', 'graph-type', typeLabel(entity.type)));
     const close = node('button', 'icon-button');
     close.type = 'button';
-    close.setAttribute('aria-label', 'Close entity details');
+    close.setAttribute('aria-label', t('graph.closeDetails'));
     close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
     close.addEventListener('click', clearSelection);
     head.append(swatch, title, close);
     const parts = [head];
     if (entity.description) parts.push(node('p', 'graph-description', entity.description));
     if (onAsk) {
-      const ask = node('button', 'button button-quiet graph-ask', `Ask about ${entity.name}`);
+      const ask = node('button', 'button button-quiet graph-ask', t('graph.askAbout', { name: entity.name }));
       ask.type = 'button';
-      ask.addEventListener('click', () => onAsk(`What do my documents say about ${entity.name}?`));
+      ask.addEventListener('click', () => onAsk(t('graph.askQuestion', { name: entity.name })));
       parts.push(ask);
     }
     if (entity.neighbours?.length) {
-      parts.push(node('h4', '', `Related (${entity.neighbours.length})`));
+      parts.push(node('h4', '', t('graph.related', { count: entity.neighbours.length })));
       const list = node('ul', 'graph-relations');
       for (const item of entity.neighbours) {
         const row = node('li');
-        const relation = String(item.relation || 'related to').toLowerCase().replaceAll('_', ' ');
+        const relation = item.relation ? String(item.relation).toLowerCase().replaceAll('_', ' ') : t('graph.relatedTo');
         const button = node('button', 'graph-relation');
         button.type = 'button';
         const dot = node('span', 'graph-swatch');
         dot.style.background = typeColor(item.type);
         const text = node('span');
         text.append(node('span', 'graph-relation-name', item.name),
-          node('span', 'graph-relation-type', item.direction === 'in' ? `${relation} this` : relation));
+          node('span', 'graph-relation-type', item.direction === 'in' ? t('graph.relationIncoming', { relation }) : relation));
         button.append(dot, text);
         button.title = item.evidence || '';
         button.addEventListener('click', () => {
@@ -310,7 +322,7 @@ export function mountGraph(root, { request, onAsk }) {
       parts.push(list);
     }
     if (entity.passages?.length) {
-      parts.push(node('h4', '', `Mentioned in (${entity.passages.length})`));
+      parts.push(node('h4', '', t('graph.mentioned', { count: entity.passages.length })));
       for (const passage of entity.passages) {
         const card = node('article', 'graph-passage');
         card.append(node('strong', '', passage.title || passage.doc_id));
@@ -333,6 +345,7 @@ export function mountGraph(root, { request, onAsk }) {
 
   function clearSelection() {
     selected = null;
+    currentEntity = null;
     near = new Set();
     detail.hidden = true;
     detail.replaceChildren();
@@ -340,7 +353,7 @@ export function mountGraph(root, { request, onAsk }) {
   }
 
   async function load() {
-    status.textContent = 'Loading the knowledge graph…';
+    setStatus('graph.loading');
     const asked = generation;
     try {
       const data = await request('/api/graph?limit=150');
@@ -355,16 +368,16 @@ export function mountGraph(root, { request, onAsk }) {
       edges = data.edges.filter(edge => byId.has(edge.source) && byId.has(edge.target))
         .map(edge => ({ a: byId.get(edge.source), b: byId.get(edge.target), weight: edge.weight || 1, type: edge.type, offset: Math.random() }));
       const { entities, relations, truncated } = data.stats;
-      status.textContent = nodes.length
-        ? `${truncated ? `The ${nodes.length} most connected of ` : ''}${entities} entities, ${relations} relations`
-        : 'No entities yet. Upload documents; entities appear once extraction finishes.';
+      if (nodes.length) setStatus(truncated ? 'graph.summaryTruncated' : 'graph.summary', { shown: nodes.length, entities, relations });
+      else setStatus('graph.empty');
       options.replaceChildren(...nodes.map(item => { const option = document.createElement('option'); option.value = item.name; return option; }));
       const types = [...new Set(nodes.map(item => String(item.type || 'OTHER').toUpperCase()))].slice(0, 7);
       legend.replaceChildren(...types.map(type => {
         const item = node('span', 'graph-legend-item');
+        item.dataset.type = type;
         const dot = node('span', 'graph-swatch');
         dot.style.background = typeColor(type);
-        item.append(dot, document.createTextNode(type.toLowerCase()));
+        item.append(dot, document.createTextNode(typeLabel(type)));
         return item;
       }));
       clearSelection();
@@ -377,9 +390,9 @@ export function mountGraph(root, { request, onAsk }) {
       if (asked !== generation) return;
       nodes = []; edges = [];
       draw();
-      status.textContent = error?.status === 409
-        ? 'The knowledge graph is not configured on this server.'
-        : error?.message || 'The knowledge graph could not be loaded.';
+      if (error?.status === 409) setStatus('graph.unconfigured');
+      else if (error?.message) { statusMessage = null; status.textContent = error.message; }
+      else setStatus('graph.loadError');
       if (error?.status === 401) throw error;
     }
   }
@@ -456,9 +469,18 @@ export function mountGraph(root, { request, onAsk }) {
   });
   new ResizeObserver(resize).observe(canvas);
   document.addEventListener('visibilitychange', wake);
+  document.addEventListener('langchange', () => {
+    if (statusMessage) status.textContent = t(statusMessage[0], statusMessage[1]);
+    if (currentEntity && selected) renderDetail(currentEntity);
+    else if (detail.querySelector('.graph-loading')) detail.querySelector('.graph-loading').textContent = t('graph.loadingEntity');
+    for (const item of legend.querySelectorAll('.graph-legend-item')) {
+      const type = item.dataset.type;
+      if (type) item.lastChild.textContent = typeLabel(type);
+    }
+  });
 
   return {
     show() { resize(); if (!loaded) return load(); wake(); return Promise.resolve(); },
-    reset() { generation++; loaded = false; status.textContent = ''; options.replaceChildren(); legend.replaceChildren(); search.value = ''; nodes = []; edges = []; byId = new Map(); clearSelection(); draw(); },
+    reset() { generation++; loaded = false; statusMessage = null; currentEntity = null; status.textContent = ''; options.replaceChildren(); legend.replaceChildren(); search.value = ''; nodes = []; edges = []; byId = new Map(); clearSelection(); draw(); },
   };
 }

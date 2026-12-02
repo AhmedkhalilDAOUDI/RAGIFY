@@ -1,3 +1,6 @@
+import { getLang, t } from './i18n.mjs';
+import './i18n-workspace.mjs';
+
 export class ApiError extends Error {
   constructor(status, message, retryAfter = null) {
     super(message);
@@ -8,15 +11,30 @@ export class ApiError extends Error {
 }
 
 export function mapApiError(status, detail, retryAfter = null) {
-  const fallback = {
-    401: 'Your session has expired. Please sign in again.',
-    403: 'This action is not allowed.',
-    409: 'This mode is unavailable. Try Hybrid + reranking.',
-    413: 'The file exceeds the server size limit.',
-    429: 'Too many requests. Please wait and try again.',
+  const details = {
+    'Authentication required.': 'api.authenticationRequired',
+    'Rate limit exceeded.': 'api.rateExceeded',
+    'Invalid question length.': 'api.invalidQuestion',
+    'Registration disabled.': 'api.registrationDisabled',
+    'Invalid credentials.': 'api.invalidCredentials',
+    'File exceeds the size limit.': 'api.fileSize',
+    'Document not found.': 'api.documentMissing',
+    'Entity not found.': 'api.entityMissing',
+    'Username must be 3-64 letters, digits, dots, underscores, or hyphens.': 'api.usernameRules',
+    'Password must be 8-128 characters.': 'api.passwordRules',
+    'Username is unavailable.': 'api.usernameUnavailable',
   };
-  const message = status >= 500 ? 'The service is temporarily unavailable.'
-    : (typeof detail === 'string' && detail.trim()) || fallback[status] || 'The request could not be completed.';
+  const fallback = {
+    401: t('api.expired'),
+    403: t('api.forbidden'),
+    409: t('api.modeUnavailable'),
+    413: t('api.tooLarge'),
+    429: t('api.rateLimit'),
+  };
+  const serverDetail = typeof detail === 'string' && detail.trim();
+  const message = status >= 500 ? t('api.unavailable')
+    : serverDetail ? (details[detail] ? t(details[detail]) : getLang() === 'fr' ? fallback[status] || t('api.failed') : detail)
+      : fallback[status] || t('api.failed');
   return new ApiError(status, message, retryAfter);
 }
 
