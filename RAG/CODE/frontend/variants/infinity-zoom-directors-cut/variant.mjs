@@ -2,6 +2,7 @@ import { applyI18n, getLang, mountLangSwitch, addStrings, t } from '../../js/i18
 import { mountLogo } from '../../js/logo.mjs';
 import { initStory, example, PATH, QUERY, RADIUS, RERANK, STAGE_COUNT } from '../../js/story.mjs';
 import { STEPS, UI } from './copy.mjs';
+import { DETAIL } from './detail.mjs';
 
 addStrings(UI);
 document.documentElement.lang = getLang();
@@ -139,7 +140,7 @@ function createScene(root, opts) {
       <p class="pg-para" data-para="1">${esc(data.chunks[1].text)}</p><p class="pg-para" data-para="2">${esc(data.chunks[2].text)}</p>
       <i class="pg-line"></i><i class="pg-line"></i><i class="pg-line short"></i><span class="pg-ocr">OCR</span>`, PAGE);
     const scan = div('w-scan', '', { x: PAGE.x + 6, y: PAGE.y, w: PAGE.w - 12, h: 3 });
-    const vols = DOC_X.map((x, d) => div(`w-vol vol-${d}`, `<div class="vol-cover"><span class="vol-kind">${esc(data.text.kinds[d])}</span><span class="vol-title">${esc(data.text.docs[d].replace(/\.\w+$/, ''))}</span><i class="vol-band"></i></div>${d === 0 ? `<span class="vol-ribbon">${esc(data.l.page)} 2</span>` : ''}`,
+    const vols = DOC_X.map((x, d) => div(`w-vol vol-${d}`, `<i class="vol-edge"></i><div class="vol-cover"><i class="vol-rule"></i><span class="vol-kind">${esc(data.text.kinds[d])}</span><span class="vol-label"><span class="vol-title">${esc(data.text.docs[d].replace(/\.\w+$/, ''))}</span><span class="vol-imprint">${esc(t(`dc.imprint${d}`))}</span></span></div>${d === 0 ? `<span class="vol-ribbon">${esc(data.l.page)} 2</span>` : ''}`,
       { x: x - VOL.w / 2, y: VOL.y, w: VOL.w, h: VOL.h }));
     // Meaning map, keyword ledger, graph and candidate tray.
     div('w-mapframe', '', { x: 330, y: 690, w: 620, h: 610 });
@@ -500,20 +501,28 @@ function ioList(step) {
   const [i, d, o, w] = step.io;
   return `<dl class="cap-io"><div><dt>${esc(t('dc.in'))}</dt><dd>${esc(i)}</dd></div><div><dt>${esc(t('dc.does'))}</dt><dd>${esc(d)}</dd></div><div><dt>${esc(t('dc.out'))}</dt><dd>${esc(o)}</dd></div><div><dt>${esc(t('dc.why'))}</dt><dd>${esc(w)}</dd></div></dl>`;
 }
+function list(tag, cls, head, items) {
+  if (!items || !items.length) return '';
+  return `<div class="${cls}"><p class="cap-sub">${esc(t(head))}</p><${tag}>${items.map(x => `<li>${esc(x)}</li>`).join('')}</${tag}></div>`;
+}
 function renderCopy() {
   const lang = getLang();
   const data = example(lang);
   const steps = STEPS[lang] || STEPS.en;
+  const detail = DETAIL[lang] || DETAIL.en;
+  const wide = matchMedia('(min-width: 860px)').matches;
   pin.querySelectorAll('.captions article').forEach(article => {
     const s = steps[Number(article.dataset.step)];
+    const d = detail[Number(article.dataset.step) - 1] || {};
     article.innerHTML = `<p class="cap-kicker">${esc(s.kicker)}</p><h2>${esc(s.title)}</h2><p class="cap-body">${esc(s.body)}</p>
-      <p class="cap-example"><span>${esc(t('dc.example'))}</span>${esc(fill(s.example, data))}</p>${ioList(s)}
-      <div class="cap-deeper"><p class="cap-deeper-h">${esc(t('dc.deeper'))}</p><p>${esc(fill(s.deeper, data))}</p></div>`;
+      <p class="cap-example"><span>${esc(t('dc.example'))}</span>${esc(fill(s.example, data))}</p>${list('ol', 'cap-how', 'dc.how', d.how)}${ioList(s)}
+      <div class="cap-deeper"><p class="cap-deeper-h">${esc(t('dc.deeper'))}</p><p>${esc(fill(s.deeper, data))}</p>${list('ul', 'cap-list', 'dc.demo', d.demo)}${list('ul', 'cap-list', 'dc.real', d.real)}${list('ul', 'cap-list', 'dc.limits', d.limits)}</div>`;
   });
   pin.querySelectorAll('.steps [data-step]').forEach(b => b.setAttribute('aria-label', steps[Number(b.dataset.step)].title));
-  document.querySelector('[data-walk]').innerHTML = steps.slice(1).map(s => `<li class="walk-step"><p class="cap-kicker">${esc(s.kicker)}</p><h3>${esc(s.title)}</h3>
-    <p class="walk-body">${esc(s.body)}</p>${ioList(s)}<p class="cap-example"><span>${esc(t('dc.example'))}</span>${esc(fill(s.example, data))}</p>
-    <details><summary>${esc(t('dc.deeper'))}</summary><p>${esc(fill(s.deeper, data))}</p></details></li>`).join('');
+  document.querySelector('[data-walk]').innerHTML = steps.slice(1).map((s, i) => `<li class="walk-step"><p class="cap-kicker">${esc(s.kicker)}</p><h3>${esc(s.title)}</h3>
+    <p class="walk-body">${esc(s.body)}</p>${list('ol', 'cap-how', 'dc.how', detail[i].how)}${ioList(s)}<p class="cap-example"><span>${esc(t('dc.example'))}</span>${esc(fill(s.example, data))}</p>
+    ${list('ul', 'cap-list walk-demo', 'dc.demo', detail[i].demo)}<div class="walk-pair">${list('ul', 'cap-list', 'dc.real', detail[i].real)}${list('ul', 'cap-list', 'dc.limits', detail[i].limits)}</div>
+    <details${wide ? ' open' : ''}><summary>${esc(t('dc.tech'))}</summary><p>${esc(fill(s.deeper, data))}</p></details></li>`).join('');
   syncToggle();
   document.title = `RAGIFY — ${t('hero.title')}`;
 }

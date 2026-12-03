@@ -203,6 +203,9 @@ export const UI = {
     'dc.notFound': 'Found by neither search', 'dc.lifted': 'Lifted from page {page}; the label stays with it',
     'dc.toMap': 'becomes a point on the map, plus three keywords', 'dc.vector': '#2 → [0.12, −0.48, 0.91, …] illustrative',
     'dc.source': 'Source', 'dc.back': 'Back to top',
+    'dc.how': 'How it works, in order', 'dc.demo': 'Worked example', 'dc.real': 'Real settings in this project',
+    'dc.limits': 'Limits and trade-offs', 'dc.tech': 'Technical notes',
+    'dc.imprint0': 'Lisbon and Porto · July to September', 'dc.imprint1': 'Nortrans · Pallet supply terms', 'dc.imprint2': 'Leave and safety rules',
     'dc.cite1': 'Citation [1] → this sentence',
   },
   fr: {
@@ -222,6 +225,9 @@ export const UI = {
     'dc.notFound': 'Trouvé par aucune des deux recherches', 'dc.lifted': 'Extrait de la page {page} ; l’étiquette le suit',
     'dc.toMap': 'devient un point sur la carte, plus trois mots-clés', 'dc.vector': '#2 → [0,12 ; −0,48 ; 0,91 ; …] illustratif',
     'dc.source': 'Source', 'dc.back': 'Retour en haut',
+    'dc.how': 'Comment ça marche, dans l’ordre', 'dc.demo': 'Exemple détaillé', 'dc.real': 'Réglages réels du projet',
+    'dc.limits': 'Limites et compromis', 'dc.tech': 'Notes techniques',
+    'dc.imprint0': 'Lisbonne et Porto · juillet à septembre', 'dc.imprint1': 'Nortrans · Livraison de palettes', 'dc.imprint2': 'Congés et sécurité',
     'dc.cite1': 'Citation [1] → cette phrase',
   },
 };
