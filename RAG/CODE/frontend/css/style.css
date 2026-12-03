@@ -2155,3 +2155,6 @@ html {
     transition: none;
   }
 }
+
+/* The workspace page reuses this stylesheet; its old landing stays hidden (the site home is the root page). */
+body[data-page="workspace"] #landing { display: none; }

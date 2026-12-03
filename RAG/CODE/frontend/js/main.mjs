@@ -46,7 +46,12 @@ function warningNode(warning) {
 }
 for (const id of ['nav-signin', 'hero-signin', 'footer-signin']) $(id).addEventListener('click', () => $('auth-dialog').showModal());
 $('close-auth').addEventListener('click', () => $('auth-dialog').close());
-$('auth-dialog').addEventListener('close', () => { $('auth-error').textContent = ''; });
+// The workspace page has no landing of its own: signed out, it is only the sign-in dialog, and leaving it returns home.
+const workspacePage = document.body.dataset.page === 'workspace';
+$('auth-dialog').addEventListener('close', () => {
+  $('auth-error').textContent = '';
+  if (workspacePage && !token) location.assign('/');
+});
 function renderAuthMode() {
   $('auth-title').textContent = t(registerMode ? 'auth.createTitle' : 'auth.signin');
   $('auth-form').querySelector('.primary').textContent = t(registerMode ? 'auth.createButton' : 'auth.signin');
@@ -125,6 +130,7 @@ $('auth-form').addEventListener('submit', async event => {
 $('signout').addEventListener('click', async () => {
   try { await apiRequest('/api/auth/logout', { method: 'POST', token }); } catch (_) { /* Local token must still be cleared. */ }
   showLanding();
+  if (workspacePage) location.assign('/');
 });
 
 function showView(name) {
@@ -435,6 +441,7 @@ $('question').addEventListener('keydown', event => {
 });
 
 if (token) apiRequest('/api/auth/me', { token }).then(showWorkspace).catch(() => { showLanding(); $('auth-dialog').showModal(); });
+else if (workspacePage) $('auth-dialog').showModal();
 
 // Floating assistant: the same streamed, cited answers, on every page.
 const SUGGESTIONS = ['assistant.suggestion.1', 'assistant.suggestion.2', 'assistant.suggestion.3'];

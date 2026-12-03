@@ -11,6 +11,8 @@ export const SPAN = .095;
 export const STAGE_COUNT = 10;
 export const stageAt = p => (p < INTRO ? 0 : Math.min(STAGE_COUNT, 1 + Math.floor((p - INTRO) / SPAN)));
 export const stageStart = stage => INTRO + (stage - 1) * SPAN;
+// How far the given stage has played at progress p, 0..1 (stage 0 is the intro).
+export const stageProgress = (p, stage) => (stage ? Math.max(0, Math.min(1, (p - stageStart(stage)) / SPAN)) : Math.max(0, Math.min(1, p / INTRO)));
 
 const clamp01 = x => Math.max(0, Math.min(1, x));
 const smooth = x => (x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
@@ -840,9 +842,13 @@ const PRESENT_MS = 2800;
 const NEXT_KEYS = new Set(['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter']);
 const PREV_KEYS = new Set(['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace']);
 
-export function initStory(canvas) {
+// `canvas` is the story's drawing element. With `options.render`, it can be any element: the
+// controller (scroll, Present, keys, steps, language, reduced motion) stays the same and calls
+// render(state) instead of drawing the default canvas scene.
+export function initStory(canvas, options = {}) {
   if (!canvas) return () => {};
-  const ctx = canvas.getContext('2d');
+  const custom = typeof options.render === 'function' ? options.render : null;
+  const ctx = custom ? null : canvas.getContext('2d');
   const track = canvas.closest('.hero');
   const pin = canvas.closest('.hero-pin');
   const art = canvas.closest('.hero-art');
@@ -850,7 +856,7 @@ export function initStory(canvas) {
   const tip = document.createElement('div');
   tip.className = 'story-tip';
   tip.hidden = true;
-  art?.append(tip);
+  if (!custom) art?.append(tip);
 
   const travel = () => (track ? track.offsetHeight - window.innerHeight : 0);
   const progress = () => {
@@ -893,12 +899,20 @@ export function initStory(canvas) {
   };
 
   const paint = (now = performance.now()) => {
+    if (custom) {
+      const stage = currentStage();
+      const lang = getLang();
+      custom({ p: shown, stage, local: stageProgress(shown, stage), now: reduced() ? 0 : now, lang,
+        data: example(lang), reduced: reduced(), presenting: Boolean(present), el: canvas });
+      return;
+    }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     hits = drawStory(ctx, view, shown, reduced() ? 0 : now, getLang());
   };
   const resize = () => {
     const bounds = canvas.getBoundingClientRect();
+    if (custom) { options.resize?.(bounds); paint(); return; }
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.max(1, Math.round(bounds.width * dpr));
     canvas.height = Math.max(1, Math.round(bounds.height * dpr));
@@ -1019,8 +1033,10 @@ export function initStory(canvas) {
   else syncStage(stageAt(progress()));
   resizeObserver.observe(canvas);
   observer.observe(canvas);
-  canvas.addEventListener('pointermove', onPointer);
-  canvas.addEventListener('pointerleave', onLeave);
+  if (!custom) {
+    canvas.addEventListener('pointermove', onPointer);
+    canvas.addEventListener('pointerleave', onLeave);
+  }
   document.addEventListener('visibilitychange', onVisibility);
   document.addEventListener('fullscreenchange', onFullscreen);
   document.addEventListener('langchange', onLang);

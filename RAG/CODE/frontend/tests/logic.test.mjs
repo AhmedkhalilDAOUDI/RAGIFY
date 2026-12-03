@@ -200,3 +200,14 @@ test('graph layout separates nodes, pulls linked nodes together and keeps pinned
   assert.equal(typeColor('person'), typeColor('PERSON'));
   assert.equal(typeColor(undefined), typeColor('unknown'));
 });
+
+test('stageProgress runs 0..1 inside each stage and stays clamped', async () => {
+  const { stageProgress, stageStart, SPAN, STAGE_COUNT } = await import('../js/story.mjs');
+  for (let stage = 1; stage <= STAGE_COUNT; stage++) {
+    assert.equal(stageProgress(stageStart(stage), stage), 0);
+    assert.ok(Math.abs(stageProgress(stageStart(stage) + SPAN / 2, stage) - .5) < 1e-9);
+    assert.equal(stageProgress(stageStart(stage) + SPAN * 2, stage), 1);
+  }
+  assert.equal(stageProgress(0, 0), 0);
+  assert.equal(stageProgress(1, 0), 1);
+});
