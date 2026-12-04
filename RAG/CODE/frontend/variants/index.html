@@ -47,12 +47,14 @@
     };
     const group = (title, note) => gallery.append(Object.assign(document.createElement('h2'), { className: 'group', textContent: title }),
       Object.assign(document.createElement('p'), { className: 'note', textContent: note }));
-    group('Director’s cut', 'Infinity Zoom reworked into one authored experience, beside the version it started from. The site’s home page is Book Library A.');
+    group('Director’s cuts', 'Two variants reworked with the full written explanation, each beside the version it started from. The site’s home page is Book Library: Director’s Cut.');
+    const blRow = Object.assign(document.createElement('div'), { className: 'row' });
+    blRow.append(card('book-library-a', 'Book Library', 'Before'), card('book-library-directors-cut', 'Book Library: Director’s Cut', 'After'));
     const dcRow = Object.assign(document.createElement('div'), { className: 'row' });
     dcRow.append(card('infinity-zoom', 'Infinity Zoom', 'Before'), card('infinity-zoom-directors-cut', 'Infinity Zoom: Director’s Cut', 'After'));
     const cmp = Object.assign(document.createElement('p'), { className: 'note' });
-    cmp.innerHTML = '<a href="./compare-infinity-zoom.html">Compare both, stage by stage</a> · <a href="/">Open the home page</a>';
-    gallery.append(dcRow, cmp);
+    cmp.innerHTML = '<a href="./compare-infinity-zoom.html">Compare both Infinity Zoom versions, stage by stage</a> · <a href="/">Open the home page</a>';
+    gallery.append(blRow, dcRow, cmp);
     group('Reference templates, two takes each', 'Six templates, each built twice with a different motion language.');
     for (const [slug, name] of templates) {
       const h3 = Object.assign(document.createElement('h3'), { textContent: name });

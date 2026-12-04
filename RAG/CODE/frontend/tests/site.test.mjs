@@ -4,9 +4,9 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8');
-const HOME = 'variants/book-library-a/';
+const HOME = 'variants/book-library-directors-cut/';
 
-test('the home page is Book Library A, with only its paths and workspace links changed', () => {
+test('the home page is Book Library: Director’s Cut, with only its paths and workspace links changed', () => {
   const home = read('index.html');
   const variant = read(`${HOME}index.html`);
   const normalized = home
@@ -33,8 +33,8 @@ test('the gallery links every variant folder, and each has a page and a thumbnai
   const folders = readdirSync(new URL('variants/', root)).filter(name => name !== 'shots' && statSync(new URL(`variants/${name}`, root)).isDirectory());
   const pairs = [...gallery.matchAll(/\['([a-z-]+)', '[^']+'\]/g)].map(match => match[1]);
   const templates = pairs.slice(0, 6);
-  const linked = new Set([...templates.flatMap(slug => [`${slug}-a`, `${slug}-b`]), ...pairs.slice(6), 'infinity-zoom-directors-cut']);
-  assert.equal(folders.length, 28);
+  const linked = new Set([...templates.flatMap(slug => [`${slug}-a`, `${slug}-b`]), ...pairs.slice(6), 'infinity-zoom-directors-cut', 'book-library-directors-cut']);
+  assert.equal(folders.length, 29);
   assert.deepEqual([...linked].sort(), folders.sort());
   for (const folder of folders) {
     assert.ok(existsSync(new URL(`variants/${folder}/index.html`, root)), folder);
