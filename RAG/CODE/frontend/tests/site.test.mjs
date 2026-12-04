@@ -4,9 +4,9 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8');
-const HOME = 'variants/infinity-zoom-directors-cut/';
+const HOME = 'variants/book-library-a/';
 
-test('the home page is the Director’s Cut, with only its paths and workspace links changed', () => {
+test('the home page is Book Library A, with only its paths and workspace links changed', () => {
   const home = read('index.html');
   const variant = read(`${HOME}index.html`);
   const normalized = home
