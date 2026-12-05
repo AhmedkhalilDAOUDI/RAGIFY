@@ -5,6 +5,14 @@ RAGIFY indexes PDF, Word, Markdown and text files, builds a Neo4j knowledge grap
 they mention, and compares six retrieval strategies, from keyword search to GraphRAG.
 
 
+## Evaluation at a glance
+
+![RAGIFY evaluation: keyword, dense, and hybrid search compared on top-8 retrieval, expected-page citations, and correct refusals](docs/evaluation/evaluation-comparison.svg)
+
+On this exploratory set, keyword search found an expected page for **24/24** answerable questions and cited one for **14/24**. All three methods correctly refused **8/8** unsupported questions. A page match does not verify answer correctness; this is not an end-to-end GraphRAG benchmark.
+
+[Methodology and full comparison](docs/evaluation/README.md) · [Aggregate CSV](docs/evaluation/evaluation-comparison.csv)
+
 ## What it does
 
 - **Ingestion**: PDF, DOCX, MD and TXT up to 25 MB; scanned pages go through hosted OCR. Documents are split into
