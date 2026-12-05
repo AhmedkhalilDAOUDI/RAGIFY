@@ -6,13 +6,14 @@ Writes <run>/results.json and <run>/results.md. Metrics, CIs and tests follow EX
 """
 
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 
 from evaluation.answers import citation_precision, citation_recall, normalize_answer, token_f1
 from evaluation.metrics import (average_precision, hit_rate_at_k, ndcg_at_k, precision_at_k, recall_at_k,
                                 reciprocal_rank)
-from evaluation.multihop_rag import load
+from evaluation.multihop_rag import load, split
 from evaluation.stats import bootstrap_ci, holm_bonferroni, mean, paired_bootstrap_diff, paired_randomization_test
 
 KS = (1, 2, 4, 8, 16)
@@ -20,6 +21,7 @@ SEED = 20261202
 # Pre-registered comparisons (protocol): (a, b) tests mean(a - b).
 RETRIEVAL_TESTS = [("graphrag", "hybrid_rerank"), ("hybrid_rerank", "hybrid"), ("hybrid", "dense"), ("hybrid", "sparse")]
 PRIMARY_RETRIEVAL = ("recall@8", "ndcg@8")
+GROUNDED_CONDITIONS = ("dense", "sparse", "hybrid", "hybrid_rerank", "graphrag")
 
 
 def answer_correct(answer: str, gold: str) -> int:
@@ -30,6 +32,23 @@ def answer_correct(answer: str, gold: str) -> int:
         first = next((w for w in a if w in ("yes", "no")), None)
         return int(first == g[0])
     return int(bool(g) and any(a[i:i + len(g)] == g for i in range(len(a) - len(g) + 1)))
+
+
+# Answers the generator writes when it produced nothing for a technical reason (generation.generate); records from
+# runs made before the explicit "failure" field are recognised by these exact sentences.
+_TECHNICAL_TEXTS = {"The model's answer exceeded the token budget.": "token_budget",
+                    "The model response could not be completed.": "stream_error"}
+
+
+def technical_failure(rec) -> str | None:
+    """The reason a generation record holds no real answer (provider or budget failure), else None."""
+    if rec.get("failure"):
+        return rec["failure"]
+    if (rec.get("usage") or {}).get("error"):
+        return rec["usage"]["error"]
+    text = (rec.get("answer") or "").strip()
+    head, _, rest = text.partition(" ")
+    return _TECHNICAL_TEXTS.get(rest.strip()) if head == "INSUFFICIENT_EVIDENCE" else None
 
 
 def _doc_ranking(ranked, doc_map):
@@ -62,12 +81,15 @@ def generation_metrics(rec, q, doc_map) -> dict:
     null = q.type == "null_query"
     no_sources = rec.get("mode") == "llm_only"  # nothing to cite: citation metrics are undefined, not 0
     usage = rec.get("usage") or {}
+    failure = technical_failure(rec)
+    # A technical failure is a failed answer: never an abstention, never correct.
+    abstained = 0 if failure else int(bool(rec.get("insufficient")))
     m = {
-        "accuracy": None if null else answer_correct(rec["answer"], q.answer),
-        "token_f1": None if null else token_f1(rec["answer"], q.answer),
-        "abstained": int(bool(rec.get("insufficient"))),
-        "correct_abstention": int(bool(rec.get("insufficient"))) if null else None,
-        "false_abstention": None if null else int(bool(rec.get("insufficient"))),
+        "accuracy": None if null else (0 if failure else answer_correct(rec["answer"], q.answer)),
+        "token_f1": None if null else (0.0 if failure else token_f1(rec["answer"], q.answer)),
+        "abstained": abstained,
+        "correct_abstention": abstained if null else None,
+        "false_abstention": None if null else abstained,
         "citation_precision": None if null or no_sources else citation_precision(cited, gold, lambda u: u),
         "citation_recall": None if null or no_sources else citation_recall(cited, gold, lambda u: u),
         "citation_coverage": None if no_sources else rec.get("coverage"),
@@ -75,7 +97,8 @@ def generation_metrics(rec, q, doc_map) -> dict:
         "reasoning_tokens": usage.get("reasoning_tokens"),
         "latency_total_s": (rec.get("timings_s") or {}).get("total"),
         "latency_generation_s": (rec.get("timings_s") or {}).get("generation"),
-        "token_budget_failure": int(usage.get("error") == "token_budget"),
+        "token_budget_failure": int(failure == "token_budget"),
+        "technical_failure": int(bool(failure)),
     }
     return m
 
@@ -96,7 +119,7 @@ def summarize(per_query: dict[str, dict[str, dict]], metric_names, tests, primar
     for name in primary:
         pvals, detail = {}, {}
         for a, b in tests:
-            if a not in per_query or b not in per_query:
+            if (b == "llm_only" and name != "accuracy") or a not in per_query or b not in per_query:
                 continue
             common = sorted(set(per_query[a]) & set(per_query[b]))
             xa = [per_query[a][q].get(name) for q in common]
@@ -161,17 +184,67 @@ def final_outcomes(records: list[dict]) -> tuple[list[dict], int]:
     return list(final.values()), superseded
 
 
+def select_grounded_condition(dev_rows: dict, expected_qids: set[str]) -> dict:
+    """Rank the frozen answerable development split; never look at test answers."""
+    if not expected_qids:
+        raise ValueError("development selection needs answerable development queries")
+    scores = {}
+    for mode in GROUNDED_CONDITIONS:
+        rows = dev_rows.get(mode, {})
+        if set(rows) != expected_qids:
+            raise ValueError(f"development selection requires complete paired coverage for {mode}")
+        scores[mode] = {metric: sum(rows[q][metric] for q in sorted(expected_qids)) / len(expected_qids)
+                        for metric in PRIMARY_RETRIEVAL}
+    winner = max(GROUNDED_CONDITIONS, key=lambda m: (scores[m]["recall@8"], scores[m]["ndcg@8"],
+                                                     -GROUNDED_CONDITIONS.index(m)))
+    return {"selected": winner, "criteria": ["recall@8", "ndcg@8", "simpler condition first"],
+            "queries": len(expected_qids), "means": scores}
+
+
+def frozen_dev_selection(dev_path: Path, generation_cfg: dict, queries, doc_map: dict) -> dict:
+    """Select from a separate development retrieval run with matching controls."""
+    config_bytes = (dev_path / "config.json").read_bytes()
+    raw_bytes = (dev_path / "raw.jsonl").read_bytes()
+    dev = json.loads(config_bytes)
+    if dev.get("kind") != "retrieval" or dev.get("split") != "dev" or dev.get("top_k") != 8:
+        raise ValueError("selection run must be dev retrieval at top_k=8")
+    for key in ("dataset", "models", "pipeline", "candidates", "index_dir", "graph"):
+        if key not in dev or key not in generation_cfg or dev[key] != generation_cfg[key]:
+            raise ValueError(f"development and generation runs disagree on {key}")
+    qmap = {q.qid: q for q in split(queries)["dev"] if q.evidence_urls}
+    records, _ = final_outcomes([json.loads(line) for line in raw_bytes.splitlines() if line.strip()])
+    if any(r.get("qid") not in qmap or r.get("mode") not in GROUNDED_CONDITIONS for r in records):
+        raise ValueError("development selection contains records outside the answerable development split or modes")
+    rows = {}
+    for r in records:
+        if "error" not in r:
+            rows.setdefault(r["mode"], {})[r["qid"]] = retrieval_metrics(r, set(qmap[r["qid"]].evidence_urls), doc_map)
+    selection = select_grounded_condition(rows, set(qmap))
+    selection["development_config_sha256"] = sha256(config_bytes).hexdigest()
+    selection["development_raw_sha256"] = sha256(raw_bytes).hexdigest()
+    return selection
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
     ap.add_argument("--index", required=True)
     ap.add_argument("--run", required=True)
+    ap.add_argument("--dev-retrieval-run", type=Path, help="complete matching dev retrieval run for the C1 contrast")
     args = ap.parse_args(argv)
     run = Path(args.run)
     cfg = json.loads((run / "config.json").read_text())
     doc_map = json.loads((Path(args.index) / "doc_map.json").read_text())
     _, queries = load(args.data)
     qmap = {q.qid: q for q in queries}
+    selection = None
+    if args.dev_retrieval_run:
+        if cfg.get("kind") != "generation" or cfg.get("split") != "test_gen":
+            ap.error("--dev-retrieval-run is only for held-out test_gen generation reports")
+        try:
+            selection = frozen_dev_selection(args.dev_retrieval_run, cfg, queries, doc_map)
+        except (ValueError, OSError, KeyError) as exc:
+            ap.error(f"cannot freeze grounded selection: {exc}")
     attempts = [json.loads(line) for line in (run / "raw.jsonl").read_text().splitlines()]
     records, retried = final_outcomes(attempts)
     errors = [r for r in records if "error" in r]
@@ -193,18 +266,22 @@ def main(argv=None) -> int:
         tests, primary = RETRIEVAL_TESTS, PRIMARY_RETRIEVAL
     else:
         names = ["accuracy", "token_f1", "citation_precision", "citation_recall", "correct_abstention",
-                 "false_abstention", "citation_coverage", "token_budget_failure", "latency_total_s",
+                 "false_abstention", "citation_coverage", "technical_failure", "token_budget_failure", "latency_total_s",
                  "latency_generation_s", "total_tokens", "reasoning_tokens"]
-        best = "graphrag"
-        tests = [("graphrag", "hybrid_rerank"), ("hybrid_rerank", "hybrid"), (best, "llm_only")]
+        tests = list(RETRIEVAL_TESTS)
+        if selection is not None:
+            tests.append((selection["selected"], "llm_only"))
         primary = ("accuracy", "citation_recall")
     types = {qid: qmap[qid].type for rows in per_query.values() for qid in rows}
     summary = summarize(per_query, names, tests, primary, types)
+    if cfg["kind"] == "generation":
+        summary["c1_selection"] = selection or {"status": "not_run", "reason": "no approved frozen development retrieval run"}
     summary["errors"] = {"count": len(errors), "by_mode": {m: sum(e["mode"] == m for e in errors)
                                                            for m in {e["mode"] for e in errors}},
                          "failed_attempts_retried": retried}
     (run / "results.json").write_text(json.dumps({"config": cfg, "summary": summary}, indent=1, default=str))
-    (run / "results.md").write_text(to_markdown(cfg, summary, names) +
+    c1_note = (f"\nC1 contrast: {summary['c1_selection']}\n" if cfg["kind"] == "generation" else "")
+    (run / "results.md").write_text(to_markdown(cfg, summary, names) + c1_note +
                                     f"\nErrors: {summary['errors']}\n")
     print((run / "results.md").read_text()[:3000])
     return 0

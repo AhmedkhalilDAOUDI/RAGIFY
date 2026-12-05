@@ -91,7 +91,7 @@ def test_budget_retry_and_transport_failure():
     assert [call[1]["max_tokens"] for call in client.calls] == [100, 200]
     client = FakeClient(NimTokenBudgetError("budget"), NimTokenBudgetError("budget"))
     result = extract_chunk("c", TEXT, client)
-    assert not result.entities and "budget" in result.warnings[0]
+    assert not result.entities and "budget" in result.warnings[0] and result.outcome == "failed"
     with pytest.raises(NimAuthError):
         extract_chunk("c", TEXT, FakeClient(NimAuthError("auth")))
 
@@ -109,3 +109,17 @@ def test_keys_and_deterministic_merge():
     ]
     assert merge_entities(items) == [Entity("PERSON:alice", "Alice", "PERSON", "longest description")]
     assert merge_entities(list(reversed(items))) == merge_entities(items)
+
+
+def test_valid_empty_extraction_is_distinct_from_invalid_or_failed():
+    from graph.extraction import extract_document
+    empty = extract_chunk("e", TEXT, FakeClient(json.dumps({"entities": [], "relations": []})))
+    assert empty.outcome == "ok" and not empty.entities and not empty.warnings
+    invalid = extract_chunk("i", TEXT, FakeClient("I could not find any facts."))
+    assert invalid.outcome == "invalid" and invalid.warnings == ["Invalid extraction JSON"]
+    wrong_shape = extract_chunk("w", TEXT, FakeClient(json.dumps({"entities": {}, "relations": []})))
+    assert wrong_shape.outcome == "invalid"
+    assert extract_chunk("f", TEXT, FakeClient(NimTokenBudgetError("b"), NimTokenBudgetError("b"))).outcome == "failed"
+    assert extract_chunk("c", TEXT, FakeClient(json.dumps(FACTS))).outcome == "ok"
+    doc = extract_document([("e", TEXT), ("i", TEXT)], FakeClient(json.dumps({"entities": [], "relations": []}), "not json"))
+    assert doc.unsuccessful == ["i"]

@@ -51,7 +51,8 @@ def generation_record(pipe, q, mode, top_k=GENERATION_TOP_K) -> dict:
     r = pipe.query(EVAL_OWNER, q.question, QuerySettings(mode, top_k, CANDIDATES))
     a = r.answer
     by_chunk = {s.candidate.chunk_id: s.candidate.doc_id for s in a.sources}
-    return {"answer": a.text, "insufficient": a.insufficient_evidence,
+    # A technical failure (token budget, broken stream) is recorded as such, never as an abstention.
+    return {"answer": a.text, "insufficient": a.insufficient_evidence and not a.failure, "failure": a.failure,
             "cited_chunks": a.citations.chunk_ids, "cited_docs": [by_chunk.get(c) for c in a.citations.chunk_ids],
             "invalid_citations": a.citations.invalid_numbers, "coverage": a.citations.coverage,
             "sources": [[s.number, s.candidate.chunk_id, s.candidate.doc_id] for s in a.sources],

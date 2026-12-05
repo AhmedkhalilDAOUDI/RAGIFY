@@ -235,7 +235,8 @@ def test_index_extracts_graph_for_new_documents_and_prunes_on_delete():
     seen = []
     graph = GraphWriter()
     p, store, _ = make(graph)
-    p.extractor = lambda chunks: seen.append(chunks) or ["x"]
+    from graph.extraction import ChunkExtraction
+    p.extractor = lambda chunks: seen.append(chunks) or [ChunkExtraction(cid, [], [], []) for cid, _ in chunks]
     reports = iter([IndexingReport("doc-alice", "t", 1, 0, 4, False, [], {}),
                     IndexingReport("doc-alice", "t", 1, 0, 0, True, [], {})])
     import pipeline.service as svc
@@ -243,7 +244,8 @@ def test_index_extracts_graph_for_new_documents_and_prunes_on_delete():
     svc.index_document = lambda *a, **k: next(reports)
     try:
         r = p.index("alice", b"x", "a.md")
-        assert "graph" in r.timings_s and graph.upserts == [("alice", ["x"])]
+        assert "graph" in r.timings_s and len(graph.upserts) == 1 and graph.upserts[0][0] == "alice"
+        assert [x.chunk_id for x in graph.upserts[0][1]] == ["a1", "a2", "a3", "a4"]
         assert [cid for cid, _ in seen[0]] == ["a1", "a2", "a3", "a4"]
         p.index("alice", b"x", "a.md")                      # duplicate: no second extraction
         assert len(graph.upserts) == 1
@@ -294,7 +296,8 @@ def test_failed_graph_extraction_keeps_document_and_retries_on_reupload():
         calls.append(1)
         if len(calls) == 1:
             raise NimUnavailableError("down")
-        return []
+        from graph.extraction import ChunkExtraction
+        return [ChunkExtraction(cid, [], [], []) for cid, _ in chunks]
     p, _, _ = make(graph)
     p.extractor = extractor
     reports = iter([IndexingReport("doc-alice", "t", 1, 0, 4, False, [], {}),
@@ -321,3 +324,44 @@ def test_llm_only_token_budget_becomes_graceful_answer():
     nim.chat = exhausted
     r = p.query("alice", "q", QuerySettings("llm_only"))
     assert r.answer.insufficient_evidence and r.answer.usage == {"error": "token_budget"}
+
+
+def test_graph_status_separates_valid_empty_from_invalid_extractions():
+    from types import SimpleNamespace
+    from graph.extraction import ChunkExtraction
+    from retrieval.indexing import IndexingReport
+    import pipeline.service as svc
+
+    class Writer:
+        state, upserts = None, 0
+
+        def upsert_extractions(self, owner, extractions):
+            self.upserts += 1
+            self.written.append([x.chunk_id for x in extractions])
+
+        def set_status(self, owner, doc_id, status):
+            self.state = status
+
+        def status(self, owner, doc_id):
+            return self.state
+
+    outcomes = iter([["ok", "invalid"], ["ok", "failed"], ["ok"], ["ok", "ok"]])
+    graph = Writer()
+    graph.written = []
+    p, _, _ = make(graph)
+    p.extractor = lambda chunks: [ChunkExtraction(cid, [], [], [], outcome=o) for (cid, _), o in zip(chunks, next(outcomes))]
+    p.store.chunk_ids = lambda owner, doc_id: ["c1", "c2"]
+    p.store.get_chunks = lambda owner, ids: [SimpleNamespace(chunk_id=c, text="t") for c in ids]
+    orig, svc.index_document = svc.index_document, lambda *a, **k: IndexingReport("doc-a", "t", 1, 0, 2, True, [], {})
+    try:
+        first = p.index("alice", b"x", "a.md")
+        assert graph.state == "failed" and any("1 of 2 passages" in w for w in first.warnings)
+        p.index("alice", b"x", "a.md")                     # retried because not done; budget failure also fails
+        assert graph.state == "failed"
+        missing = p.index("alice", b"x", "a.md")            # second passage omitted entirely
+        assert graph.state == "failed" and any("1 of 2 passages" in w for w in missing.warnings)
+        p.index("alice", b"x", "a.md")                     # every passage valid, even with no entities
+        assert graph.state == "done" and graph.upserts == 4
+        assert graph.written == [["c1"], ["c1"], ["c1"], ["c1", "c2"]]  # invalid or failed passages are never written
+    finally:
+        svc.index_document = orig

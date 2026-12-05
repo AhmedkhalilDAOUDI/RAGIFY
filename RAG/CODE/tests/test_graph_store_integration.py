@@ -149,3 +149,63 @@ def test_entity_neighbours_passages_and_owner_isolation(graph):
                                      "section": "S", "excerpt": "text 0"}
     assert graph.entity(b, NEO.key)["id"] == NEO.key
     assert graph.entity("someone-else", NEO.key) is None
+
+
+def test_empty_extraction_completes_but_invalid_output_does_not(graph, monkeypatch):
+    """End to end on a real store: extraction module -> pipeline -> graph status in Neo4j (fake model client)."""
+    import json
+    from types import SimpleNamespace
+    from backend.nim.client import ChatResult
+    from graph.extraction import extract_document
+    from pipeline.service import RagPipeline
+    from retrieval.indexing import IndexingReport
+    import pipeline.service as svc
+
+    class Client:
+        def __init__(self, *outputs):
+            self.outputs = iter(outputs)
+
+        def chat(self, messages, model=None, temperature=0.0, max_tokens=2048):
+            return ChatResult(next(self.outputs), {"total_tokens": 1}, None, "stop", 0)
+
+    o = f"o-{uuid.uuid4().hex}"
+    _index(graph, o, "d", 2)
+    empty = json.dumps({"entities": [], "relations": []})
+    runs = iter([Client(empty, "No facts here."), Client(empty, empty)])
+    pipe = RagPipeline(graph.s, SimpleNamespace(), graph=graph,
+                       extractor=lambda chunks: extract_document(chunks, next(runs)))
+    monkeypatch.setattr(svc, "index_document", lambda *a, **k: IndexingReport("d", "d.txt", 1, 0, 2, True, [], {}))
+    first = pipe.index(o, b"x", "d.txt")
+    assert graph.status(o, "d") == "failed" and any("1 of 2 passages" in w for w in first.warnings)
+    pipe.index(o, b"x", "d.txt")                     # duplicate upload retries; both passages validly empty
+    assert graph.status(o, "d") == "done" and graph.stats(o) == {"entities": 0, "relations": 0}
+
+
+def test_failed_retry_keeps_facts_from_an_earlier_valid_extraction(graph, monkeypatch):
+    import json
+    from backend.nim.client import ChatResult
+    from graph.extraction import extract_document
+    from pipeline.service import RagPipeline
+    from retrieval.indexing import IndexingReport
+    from types import SimpleNamespace
+    import pipeline.service as svc
+
+    class Client:
+        def __init__(self, *outputs):
+            self.outputs = iter(outputs)
+
+        def chat(self, messages, model=None, temperature=0.0, max_tokens=2048):
+            return ChatResult(next(self.outputs), {"total_tokens": 1}, None, "stop", 0)
+
+    o = f"o-{uuid.uuid4().hex}"
+    _index(graph, o, "d", 2)
+    alice = json.dumps({"entities": [{"name": "Alice Martin", "type": "PERSON"}], "relations": []})
+    empty = json.dumps({"entities": [], "relations": []})
+    runs = iter([Client(alice, "not json"), Client("not json", empty)])
+    pipe = RagPipeline(graph.s, SimpleNamespace(), graph=graph,
+                       extractor=lambda chunks: extract_document(chunks, next(runs)))
+    monkeypatch.setattr(svc, "index_document", lambda *a, **k: IndexingReport("d", "d.txt", 1, 0, 2, True, [], {}))
+    pipe.index(o, b"x", "d.txt")
+    assert graph.status(o, "d") == "failed" and graph.stats(o)["entities"] == 1
+    pipe.index(o, b"x", "d.txt")                     # d:0 now fails: its earlier facts must survive
+    assert graph.status(o, "d") == "failed" and graph.stats(o)["entities"] == 1

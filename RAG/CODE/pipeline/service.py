@@ -9,6 +9,7 @@ Stages per mode (docs/DECISIONS.md D-004):
   graphrag       hybrid + knowledge-graph expansion, then reranking of the union
 """
 
+from collections import Counter
 from dataclasses import dataclass, field, replace
 import threading
 import time
@@ -108,13 +109,30 @@ class RagPipeline:
             t = time.monotonic()
             self.graph.set_status(owner, report.doc_id, "pending")
             try:
-                chunks = self.store.get_chunks(owner, self.store.chunk_ids(owner, report.doc_id))
-                self.graph.upsert_extractions(owner, self.extractor([(c.chunk_id, c.text) for c in chunks]))
+                expected = set(self.store.chunk_ids(owner, report.doc_id))
+                chunks = self.store.get_chunks(owner, sorted(expected))
+                extractions = list(self.extractor([(c.chunk_id, c.text) for c in chunks]))
+                returned = Counter(x.chunk_id for x in extractions)
+                valid = [x for x in extractions if x.chunk_id in expected and returned[x.chunk_id] == 1
+                         and getattr(x, "outcome", "ok") == "ok"]
+                # Do not let duplicate, foreign, or failed outcomes replace earlier valid facts.
+                self.graph.upsert_extractions(owner, valid)
             except NimResponseError:
                 # The document stays searchable in every non-graph mode; re-uploading the file retries.
                 self.graph.set_status(owner, report.doc_id, "failed")
                 return replace(report, warnings=[*report.warnings,
                                "Knowledge-graph extraction failed; upload the same file again to retry."])
+            # A passage with no entities is a valid result; invalid or missing model output is not.
+            unsuccessful = expected - {x.chunk_id for x in valid}
+            unexpected = set(returned) - expected
+            if unsuccessful or unexpected:
+                coverage = f"{len(unsuccessful)} of {len(expected)} passages"
+                if unexpected:
+                    coverage += f" and {len(unexpected)} unexpected outcomes"
+                self.graph.set_status(owner, report.doc_id, "failed")
+                return replace(report, warnings=[*report.warnings,
+                               f"Knowledge-graph extraction failed for {coverage}; "
+                               "upload the same file again to retry."])
             self.graph.set_status(owner, report.doc_id, "done")
             report = replace(report, timings_s={**report.timings_s, "graph": round(time.monotonic() - t, 3)})
         return report
@@ -276,10 +294,10 @@ class RagPipeline:
         return [Candidate(r.chunk_id, r.doc_id, r.title, r.page, " > ".join(r.section_path), r.text, r.scores)
                 for r in retrieved]
 
-    def _llm_only(self, question: str, text: str, usage: dict, latency: float) -> AnswerResult:
+    def _llm_only(self, question: str, text: str, usage: dict, latency: float, failure: str | None = None) -> AnswerResult:
         return AnswerResult(text, parse_citations(text, []), [], [], text.strip().startswith(INSUFFICIENT_EVIDENCE),
                             usage, latency, PROMPT_VERSION,
-                            self._model())
+                            self._model(), failure)
 
     def _model(self) -> str | None:
         return self.settings.generation.model or self.nim.settings.llm_model
@@ -301,7 +319,7 @@ class RagPipeline:
             except NimTokenBudgetError:
                 # Same budget and same outcome as the grounded path (generation.generate.answer).
                 ans = self._llm_only(question, f"{INSUFFICIENT_EVIDENCE} The model's answer exceeded the token budget.",
-                                     {"error": "token_budget"}, time.monotonic() - t)
+                                     {"error": "token_budget"}, time.monotonic() - t, failure="token_budget")
             return self._result(question, settings, ans, [], {}, {}, start)
         retrieved, trace, timings = self.retrieve(owner, question, settings)
         ans = answer(question, self._candidates(retrieved), self.nim, self.settings.generation)

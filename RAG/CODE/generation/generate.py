@@ -34,6 +34,9 @@ class AnswerResult:
     latency_seconds: float
     prompt_version: str
     model: str | None
+    # Set when no real answer was produced for a technical reason ("token_budget", "stream_error").
+    # The text still starts with INSUFFICIENT_EVIDENCE for the reader, but it is not an evidence-based abstention.
+    failure: str | None = None
 
 
 @dataclass(frozen=True)
@@ -41,10 +44,12 @@ class StreamReset:
     reason: str
 
 
-def _result(text: str, context: ContextResult, usage: dict, latency: float, model: str | None) -> AnswerResult:
+def _result(text: str, context: ContextResult, usage: dict, latency: float, model: str | None,
+            failure: str | None = None) -> AnswerResult:
     insufficient = text.strip().startswith(INSUFFICIENT_EVIDENCE)
     citations = parse_citations(text, context.sources)
-    return AnswerResult(citations.text, citations, context.sources, context.dropped, insufficient, usage, latency, PROMPT_VERSION, model)
+    return AnswerResult(citations.text, citations, context.sources, context.dropped, insufficient, usage, latency, PROMPT_VERSION,
+                        model, failure)
 
 
 def _empty(context: ContextResult, model: str | None) -> AnswerResult:
@@ -66,7 +71,8 @@ def answer(question: str, candidates: list, client: object, settings: Generation
             return _result(result.text, context, usage, time.monotonic() - start, model)
         except NimTokenBudgetError:
             continue
-    return _result(f"{INSUFFICIENT_EVIDENCE} The model's answer exceeded the token budget.", context, {}, time.monotonic() - start, model)
+    return _result(f"{INSUFFICIENT_EVIDENCE} The model's answer exceeded the token budget.", context, {"error": "token_budget"},
+                   time.monotonic() - start, model, failure="token_budget")
 
 
 def answer_stream(question: str, candidates: list, client: object, settings: GenerationSettings) -> Iterator[str | StreamReset | AnswerResult]:
@@ -99,4 +105,5 @@ def answer_stream(question: str, candidates: list, client: object, settings: Gen
             yield StreamReset(reason)
         if attempt == 1:
             message = "The model's answer exceeded the token budget." if reason == "token_budget" else "The model response could not be completed."
-            yield _result(f"{INSUFFICIENT_EVIDENCE} {message}", context, {}, time.monotonic() - start, model)
+            yield _result(f"{INSUFFICIENT_EVIDENCE} {message}", context, {"error": reason}, time.monotonic() - start, model,
+                          failure=reason)

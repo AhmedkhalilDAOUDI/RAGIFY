@@ -71,3 +71,9 @@ node --test RAG/CODE/frontend/tests/          # frontend logic
 ## Data
 
 Datasets are not included. MultiHop-RAG (ODC-BY) is downloaded separately; see `EXPERIMENTS/DATASETS.md`.
+
+## Reports and evaluation
+
+- [Academic report (English)](docs/reports/Final_Report_EN.pdf)
+- [Rapport académique (français)](docs/reports/Final_Report_FR.pdf)
+- [Side-by-side evaluation comparison and aggregate data](docs/evaluation/README.md)

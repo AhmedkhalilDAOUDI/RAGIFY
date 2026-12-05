@@ -12,3 +12,8 @@ EXPERIMENTS/data/
 
 # Local test account credentials (never commit)
 LOCAL_TEST_ACCOUNT.md
+
+# Private local evaluation material and superseded exports
+/EXPERIMENTS/*_PRIVATE/
+/EXPERIMENTS/Offline_Readiness_*/
+/TRASH/

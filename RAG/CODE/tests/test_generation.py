@@ -135,3 +135,17 @@ def test_stream_failure_resets_then_retries_same_budget():
     assert events[:3] == ["partial", StreamReset("stream_error"), "Fact [1]."]
     assert isinstance(events[-1], AnswerResult) and events[-1].text == "Fact [1]."
     assert [call[2] for call in client.calls] == [10, 10]
+
+
+def test_technical_failures_are_marked_not_left_as_plain_abstentions():
+    exhausted = answer("question", [candidate("a", "fact")], FakeClient([NimTokenBudgetError("limit")] * 2),
+                       GenerationSettings(max_tokens=10, retry_max_tokens=20))
+    assert exhausted.failure == "token_budget" and exhausted.usage == {"error": "token_budget"}
+    broken = list(answer_stream("question", [candidate("a", "fact")],
+                                FakeClient(streams=[[NimUnavailableError("lost")], [NimUnavailableError("lost")]]),
+                                GenerationSettings(max_tokens=10, retry_max_tokens=20)))[-1]
+    assert broken.failure == "stream_error"
+    genuine = answer("When?", [candidate("a", "undated")],
+                     FakeClient([f"{INSUFFICIENT_EVIDENCE} The source does not contain a date."]), GenerationSettings())
+    assert genuine.insufficient_evidence and genuine.failure is None
+    assert answer("q", [], FakeClient(), GenerationSettings()).failure is None  # no sources: a real abstention

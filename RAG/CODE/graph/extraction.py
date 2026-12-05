@@ -46,10 +46,18 @@ class ChunkExtraction:
     relations: list[Relation]
     warnings: list[str]
     usage: dict = field(default_factory=dict)
+    # "ok": the model returned valid extraction JSON (an empty entity list is a valid result);
+    # "invalid": the output was not usable extraction JSON; "failed": no output (token budget exhausted).
+    outcome: str = "ok"
 
 
 class DocumentExtractions(list[ChunkExtraction]):
     """A list of chunk results with summed numeric NIM usage."""
+
+    @property
+    def unsuccessful(self) -> list[str]:
+        """Chunk ids whose extraction was invalid or failed (valid empty extractions are not listed)."""
+        return [extraction.chunk_id for extraction in self if extraction.outcome != "ok"]
 
     @property
     def usage(self) -> dict:
@@ -96,12 +104,12 @@ def extract_chunk(chunk_id: str, text: str, client, model: str | None = None,
         except NimTokenBudgetError:
             response = client.chat(messages, model=model, temperature=0.0, max_tokens=max_tokens * 2)
     except NimTokenBudgetError:
-        return ChunkExtraction(chunk_id, [], [], ["NIM token budget exhausted after retry"])
+        return ChunkExtraction(chunk_id, [], [], ["NIM token budget exhausted after retry"], outcome="failed")
 
     usage = response.usage
     data = _json_object(response.text)
     if not data or not isinstance(data["entities"], list) or not isinstance(data["relations"], list):
-        return ChunkExtraction(chunk_id, [], [], ["Invalid extraction JSON"], usage)
+        return ChunkExtraction(chunk_id, [], [], ["Invalid extraction JSON"], usage, outcome="invalid")
 
     warnings: list[str] = []
     entities: list[Entity] = []

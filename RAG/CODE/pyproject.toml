@@ -11,6 +11,8 @@ dependencies = [
     "pillow>=11.3.0",
     "neo4j>=6.4.1",
     "fastapi>=0.165.0",
+    # 1.46.0 breaks FastAPI 0.165.x telemetry; match the verified runtime.
+    "opentelemetry-api==1.45.3",
     "python-multipart>=0.0.34",
     "uvicorn>=0.55.0",
     "langgraph>=1.2.25",
