@@ -1,5 +1,7 @@
 # RAGIFY
 
+[Open the live RAGIFY demo](https://daoudiahmedkhalil.com/RAGIFY/) · Walkthrough, design gallery, and evaluation. Live uploads and chat are not enabled on this deployment.
+
 Question answering over your own documents, with every answer linked to the passages it was written from.
 RAGIFY indexes PDF, Word, Markdown and text files, builds a Neo4j knowledge graph of the entities and relations
 they mention, and compares six retrieval strategies, from keyword search to GraphRAG.
