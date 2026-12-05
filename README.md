@@ -4,8 +4,6 @@ Question answering over your own documents, with every answer linked to the pass
 RAGIFY indexes PDF, Word, Markdown and text files, builds a Neo4j knowledge graph of the entities and relations
 they mention, and compares six retrieval strategies, from keyword search to GraphRAG.
 
-Executive Master in Data Engineering (PFE), EHTP, 2025–2026. Student: Daoudi Ahmed Khalil.
-Supervisor: Dr. Abdelali El Bouchti.
 
 ## What it does
 
