@@ -91,3 +91,4 @@ Datasets are not included. MultiHop-RAG (ODC-BY) is downloaded separately; see `
 - [Academic report (English)](docs/reports/Final_Report_EN.pdf)
 - [Rapport académique (français)](docs/reports/Final_Report_FR.pdf)
 - [Side-by-side evaluation comparison and aggregate data](docs/evaluation/README.md)
+- [Engineering walkthrough: from CRAG to clause provenance](docs/reports/RAGIFY_From_CRAG_to_Clause_Provenance.pdf)
