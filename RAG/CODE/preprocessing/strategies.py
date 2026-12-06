@@ -37,6 +37,8 @@ _BREAKS = (
     re.compile(r"(?<=[.!?])\s+"),
     re.compile(r"\s+"),
 )
+_PDF_NUMBERED_LINE = re.compile(r"(?m)^[ \t]{0,3}[1-9]\d?(?:\.[1-9]\d*){0,4}(?:[ \t]+[^\n]{0,100})?[ \t]*$")
+_PDF_NUMBER = re.compile(r"^([1-9]\d?(?:\.[1-9]\d*)*)[ \t]")
 
 
 def _windows(text: str, size: int, overlap: int, length_fn: Callable[[str], int],
@@ -94,25 +96,47 @@ def chunk_document(doc: ParsedDocument, strategy: str, size: int, overlap: int,
         raise ValueError("require size > 0 and 0 <= overlap < size")
 
     output = []
+    active_pdf_path: list[tuple[int, str]] = []
     for page in doc.pages:
         if not page.text.strip():
+            active_pdf_path = []
             continue
+        pdf_structure = strategy == "structure" and doc.mime == "application/pdf"
+        if pdf_structure and page.source == "ocr":
+            active_pdf_path = []
         sections = (
             sorted(page.sections, key=lambda section: section.start)
             if strategy == "structure" else []
         )
         regions = []
-        path: list[tuple[int, str]] = []
+        path: list[tuple[int, str]] = active_pdf_path.copy() if pdf_structure else []
         previous = 0
-        for section in sections:
+        events = [(section.start, section) for section in sections]
+        if pdf_structure and page.source == "text":
+            heading_lines = {page.text.rfind("\n", 0, section.start) + 1 for section in sections}
+            events += [(match.start(), None) for match in _PDF_NUMBERED_LINE.finditer(page.text)
+                       if match.start() not in heading_lines]
+        for event_start, section in sorted(events, key=lambda event: event[0]):
             # Section offsets point at the title; cut at the start of its line so heading markers
             # ("## ") stay with their own section instead of trailing the previous one.
-            cut = max(previous, page.text.rfind("\n", 0, section.start) + 1)
+            cut = max(previous, page.text.rfind("\n", 0, section.start) + 1 if section else event_start)
             if cut > previous:
                 regions.append((previous, cut, tuple(title for _, title in path)))
-            path = [(level, title) for level, title in path if level < section.level]
-            path.append((section.level, section.title))
+            if section is None:
+                path = []
+            elif pdf_structure:
+                match = _PDF_NUMBER.match(section.title)
+                number = match.group(1) if match else None
+                path = [(level, title) for level, title in path if number and level < section.level and
+                        _PDF_NUMBER.match(title) and
+                        number.startswith(_PDF_NUMBER.match(title).group(1) + ".")]
+                path.append((section.level, section.title))
+            else:
+                path = [(level, title) for level, title in path if level < section.level]
+                path.append((section.level, section.title))
             previous = cut
+        if pdf_structure:
+            active_pdf_path = path
         if previous < len(page.text):
             regions.append((previous, len(page.text), tuple(title for _, title in path)))
 
