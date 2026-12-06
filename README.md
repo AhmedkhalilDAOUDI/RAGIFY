@@ -15,6 +15,12 @@ On this exploratory set, keyword search found an expected page for **24/24** ans
 
 [Methodology and full comparison](docs/evaluation/README.md) · [Aggregate CSV](docs/evaluation/evaluation-comparison.csv)
 
+### Clause metadata: fixed-evidence comparison
+
+![RAGIFY clause-label comparison: 28 to 82 replies per 100 answerable questions](docs/evaluation/clause-metadata-comparison.svg)
+
+On 120 frozen questions, adding verified clause labels raised the reply rate from **28% to 82%** on the 100 answerable cases. This measures response behavior, not answer accuracy. [See the protocol, all counts, and limitations](docs/evaluation/clause-metadata.md).
+
 ## What it does
 
 - **Ingestion**: PDF, DOCX, MD and TXT up to 25 MB; scanned pages go through hosted OCR. Documents are split into
