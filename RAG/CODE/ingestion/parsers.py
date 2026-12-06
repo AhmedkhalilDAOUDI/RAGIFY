@@ -12,11 +12,32 @@ from .validation import IngestionError, IngestionSettings
 
 
 _ATX = re.compile(r"^(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$", re.MULTILINE)
+_PDF_HEADING = re.compile(
+    r"(?m)^[ \t]{0,3}([1-9]\d?(?:\.[1-9]\d*){0,4})[ \t]+"
+    r"([A-ZÀ-ÖØ-Þ][^\n]{3,100}?)\s*$"
+)
 _logger = logging.getLogger(__name__)
 
 
 def markdown_sections(text: str) -> list[Section]:
     return [Section(m.group(2), len(m.group(1)), m.start(), m.end()) for m in _ATX.finditer(text)]
+
+
+def _pdf_sections(text: str) -> list[Section]:
+    sections = []
+    for match in _PDF_HEADING.finditer(text):
+        number, title = match.group(1), match.group(2).strip()
+        words = re.findall(r"[^\W\d_]+", title)
+        prefix = text[:match.start(1)]
+        one_word_opening = len(words) == 1 and len(words[0]) >= 7 and (
+            not prefix.strip() or bool(re.search(r"\n[ \t]*\n[ \t]*$", prefix)))
+        if (not words or (len(words) < 2 and not one_word_opening) or
+                re.search(r"\.{2,}|\s\d+\s*$", title) or
+                title.endswith((".", "?", "!", ";", ":"))):
+            continue
+        heading = text[match.start(1):match.end(2)].rstrip()
+        sections.append(Section(heading, number.count(".") + 1, match.start(1), match.start(1) + len(heading)))
+    return sections
 
 
 def parse_pdf(data: bytes, ocr: Callable[[bytes], str] | None, settings: IngestionSettings) -> tuple[list[Page], str | None, list[str]]:
@@ -55,7 +76,17 @@ def parse_pdf(data: bytes, ocr: Callable[[bytes], str] | None, settings: Ingesti
                     if not isinstance(text, str):
                         raise IngestionError("OCR returned invalid text.")
                     source = "ocr"
-            pages.append(Page(index + 1, text, source, []))
+            pages.append(Page(index + 1, text, source, _pdf_sections(text) if source == "text" else []))
+        # A repeated edge heading is more likely a running header than a section start.
+        edges = {}
+        for page in pages:
+            lines = [line.strip() for line in page.text.splitlines() if line.strip()]
+            edges[page.number] = {lines[0], lines[-1]} if lines else set()
+        repeated = {section.title for page in pages for section in page.sections
+                    if sum(section.title in edge for edge in edges.values()) > 1}
+        pages = [Page(page.number, page.text, page.source,
+                      [section for section in page.sections if section.title not in repeated or
+                       section.title not in edges[page.number]]) for page in pages]
         if not title:
             title = next((line.strip() for page in pages for line in page.text.splitlines() if line.strip()), None)
         return pages, title, warnings
