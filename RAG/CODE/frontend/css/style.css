@@ -160,18 +160,6 @@ svg {
   color: #fff;
 }
 
-.link-button {
-  border: 0;
-  background: none;
-  padding: 4px 0;
-  color: var(--blue);
-  font-size: 14px;
-}
-
-.link-button:hover {
-  text-decoration: underline;
-}
-
 .icon-button {
   display: grid;
   place-items: center;
@@ -258,7 +246,7 @@ svg {
   from { stroke-dashoffset: 1; }
 }
 
-.nav, .account {
+.nav {
   display: flex;
   align-items: center;
   gap: 26px;
@@ -274,15 +262,10 @@ svg {
   text-decoration: none;
 }
 
-.nav .button, .account .button {
+.nav .button {
   min-height: 34px;
   padding: 0 14px;
   font-size: 14px;
-}
-
-.account {
-  gap: 14px;
-  color: var(--slate);
 }
 
 /* In the workspace the landing anchors lead nowhere. */
@@ -892,70 +875,18 @@ dialog::backdrop {
   background: rgba(22, 32, 44, 0.45);
 }
 
-.auth-form, .confirm {
+.confirm {
   display: grid;
   gap: 16px;
 }
 
-.auth-form h2, .confirm h2 {
+.confirm h2 {
   font-size: 24px;
 }
 
-.auth-form p, .confirm p {
+.confirm p {
   color: var(--slate);
   font-size: 15px;
-}
-
-.auth-form label {
-  display: grid;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.auth-form input {
-  width: 100%;
-  min-height: 42px;
-  padding: 0 12px;
-  border: 1px solid #c9cfd8;
-  border-radius: var(--radius-s);
-  background: var(--surface);
-  font-weight: 400;
-}
-
-.auth-form .button-primary {
-  min-height: 44px;
-}
-
-.auth-form .link-button {
-  justify-self: center;
-}
-
-.auth-form .error:empty {
-  display: none;
-}
-
-.dialog-close {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: var(--radius-s);
-  background: none;
-  color: var(--slate);
-}
-
-.dialog-close svg {
-  width: 18px;
-  height: 18px;
-}
-
-.dialog-close:hover {
-  background: var(--paper);
 }
 
 .confirm-actions {
@@ -2155,6 +2086,3 @@ html {
     transition: none;
   }
 }
-
-/* The workspace page reuses this stylesheet; its old landing stays hidden (the site home is the root page). */
-body[data-page="workspace"] #landing { display: none; }

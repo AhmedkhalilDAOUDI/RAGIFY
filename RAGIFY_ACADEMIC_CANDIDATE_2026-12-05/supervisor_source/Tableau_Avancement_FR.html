@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>RAGIFY · Tableau d’avancement</title><link rel="stylesheet" href="common.css">
+<style>
+h1 { font-size: 22pt; }
+.lead { font-size: 8.4pt; color: #4a5562; margin: 3pt 0 6pt; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9pt; }
+.card { border: 1px solid #c8d0d6; background: #f7f9fa; padding: 8pt 9pt; font-size: 8.4pt; line-height: 1.45; }
+.card h3 { font-size: 9.4pt; margin: 0 0 4pt; color: #1d2733; }
+.pct { font-size: 20pt; font-weight: bold; color: #1d2733; }
+.pct small { font-size: 8pt; font-weight: normal; color: #4a5562; margin-left: 4pt; }
+.bar { height: 4pt; background: #dde3e7; margin: 5pt 0 7pt; }
+.bar i { display: block; height: 100%; background: #2f6f5e; }
+.card p { margin: 0 0 4pt; }
+.big { font-size: 17pt; font-weight: bold; color: #2f6f5e; }
+.box p { margin: 3pt 0 0; font-size: 9pt; }
+.src { border-top: 1px solid #c8d0d6; padding-top: 5pt; margin-top: 12pt; font-size: 7.6pt; color: #6a7480; }
+</style></head>
+<body>
+<section class="page">
+<p class="kicker">École Hassania des Travaux Publics · PFE</p>
+<h1>RAGIFY · Tableau d’avancement</h1>
+<p class="lead">Khalil Daoudi · 4 décembre 2026 · Les pourcentages représentent des jalons vérifiés, pas une estimation du travail total.</p>
+
+<h2>Qu’est-ce qui est prêt ?</h2>
+<div class="cards">
+<div class="card"><h3>Livrables académiques</h3><div class="pct">80 %<small>4 sur 5</small></div><div class="bar"><i style="width:80%"></i></div>
+<p><b>Prêts :</b> rapport FR, rapport EN, support de soutenance avec notes, synthèse.</p><p><b>À faire :</b> intégrer les résultats comparatifs.</p></div>
+<div class="card"><h3>Évaluation</h3><div class="pct">60 %<small>3 sur 5</small></div><div class="bar"><i style="width:60%"></i></div>
+<p><b>Prêts :</b> protocole documenté, corpus figé et contrôlé, plan de reprise à blanc.</p><p><b>À faire :</b> confirmer le graphe complet, exécuter la comparaison.</p></div>
+<div class="card"><h3>Interface et démonstration</h3><div class="pct">75 %<small>3 sur 4</small></div><div class="bar"><i style="width:75%"></i></div>
+<p><b>Prêts :</b> scénario d’importation et de requête testé, citations consultables, tests d’interface.</p><p><b>À faire :</b> vérifier la version diffusée de bout en bout.</p></div>
+</div>
+
+<h2>GraphRAG : couverture historique, pas état en direct</h2>
+<div class="box"><span class="big">58,8 %</span> <b>358 articles sur 609 indiqués comme terminés dans le journal</b><div class="bar"><i style="width:58.8%"></i></div>
+<p>251 étaient indiqués en échec. Les statuts précèdent la correction des règles de complétude et doivent être revalidés dans la base. Aucun résultat comparatif n’a été produit.</p></div>
+
+<h2>Seule mesure disponible : BM25 seul, jeu de développement</h2>
+<div class="box"><span class="big">75,11 %</span> <b>rappel des preuves @8 sur 150 questions avec réponse</b>
+<p>Au moins un article de preuve retrouvé pour 149 sur 150, tous pour 73 sur 150. Les 50 questions sans réponse sont exclues et comptées à part. Exécution hors ligne, sans génération : ni justesse des réponses, ni comparaison avec le graphe, ni jeu de test. Cette mesure n’ajoute aucun jalon ci-dessus.</p></div>
+
+<h2>Travail restant, dans l’ordre</h2>
+<ol>
+<li>Vérifier l’identité et l’état de la base d’évaluation ; autoriser puis exécuter un lot pilote limité.</li>
+<li>Finir l’extraction du graphe et arrêter les règles d’évaluation avant d’ouvrir le jeu de test.</li>
+<li>Comparer GraphRAG à la recherche hybride avec reclassement, puis intégrer les résultats au rapport et au support de soutenance.</li>
+</ol>
+<p style="font-size:8.6pt;margin-top:8pt"><b>Contrôles locaux :</b> 166 tests Python réussis, 13 ignorés ; 12 tests d’interface réussis.</p>
+<p class="src">Sources : rapport RAGIFY (version candidate), protocole MultiHop-RAG, journal d’indexation historique, vérification BM25 hors ligne et tests locaux du 4 décembre. Aucun score global n’est calculé : les catégories se recoupent.</p>
+</section>
+</body></html>

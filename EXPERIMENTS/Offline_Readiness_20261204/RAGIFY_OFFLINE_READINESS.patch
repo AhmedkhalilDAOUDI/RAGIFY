@@ -1,0 +1,375 @@
+--- a/RAG/CODE/evaluation/report.py
++++ b/RAG/CODE/evaluation/report.py
+@@ -6,13 +6,14 @@
+ """
+ 
+ import argparse
++from hashlib import sha256
+ import json
+ from pathlib import Path
+ 
+ from evaluation.answers import citation_precision, citation_recall, normalize_answer, token_f1
+ from evaluation.metrics import (average_precision, hit_rate_at_k, ndcg_at_k, precision_at_k, recall_at_k,
+                                 reciprocal_rank)
+-from evaluation.multihop_rag import load
++from evaluation.multihop_rag import load, split
+ from evaluation.stats import bootstrap_ci, holm_bonferroni, mean, paired_bootstrap_diff, paired_randomization_test
+ 
+ KS = (1, 2, 4, 8, 16)
+@@ -20,6 +21,7 @@
+ # Pre-registered comparisons (protocol): (a, b) tests mean(a - b).
+ RETRIEVAL_TESTS = [("graphrag", "hybrid_rerank"), ("hybrid_rerank", "hybrid"), ("hybrid", "dense"), ("hybrid", "sparse")]
+ PRIMARY_RETRIEVAL = ("recall@8", "ndcg@8")
++GROUNDED_CONDITIONS = ("dense", "sparse", "hybrid", "hybrid_rerank", "graphrag")
+ 
+ 
+ def answer_correct(answer: str, gold: str) -> int:
+@@ -117,7 +119,7 @@
+     for name in primary:
+         pvals, detail = {}, {}
+         for a, b in tests:
+-            if a not in per_query or b not in per_query:
++            if (b == "llm_only" and name != "accuracy") or a not in per_query or b not in per_query:
+                 continue
+             common = sorted(set(per_query[a]) & set(per_query[b]))
+             xa = [per_query[a][q].get(name) for q in common]
+@@ -180,6 +182,47 @@
+             final[key] = r
+     superseded = sum("error" in r for r in records) - sum("error" in r for r in final.values())
+     return list(final.values()), superseded
++
++
++def select_grounded_condition(dev_rows: dict, expected_qids: set[str]) -> dict:
++    """Rank the frozen answerable development split; never look at test answers."""
++    if not expected_qids:
++        raise ValueError("development selection needs answerable development queries")
++    scores = {}
++    for mode in GROUNDED_CONDITIONS:
++        rows = dev_rows.get(mode, {})
++        if set(rows) != expected_qids:
++            raise ValueError(f"development selection requires complete paired coverage for {mode}")
++        scores[mode] = {metric: sum(rows[q][metric] for q in sorted(expected_qids)) / len(expected_qids)
++                        for metric in PRIMARY_RETRIEVAL}
++    winner = max(GROUNDED_CONDITIONS, key=lambda m: (scores[m]["recall@8"], scores[m]["ndcg@8"],
++                                                     -GROUNDED_CONDITIONS.index(m)))
++    return {"selected": winner, "criteria": ["recall@8", "ndcg@8", "simpler condition first"],
++            "queries": len(expected_qids), "means": scores}
++
++
++def frozen_dev_selection(dev_path: Path, generation_cfg: dict, queries, doc_map: dict) -> dict:
++    """Select from a separate development retrieval run with matching controls."""
++    config_bytes = (dev_path / "config.json").read_bytes()
++    raw_bytes = (dev_path / "raw.jsonl").read_bytes()
++    dev = json.loads(config_bytes)
++    if dev.get("kind") != "retrieval" or dev.get("split") != "dev" or dev.get("top_k") != 8:
++        raise ValueError("selection run must be dev retrieval at top_k=8")
++    for key in ("dataset", "models", "pipeline", "candidates", "index_dir", "graph"):
++        if key not in dev or key not in generation_cfg or dev[key] != generation_cfg[key]:
++            raise ValueError(f"development and generation runs disagree on {key}")
++    qmap = {q.qid: q for q in split(queries)["dev"] if q.evidence_urls}
++    records, _ = final_outcomes([json.loads(line) for line in raw_bytes.splitlines() if line.strip()])
++    if any(r.get("qid") not in qmap or r.get("mode") not in GROUNDED_CONDITIONS for r in records):
++        raise ValueError("development selection contains records outside the answerable development split or modes")
++    rows = {}
++    for r in records:
++        if "error" not in r:
++            rows.setdefault(r["mode"], {})[r["qid"]] = retrieval_metrics(r, set(qmap[r["qid"]].evidence_urls), doc_map)
++    selection = select_grounded_condition(rows, set(qmap))
++    selection["development_config_sha256"] = sha256(config_bytes).hexdigest()
++    selection["development_raw_sha256"] = sha256(raw_bytes).hexdigest()
++    return selection
+ 
+ 
+ def main(argv=None) -> int:
+@@ -187,12 +230,21 @@
+     ap.add_argument("--data", required=True)
+     ap.add_argument("--index", required=True)
+     ap.add_argument("--run", required=True)
++    ap.add_argument("--dev-retrieval-run", type=Path, help="complete matching dev retrieval run for the C1 contrast")
+     args = ap.parse_args(argv)
+     run = Path(args.run)
+     cfg = json.loads((run / "config.json").read_text())
+     doc_map = json.loads((Path(args.index) / "doc_map.json").read_text())
+     _, queries = load(args.data)
+     qmap = {q.qid: q for q in queries}
++    selection = None
++    if args.dev_retrieval_run:
++        if cfg.get("kind") != "generation" or cfg.get("split") != "test_gen":
++            ap.error("--dev-retrieval-run is only for held-out test_gen generation reports")
++        try:
++            selection = frozen_dev_selection(args.dev_retrieval_run, cfg, queries, doc_map)
++        except (ValueError, OSError, KeyError) as exc:
++            ap.error(f"cannot freeze grounded selection: {exc}")
+     attempts = [json.loads(line) for line in (run / "raw.jsonl").read_text().splitlines()]
+     records, retried = final_outcomes(attempts)
+     errors = [r for r in records if "error" in r]
+@@ -216,16 +268,20 @@
+         names = ["accuracy", "token_f1", "citation_precision", "citation_recall", "correct_abstention",
+                  "false_abstention", "citation_coverage", "technical_failure", "token_budget_failure", "latency_total_s",
+                  "latency_generation_s", "total_tokens", "reasoning_tokens"]
+-        best = "graphrag"
+-        tests = [("graphrag", "hybrid_rerank"), ("hybrid_rerank", "hybrid"), (best, "llm_only")]
++        tests = list(RETRIEVAL_TESTS)
++        if selection is not None:
++            tests.append((selection["selected"], "llm_only"))
+         primary = ("accuracy", "citation_recall")
+     types = {qid: qmap[qid].type for rows in per_query.values() for qid in rows}
+     summary = summarize(per_query, names, tests, primary, types)
++    if cfg["kind"] == "generation":
++        summary["c1_selection"] = selection or {"status": "not_run", "reason": "no approved frozen development retrieval run"}
+     summary["errors"] = {"count": len(errors), "by_mode": {m: sum(e["mode"] == m for e in errors)
+                                                            for m in {e["mode"] for e in errors}},
+                          "failed_attempts_retried": retried}
+     (run / "results.json").write_text(json.dumps({"config": cfg, "summary": summary}, indent=1, default=str))
+-    (run / "results.md").write_text(to_markdown(cfg, summary, names) +
++    c1_note = (f"\nC1 contrast: {summary['c1_selection']}\n" if cfg["kind"] == "generation" else "")
++    (run / "results.md").write_text(to_markdown(cfg, summary, names) + c1_note +
+                                     f"\nErrors: {summary['errors']}\n")
+     print((run / "results.md").read_text()[:3000])
+     return 0
+--- a/RAG/CODE/pipeline/service.py
++++ b/RAG/CODE/pipeline/service.py
+@@ -9,6 +9,7 @@
+   graphrag       hybrid + knowledge-graph expansion, then reranking of the union
+ """
+ 
++from collections import Counter
+ from dataclasses import dataclass, field, replace
+ import threading
+ import time
+@@ -108,21 +109,29 @@
+             t = time.monotonic()
+             self.graph.set_status(owner, report.doc_id, "pending")
+             try:
+-                chunks = self.store.get_chunks(owner, self.store.chunk_ids(owner, report.doc_id))
+-                extractions = self.extractor([(c.chunk_id, c.text) for c in chunks])
+-                # Only valid results replace a passage's facts: a failed retry must not erase earlier good facts.
+-                self.graph.upsert_extractions(owner, [x for x in extractions if getattr(x, "outcome", "ok") == "ok"])
++                expected = set(self.store.chunk_ids(owner, report.doc_id))
++                chunks = self.store.get_chunks(owner, sorted(expected))
++                extractions = list(self.extractor([(c.chunk_id, c.text) for c in chunks]))
++                returned = Counter(x.chunk_id for x in extractions)
++                valid = [x for x in extractions if x.chunk_id in expected and returned[x.chunk_id] == 1
++                         and getattr(x, "outcome", "ok") == "ok"]
++                # Do not let duplicate, foreign, or failed outcomes replace earlier valid facts.
++                self.graph.upsert_extractions(owner, valid)
+             except NimResponseError:
+                 # The document stays searchable in every non-graph mode; re-uploading the file retries.
+                 self.graph.set_status(owner, report.doc_id, "failed")
+                 return replace(report, warnings=[*report.warnings,
+                                "Knowledge-graph extraction failed; upload the same file again to retry."])
+             # A passage with no entities is a valid result; invalid or missing model output is not.
+-            unsuccessful = [x.chunk_id for x in extractions if getattr(x, "outcome", "ok") != "ok"]
+-            if unsuccessful:
++            unsuccessful = expected - {x.chunk_id for x in valid}
++            unexpected = set(returned) - expected
++            if unsuccessful or unexpected:
++                coverage = f"{len(unsuccessful)} of {len(expected)} passages"
++                if unexpected:
++                    coverage += f" and {len(unexpected)} unexpected outcomes"
+                 self.graph.set_status(owner, report.doc_id, "failed")
+                 return replace(report, warnings=[*report.warnings,
+-                               f"Knowledge-graph extraction failed for {len(unsuccessful)} of {len(chunks)} passages; "
++                               f"Knowledge-graph extraction failed for {coverage}; "
+                                "upload the same file again to retry."])
+             self.graph.set_status(owner, report.doc_id, "done")
+             report = replace(report, timings_s={**report.timings_s, "graph": round(time.monotonic() - t, 3)})
+--- a/RAG/CODE/tests/test_eval_report.py
++++ b/RAG/CODE/tests/test_eval_report.py
+@@ -85,3 +85,45 @@
+     pipe = SimpleNamespace(query=lambda *a, **k: result)
+     rec = run.generation_record(pipe, SimpleNamespace(question="?"), "hybrid")
+     assert rec["insufficient"] is False and rec["failure"] == "token_budget"
++
++
++
++def test_grounded_choice_is_development_only_and_deterministic():
++    import pytest
++    from evaluation.report import GROUNDED_CONDITIONS, select_grounded_condition
++    qids = {"q1", "q2"}
++    rows = {m: {q: {"recall@8": 0.5, "ndcg@8": 0.4} for q in qids} for m in GROUNDED_CONDITIONS}
++    assert select_grounded_condition(rows, qids)["selected"] == "dense"
++    rows["sparse"]["q1"]["ndcg@8"] = 0.8
++    assert select_grounded_condition(rows, qids)["selected"] == "sparse"
++    rows["hybrid"]["q2"]["recall@8"] = 1.0
++    assert select_grounded_condition(rows, qids)["selected"] == "hybrid"
++    del rows["graphrag"]["q2"]
++    with pytest.raises(ValueError, match="complete paired coverage"):
++        select_grounded_condition(rows, qids)
++
++
++
++def test_frozen_dev_selection_checks_matching_config_and_split(tmp_path, monkeypatch):
++    from hashlib import sha256
++    import json
++    import pytest
++    import evaluation.report as report
++    from evaluation.multihop_rag import Query
++    q = Query("dv1", "?", "a", "comparison_query", ("u",))
++    monkeypatch.setattr(report, "split", lambda qs: {"dev": [q]})
++    base = {k: {} for k in ("dataset", "models", "pipeline", "candidates", "index_dir", "graph")}
++    dev = {**base, "kind": "retrieval", "split": "dev", "top_k": 8}
++    rows = [{"qid": "dv1", "mode": mode, "ranked": [["c", "win" if mode == "hybrid" else "miss", {}]]}
++            for mode in report.GROUNDED_CONDITIONS]
++    raw = ("\n".join(map(json.dumps, rows)) + "\n").encode()
++    (tmp_path / "config.json").write_text(json.dumps(dev))
++    (tmp_path / "raw.jsonl").write_bytes(raw)
++    outcome = report.frozen_dev_selection(tmp_path, base, [q], {"win": "u", "miss": "bad"})
++    assert outcome["selected"] == "hybrid"
++    assert outcome["development_raw_sha256"] == sha256(raw).hexdigest()
++    with pytest.raises(ValueError, match="disagree on models"):
++        report.frozen_dev_selection(tmp_path, {**base, "models": {"changed": True}}, [q], {})
++    (tmp_path / "config.json").write_text(json.dumps({**dev, "split": "test"}))
++    with pytest.raises(ValueError, match="must be dev retrieval"):
++        report.frozen_dev_selection(tmp_path, base, [q], {})
+--- a/RAG/CODE/tests/test_pipeline.py
++++ b/RAG/CODE/tests/test_pipeline.py
+@@ -235,7 +235,8 @@
+     seen = []
+     graph = GraphWriter()
+     p, store, _ = make(graph)
+-    p.extractor = lambda chunks: seen.append(chunks) or ["x"]
++    from graph.extraction import ChunkExtraction
++    p.extractor = lambda chunks: seen.append(chunks) or [ChunkExtraction(cid, [], [], []) for cid, _ in chunks]
+     reports = iter([IndexingReport("doc-alice", "t", 1, 0, 4, False, [], {}),
+                     IndexingReport("doc-alice", "t", 1, 0, 0, True, [], {})])
+     import pipeline.service as svc
+@@ -243,7 +244,8 @@
+     svc.index_document = lambda *a, **k: next(reports)
+     try:
+         r = p.index("alice", b"x", "a.md")
+-        assert "graph" in r.timings_s and graph.upserts == [("alice", ["x"])]
++        assert "graph" in r.timings_s and len(graph.upserts) == 1 and graph.upserts[0][0] == "alice"
++        assert [x.chunk_id for x in graph.upserts[0][1]] == ["a1", "a2", "a3", "a4"]
+         assert [cid for cid, _ in seen[0]] == ["a1", "a2", "a3", "a4"]
+         p.index("alice", b"x", "a.md")                      # duplicate: no second extraction
+         assert len(graph.upserts) == 1
+@@ -294,7 +296,8 @@
+         calls.append(1)
+         if len(calls) == 1:
+             raise NimUnavailableError("down")
+-        return []
++        from graph.extraction import ChunkExtraction
++        return [ChunkExtraction(cid, [], [], []) for cid, _ in chunks]
+     p, _, _ = make(graph)
+     p.extractor = extractor
+     reports = iter([IndexingReport("doc-alice", "t", 1, 0, 4, False, [], {}),
+@@ -342,7 +345,7 @@
+         def status(self, owner, doc_id):
+             return self.state
+ 
+-    outcomes = iter([["ok", "invalid"], ["ok", "failed"], ["ok", "ok"]])
++    outcomes = iter([["ok", "invalid"], ["ok", "failed"], ["ok"], ["ok", "ok"]])
+     graph = Writer()
+     graph.written = []
+     p, _, _ = make(graph)
+@@ -355,8 +358,10 @@
+         assert graph.state == "failed" and any("1 of 2 passages" in w for w in first.warnings)
+         p.index("alice", b"x", "a.md")                     # retried because not done; budget failure also fails
+         assert graph.state == "failed"
++        missing = p.index("alice", b"x", "a.md")            # second passage omitted entirely
++        assert graph.state == "failed" and any("1 of 2 passages" in w for w in missing.warnings)
+         p.index("alice", b"x", "a.md")                     # every passage valid, even with no entities
+-        assert graph.state == "done" and graph.upserts == 3
+-        assert graph.written == [["c1"], ["c1"], ["c1", "c2"]]  # invalid or failed passages are never written
++        assert graph.state == "done" and graph.upserts == 4
++        assert graph.written == [["c1"], ["c1"], ["c1"], ["c1", "c2"]]  # invalid or failed passages are never written
+     finally:
+         svc.index_document = orig
+--- /dev/null
++++ b/RAG/CODE/evaluation/graph_retry_plan.py
+@@ -0,0 +1,73 @@
++"""Read-only graph checkpoint inspection. Never starts Neo4j or calls an inference provider."""
++import argparse
++from collections import Counter
++from hashlib import sha256
++import json
++from pathlib import Path
++
++
++def make_plan(doc_map: dict[str, str], log: bytes, limit: int = 25) -> dict:
++    """Use the latest complete row per expected URL. A torn final line may be ignored."""
++    if not 1 <= limit <= 609:
++        raise ValueError("limit must be between 1 and 609")
++    if len(set(doc_map.values())) != len(doc_map):
++        raise ValueError("document map has duplicate URLs")
++    expected = {url: doc_id for doc_id, url in doc_map.items()}
++    rows = log.splitlines()
++    latest, counts, ignored = {}, Counter(), 0
++    for i, row in enumerate(rows):
++        if not row.strip():
++            continue
++        try:
++            rec = json.loads(row)
++        except (ValueError, UnicodeError) as e:
++            if i == len(rows) - 1 and not log.endswith(b"\n"):
++                ignored += 1
++                continue
++            raise ValueError(f"invalid JSON on checkpoint row {i+1}") from e
++        if not isinstance(rec, dict) or "url" not in rec:
++            raise ValueError(f"missing URL on checkpoint row {i+1}")
++        url = rec["url"]
++        if url not in expected:
++            counts["other_url"] += 1
++            continue
++        if rec.get("doc_id") != expected[url]:
++            raise ValueError(f"checkpoint document ID mismatch on row {i+1}")
++        latest[url] = rec
++        counts["recorded_attempts"] += 1
++    candidates = []
++    for url, doc_id in sorted(expected.items()):
++        row = latest.get(url)
++        if row is None:
++            status = "unseen"
++        elif row.get("error"):
++            status = "technical_error"
++        else:
++            status = row.get("graph_status")
++        if status == "done":
++            counts["historical_done_needs_live_revalidation"] += 1
++            continue
++        if status not in {"unseen", "technical_error", "failed", "pending", "running"}:
++            status = "unknown"
++        counts[status] += 1
++        candidates.append({"doc_id": doc_id, "url": url, "latest": status})
++    return {"kind": "historical_dry_run", "live_verified": False,
++            "checkpoint_sha256": sha256(log).hexdigest(), "documents": len(expected),
++            "counts": dict(sorted(counts.items())), "candidate_count": len(candidates),
++            "batch_limit": limit, "candidates": candidates[:limit],
++            "torn_tail_rows_ignored": ignored,
++            "note": "Historical done statuses are not proof of live coverage. Revalidate them against corrected state before evaluating."}
++
++
++def main(argv=None) -> int:
++    ap = argparse.ArgumentParser(description=__doc__)
++    ap.add_argument("--index", type=Path, required=True, help="folder containing doc_map.json and index_log.jsonl")
++    ap.add_argument("--limit", type=int, default=25)
++    a = ap.parse_args(argv)
++    print(json.dumps(make_plan(json.loads((a.index / "doc_map.json").read_text()),
++                               (a.index / "index_log.jsonl").read_bytes(), a.limit), indent=2))
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- /dev/null
++++ b/RAG/CODE/tests/test_graph_retry_plan.py
+@@ -0,0 +1,18 @@
++import json
++import pytest
++from evaluation.graph_retry_plan import make_plan
++
++
++def test_latest_attempt_capped_dry_run():
++    checkpoint = [
++        {"url":"u1","doc_id":"d1","graph_status":"failed"},
++        {"url":"u1","doc_id":"d1","graph_status":"done","duplicate":True},
++        {"url":"u2","doc_id":"d2","graph_status":"failed","duplicate":True},
++    ]
++    raw = ("\n".join(map(json.dumps, checkpoint)) + "\n{").encode()
++    p = make_plan({"d1":"u1","d2":"u2","d3":"u3"}, raw, 1)
++    assert p["live_verified"] is False and p["torn_tail_rows_ignored"] == 1
++    assert p["counts"]["historical_done_needs_live_revalidation"] == 1
++    assert p["candidate_count"] == 2 and p["candidates"] == [{"doc_id":"d2","url":"u2","latest":"failed"}]
++    with pytest.raises(ValueError, match="checkpoint row 4"):
++        make_plan({"d1":"u1","d2":"u2"}, raw + b"\n")

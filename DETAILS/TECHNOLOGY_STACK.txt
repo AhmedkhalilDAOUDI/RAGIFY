@@ -1,6 +1,7 @@
 RAGIFY — TECHNOLOGY STACK (Phase 1 draft)
 =========================================
-Status: extracted from the project specification image and cross-checked by an independent second extraction.
+Status: draft extracted by Claude Code from the user's specification image. An independent extraction
+by Codex is in progress (.agents/reviews/p1-stack.codex-review.md); both will be reconciled here.
 Versions are filled in when dependencies are pinned; "[TO VERIFY]" marks unconfirmed facts.
 
 1. SOURCE OF THE SPECIFICATION

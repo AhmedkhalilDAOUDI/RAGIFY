@@ -1,0 +1,150 @@
+D1 — Q-17 defect lot L-204 hold shipment
+  [Q17_defect.md] # Q-17 defect intake — fictional Alder Lantern Works
+On 8 October 2026, line K2 found 18 loose locking rings in production lot L-204. Inspector Noura Idris raised defect Q-17 and placed all 240 units from lot L-204 on hold in cage Red-2. The release board blocked shipment until disposition was recorded.
+  [AUD08_audit.md] # AUD-08 internal audit — fictional case note
+The auditor found that three of ten line K2 changeover sheets lacked first-piece check records. AUD-08 linked this gap to defect Q-17 and asked the operations lead to open corrective action CA-41. The sample did not establish the rate of missed checks outside those ten sheets.
+  [CA41_action.md] # CA-41 corrective action — fictional case note
+For Q-17, a worn setting block allowed the ring guide to shift during changeover. Operations lead Samir Fadel owned CA-41: replace the setting block, introduce the revision 4 gauge checks, and brief all three shifts before 16 October 2026.
+D2 — SOP-12 current revision 4 green gauge changeover first five units
+  [SOP12_R4.md] # SOP-12 revision 4 — fictional inspection routine (current)
+Effective 13 October 2026, revision 4 replaced the visual-only check. Inspectors now use the green locking-ring gauge on the first five units after each changeover. If any unit fails, they stop line K2 and hold all units back to the last accepted check.
+  [SOP12_R3.md] # SOP-12 revision 3 — fictional inspection routine (superseded)
+Revision 3 used a visual ring-seating check once per shift on line K2. It did not require a gauge reading or a separate changeover check. This revision was withdrawn on 13 October 2026 when revision 4 took effect.
+  [CA41_action.md] # CA-41 corrective action — fictional case note
+For Q-17, a worn setting block allowed the ring guide to shift during changeover. Operations lead Samir Fadel owned CA-41: replace the setting block, introduce the revision 4 gauge checks, and brief all three shifts before 16 October 2026.
+D3 — SOP-12 revision 3 visual check versus revision 4 gauge inspection
+  [SOP12_R3.md] # SOP-12 revision 3 — fictional inspection routine (superseded)
+Revision 3 used a visual ring-seating check once per shift on line K2. It did not require a gauge reading or a separate changeover check. This revision was withdrawn on 13 October 2026 when revision 4 took effect.
+  [SOP12_R4.md] # SOP-12 revision 4 — fictional inspection routine (current)
+Effective 13 October 2026, revision 4 replaced the visual-only check. Inspectors now use the green locking-ring gauge on the first five units after each changeover. If any unit fails, they stop line K2 and hold all units back to the last accepted check.
+  [CA41_action.md] # CA-41 corrective action — fictional case note
+For Q-17, a worn setting block allowed the ring guide to shift during changeover. Operations lead Samir Fadel owned CA-41: replace the setting block, introduce the revision 4 gauge checks, and brief all three shifts before 16 October 2026.
+D4 — AUD-08 internal audit first-piece check records missing changeover sheets
+  [AUD08_audit.md] # AUD-08 internal audit — fictional case note
+The auditor found that three of ten line K2 changeover sheets lacked first-piece check records. AUD-08 linked this gap to defect Q-17 and asked the operations lead to open corrective action CA-41. The sample did not establish the rate of missed checks outside those ten sheets.
+  [SOP12_R4.md] # SOP-12 revision 4 — fictional inspection routine (current)
+Effective 13 October 2026, revision 4 replaced the visual-only check. Inspectors now use the green locking-ring gauge on the first five units after each changeover. If any unit fails, they stop line K2 and hold all units back to the last accepted check.
+  [EV41_closure.md] # EV-41 effectiveness and closure — fictional case note
+The reviewer checked five consecutive shifts after the CA-41 changes. All five required changeover sheets were complete, and none of the 125 units sampled had a loose ring. Quality lead Leila Omar marked CA-41 closed on 24 October 2026; that decision only covers this verification period.
+D5 — Q-17 CA-41 corrective action worn setting block and EV-41 effectiveness closure
+  [CA41_action.md] # CA-41 corrective action — fictional case note
+For Q-17, a worn setting block allowed the ring guide to shift during changeover. Operations lead Samir Fadel owned CA-41: replace the setting block, introduce the revision 4 gauge checks, and brief all three shifts before 16 October 2026.
+  [EV41_closure.md] # EV-41 effectiveness and closure — fictional case note
+The reviewer checked five consecutive shifts after the CA-41 changes. All five required changeover sheets were complete, and none of the 125 units sampled had a loose ring. Quality lead Leila Omar marked CA-41 closed on 24 October 2026; that decision only covers this verification period.
+  [AUD08_audit.md] # AUD-08 internal audit — fictional case note
+The auditor found that three of ten line K2 changeover sheets lacked first-piece check records. AUD-08 linked this gap to defect Q-17 and asked the operations lead to open corrective action CA-41. The sample did not establish the rate of missed checks outside those ten sheets.
+D6 — CA-41 EV-41 125 sampled units closure date
+  [EV41_closure.md] # EV-41 effectiveness and closure — fictional case note
+The reviewer checked five consecutive shifts after the CA-41 changes. All five required changeover sheets were complete, and none of the 125 units sampled had a loose ring. Quality lead Leila Omar marked CA-41 closed on 24 October 2026; that decision only covers this verification period.
+  [CA41_action.md] # CA-41 corrective action — fictional case note
+For Q-17, a worn setting block allowed the ring guide to shift during changeover. Operations lead Samir Fadel owned CA-41: replace the setting block, introduce the revision 4 gauge checks, and brief all three shifts before 16 October 2026.
+  [AUD08_audit.md] # AUD-08 internal audit — fictional case note
+The auditor found that three of ten line K2 changeover sheets lacked first-piece check records. AUD-08 linked this gap to defect Q-17 and asked the operations lead to open corrective action CA-41. The sample did not establish the rate of missed checks outside those ten sheets.
+D7 — Spectrophotometer calibration frequency?
+  No lexical match in this fictional corpus; no answer offered.
+{
+  "answerable_all_evidence": 6,
+  "answerable_count": 6,
+  "chunks": 6,
+  "documents": {
+    "AUD08_audit.md": "3fb10b58661ed60bf9dcdb370bd5f70057fa8c5c618e3c6528d62f9af8633e84",
+    "CA41_action.md": "431a80078013d0ffaa13ef637580e626f9fa8756411811ccadc9cf22e31ffee2",
+    "EV41_closure.md": "620dd6155c257548e8c9ef07e086a25431310d6f595ba3d9b40c7185d80cfc5c",
+    "Q17_defect.md": "3b8b0565f272e5db804e3804655ebdda5518090bed3e67c0fcbb3407fee65f87",
+    "SOP12_R3.md": "fb62a5895de0c04d9deed46eac3b8224f279fd56595f101c488393b371f25fba",
+    "SOP12_R4.md": "33db0aed65cdd2e6690956c12739d3fbc1c18caa52d719e6348a41d0762bee05"
+  },
+  "questions": [
+    {
+      "all_evidence_at_3": true,
+      "id": "D1",
+      "no_lexical_match": false,
+      "relevant": [
+        "Q17_defect.md"
+      ],
+      "retrieved": [
+        "Q17_defect.md",
+        "AUD08_audit.md",
+        "CA41_action.md"
+      ]
+    },
+    {
+      "all_evidence_at_3": true,
+      "id": "D2",
+      "no_lexical_match": false,
+      "relevant": [
+        "SOP12_R4.md"
+      ],
+      "retrieved": [
+        "SOP12_R4.md",
+        "SOP12_R3.md",
+        "CA41_action.md"
+      ]
+    },
+    {
+      "all_evidence_at_3": true,
+      "id": "D3",
+      "no_lexical_match": false,
+      "relevant": [
+        "SOP12_R3.md",
+        "SOP12_R4.md"
+      ],
+      "retrieved": [
+        "SOP12_R3.md",
+        "SOP12_R4.md",
+        "CA41_action.md"
+      ]
+    },
+    {
+      "all_evidence_at_3": true,
+      "id": "D4",
+      "no_lexical_match": false,
+      "relevant": [
+        "AUD08_audit.md"
+      ],
+      "retrieved": [
+        "AUD08_audit.md",
+        "SOP12_R4.md",
+        "EV41_closure.md"
+      ]
+    },
+    {
+      "all_evidence_at_3": true,
+      "id": "D5",
+      "no_lexical_match": false,
+      "relevant": [
+        "CA41_action.md",
+        "EV41_closure.md"
+      ],
+      "retrieved": [
+        "CA41_action.md",
+        "EV41_closure.md",
+        "AUD08_audit.md"
+      ]
+    },
+    {
+      "all_evidence_at_3": true,
+      "id": "D6",
+      "no_lexical_match": false,
+      "relevant": [
+        "EV41_closure.md"
+      ],
+      "retrieved": [
+        "EV41_closure.md",
+        "CA41_action.md",
+        "AUD08_audit.md"
+      ]
+    },
+    {
+      "all_evidence_at_3": null,
+      "id": "D7",
+      "no_lexical_match": true,
+      "relevant": [],
+      "retrieved": []
+    }
+  ],
+  "scenario": "Fictional Alder Lantern Works; not the frozen thesis benchmark",
+  "unanswerable_count": 1,
+  "unanswerable_no_match": 1,
+  "uses_live_services": false
+}

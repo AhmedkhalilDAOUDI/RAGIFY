@@ -1,0 +1,93 @@
+{
+  "analysis": "BM25 k=8 miss analysis, frozen dev split, aggregate only",
+  "consistency_with_original_run": {
+    "hit_at_8": 0.9933,
+    "recall_at_8": 0.7511
+  },
+  "dataset_sha256": {
+    "MultiHopRAG.json": "03cfb4926461f868684903aadc8024447bdda5bb3f6804741424cce338515bff",
+    "corpus.json": "20b61b5ab84de84a927420c5d265b7ec8d859ae49980699958a787ade9e4d28f"
+  },
+  "denominators": {
+    "answerable_queries": 150,
+    "chunks_indexed": 7485,
+    "dev_queries": 200,
+    "evidence_urls": 390,
+    "evidence_urls_found_at_8": 281,
+    "evidence_urls_missed_at_8": 109,
+    "null_excluded": 50
+  },
+  "missed_evidence_by_best_chunk_rank": {
+    "missing_or_unindexed": 0,
+    "no_lexical_overlap": 0,
+    "rank_17_plus": 70,
+    "rank_9_16": 39
+  },
+  "missed_evidence_by_type": {
+    "comparison_query": {
+      "missing_or_unindexed": 0,
+      "no_lexical_overlap": 0,
+      "rank_17_plus": 10,
+      "rank_9_16": 5
+    },
+    "inference_query": {
+      "missing_or_unindexed": 0,
+      "no_lexical_overlap": 0,
+      "rank_17_plus": 41,
+      "rank_9_16": 23
+    },
+    "temporal_query": {
+      "missing_or_unindexed": 0,
+      "no_lexical_overlap": 0,
+      "rank_17_plus": 19,
+      "rank_9_16": 11
+    }
+  },
+  "missed_with_score_tied_to_rank_8": 0,
+  "network": "sockets blocked in-process; credential-like environment variables removed",
+  "questions_at_8": {
+    "complete": 73,
+    "no_hit": 1,
+    "partial": 76
+  },
+  "questions_at_8_by_evidence_count": {
+    "2": {
+      "complete": 58,
+      "no_hit": 0,
+      "partial": 23
+    },
+    "3": {
+      "complete": 13,
+      "no_hit": 1,
+      "partial": 34
+    },
+    "4": {
+      "complete": 2,
+      "no_hit": 0,
+      "partial": 19
+    }
+  },
+  "questions_at_8_by_type": {
+    "comparison_query": {
+      "complete": 37,
+      "no_hit": 0,
+      "partial": 13
+    },
+    "inference_query": {
+      "complete": 9,
+      "no_hit": 1,
+      "partial": 40
+    },
+    "temporal_query": {
+      "complete": 27,
+      "no_hit": 0,
+      "partial": 23
+    }
+  },
+  "rank_17_plus_best_rank": {
+    "max": 443,
+    "median": 33.5,
+    "min": 17
+  },
+  "split_seed": 20261202
+}

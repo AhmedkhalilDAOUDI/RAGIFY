@@ -1,0 +1,14 @@
+{
+ "owner": "eval-mhrag",
+ "prefix": "Eval",
+ "commit": "8f6366ae3746a25d0323ca505937187c3bb55b2a",
+ "started": "2026-12-02T19:41:19+0000",
+ "embedding_model": "nvidia/nemotron-3.5-embed-1b",
+ "extraction_model": "nvidia/nemotron-3.5-bolt-e4b",
+ "chunking": {
+  "strategy": "structure",
+  "chunk_size": 1200,
+  "chunk_overlap": 150
+ },
+ "articles": 609
+}

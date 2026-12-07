@@ -1,0 +1,29 @@
+{
+  "author_sha256": "e82242e7dd1fb4fba57e42e262ebce774b3e3da641b3126180174861460bd0a4",
+  "baseline_product_python_tree_sha256": "cc32fea9678683e94454b72d1b3dcfae5e517a9a4a8c347bc3c74ecb8447ff8e",
+  "date_local": "2026-12-07",
+  "fixture_sha256": "a635e4e4da8bc8b20b9224d6daaeac0a717a7932d92a27cc483e62482a02dad6",
+  "pilot_fixture_sha256": "bc3b3596b40afa1e2050c1264e39fadea6bb30876f1b23afdf312a47165dced5",
+  "pilot_result_aggregate_sha256": "2b9c28505c1d94fbdc8345bdc5fc2a3a737f17fe9a93782e152138ce880dacfb",
+  "population": {
+    "answerable_multihop": 30,
+    "answerable_single_source": 8,
+    "documents": 80,
+    "unsupported": 10
+  },
+  "rubric_sha256": "79cd0fd3cd2deeb4459f8ea64eacef00aea3bbaed232b35f617b9b77400e3de6",
+  "settings": {
+    "candidates": 4,
+    "context_token_budget": 2048,
+    "max_tokens": 768,
+    "modes": [
+      "hybrid_rerank",
+      "graphrag"
+    ],
+    "retry_max_tokens": 1024,
+    "temperature": 0,
+    "top_k": 2
+  },
+  "status": "frozen_before_any_heldout_retrieval_or_inference",
+  "validator_sha256": "85ba484db8d7fea65051a1c62086a7aae8ec81fb075a27d1d9d6ba1b37b76f7d"
+}

@@ -12,20 +12,13 @@ export class ApiError extends Error {
 
 export function mapApiError(status, detail, retryAfter = null) {
   const details = {
-    'Authentication required.': 'api.authenticationRequired',
     'Rate limit exceeded.': 'api.rateExceeded',
     'Invalid question length.': 'api.invalidQuestion',
-    'Registration disabled.': 'api.registrationDisabled',
-    'Invalid credentials.': 'api.invalidCredentials',
     'File exceeds the size limit.': 'api.fileSize',
     'Document not found.': 'api.documentMissing',
     'Entity not found.': 'api.entityMissing',
-    'Username must be 3-64 letters, digits, dots, underscores, or hyphens.': 'api.usernameRules',
-    'Password must be 8-128 characters.': 'api.passwordRules',
-    'Username is unavailable.': 'api.usernameUnavailable',
   };
   const fallback = {
-    401: t('api.expired'),
     403: t('api.forbidden'),
     409: t('api.modeUnavailable'),
     413: t('api.tooLarge'),
@@ -43,10 +36,9 @@ export async function errorFromResponse(response) {
   return mapApiError(response.status, payload.detail, response.headers.get('Retry-After'));
 }
 
-export async function apiRequest(path, { token, method = 'GET', body, fetchImpl = fetch, raw = false } = {}) {
+export async function apiRequest(path, { method = 'GET', body, fetchImpl = fetch, raw = false } = {}) {
   if (!path.startsWith('/api/')) throw new TypeError('API paths must be same-origin /api/ URLs.');
   const headers = { Accept: raw ? 'text/event-stream' : 'application/json' };
-  if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined && !(body instanceof FormData)) headers['Content-Type'] = 'application/json';
   const response = await fetchImpl(path, {
     method,

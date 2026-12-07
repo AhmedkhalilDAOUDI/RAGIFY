@@ -1,4 +1,4 @@
-"""Per-owner request budget."""
+"""Per-client request budget."""
 
 import math
 from threading import Lock
@@ -13,13 +13,13 @@ class TokenBucket:
         self._buckets: dict[str, tuple[float, float]] = {}
         self._lock = Lock()
 
-    def take(self, owner: str) -> int | None:
+    def take(self, client_host: str) -> int | None:
         now = time.monotonic()
         with self._lock:
-            tokens, updated = self._buckets.get(owner, (float(self.capacity), now))
+            tokens, updated = self._buckets.get(client_host, (float(self.capacity), now))
             tokens = min(self.capacity, tokens + (now - updated) * self.refill_per_second)
             if tokens < 1:
-                self._buckets[owner] = (tokens, now)
+                self._buckets[client_host] = (tokens, now)
                 return max(1, math.ceil((1 - tokens) / self.refill_per_second))
-            self._buckets[owner] = (tokens - 1, now)
+            self._buckets[client_host] = (tokens - 1, now)
             return None

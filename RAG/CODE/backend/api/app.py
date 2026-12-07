@@ -1,9 +1,7 @@
 """FastAPI factory; all service state belongs to the application instance."""
 
-import hashlib
 import json
-import secrets
-from datetime import datetime, timedelta, timezone
+from dataclasses import dataclass
 
 from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.encoders import jsonable_encoder
@@ -15,18 +13,22 @@ from backend.nim.client import NimRateLimitError, NimResponseError, NimUnavailab
 from ingestion.validation import IngestionError
 from pipeline.contracts import ModeUnavailable, QuerySettings, RagService
 
-from .auth import User, UserStore, authenticate, validate_credentials
 from .ratelimit import TokenBucket
-from .schemas import Credentials, QueryRequest
+from .schemas import QueryRequest
 from .settings import ApiSettings
 
 
-def create_app(service: RagService, users: UserStore, settings: ApiSettings) -> FastAPI:
+@dataclass(frozen=True)
+class User:
+    id: str
+    username: str = "local"
+
+
+def create_app(service: RagService, settings: ApiSettings) -> FastAPI:
     app = FastAPI()
     app.add_middleware(CORSMiddleware, allow_origins=list(settings.allowed_origins), allow_methods=["*"], allow_headers=["*"])
     limiter = TokenBucket(settings.rate_capacity, settings.rate_per_minute)
-    login_ip_limiter = TokenBucket(settings.login_rate_capacity, settings.login_rate_per_minute)
-    login_username_limiter = TokenBucket(settings.login_rate_capacity, settings.login_rate_per_minute)
+    local_user = User(id=settings.owner_id)
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):
@@ -52,18 +54,11 @@ def create_app(service: RagService, users: UserStore, settings: ApiSettings) -> 
         status = 503 if isinstance(exc, (NimRateLimitError, NimUnavailableError)) else 502
         return JSONResponse(status_code=status, content={"detail": "Inference service unavailable."})
 
-    def current_user(request: Request) -> User:
-        scheme, _, token = request.headers.get("authorization", "").partition(" ")
-        if scheme.lower() != "bearer" or not token or not token.isascii():
-            raise HTTPException(401, "Authentication required.", headers={"WWW-Authenticate": "Bearer"})
-        user_id = users.get_session(hashlib.sha256(token.encode()).hexdigest())
-        user = users.get_user_by_id(user_id) if user_id else None
-        if user is None:
-            raise HTTPException(401, "Authentication required.", headers={"WWW-Authenticate": "Bearer"})
-        return user
+    def current_user() -> User:
+        return local_user
 
-    def limited(user: User = Depends(current_user)) -> User:
-        retry = limiter.take(user.id)
+    def limited(request: Request, user: User = Depends(current_user)) -> User:
+        retry = limiter.take(request.client.host if request.client else "unknown")
         if retry is not None:
             raise HTTPException(429, "Rate limit exceeded.", headers={"Retry-After": str(retry)})
         return user
@@ -88,41 +83,6 @@ def create_app(service: RagService, users: UserStore, settings: ApiSettings) -> 
         if research:
             payload["trace"] = jsonable_encoder(result.trace)
         return payload
-
-    @app.post("/api/auth/register", status_code=201)
-    def register(body: Credentials):
-        if not settings.allow_registration:
-            raise HTTPException(403, "Registration disabled.")
-        try:
-            validate_credentials(body.username, body.password)
-            user = users.create_user(body.username, body.password)
-        except ValueError as exc:
-            raise HTTPException(422, str(exc)) from None
-        return {"id": user.id, "username": user.username}
-
-    @app.post("/api/auth/login")
-    def login(body: Credentials, request: Request):
-        retry_ip = login_ip_limiter.take(request.client.host if request.client else "unknown")
-        retry_username = login_username_limiter.take(body.username.casefold())
-        if retry_ip is not None or retry_username is not None:
-            raise HTTPException(429, "Rate limit exceeded.", headers={"Retry-After": str(max(retry_ip or 0, retry_username or 0))})
-        user = authenticate(users, body.username, body.password)
-        if user is None:
-            raise HTTPException(401, "Invalid credentials.")
-        token = secrets.token_urlsafe(32)
-        users.save_session(hashlib.sha256(token.encode()).hexdigest(), user.id,
-                           datetime.now(timezone.utc) + timedelta(hours=settings.session_hours))
-        return {"access_token": token, "token_type": "bearer", "expires_in": settings.session_hours * 3600}
-
-    @app.post("/api/auth/logout")
-    def logout(request: Request, _user: User = Depends(current_user)):
-        token = request.headers["authorization"].partition(" ")[2]
-        users.delete_session(hashlib.sha256(token.encode()).hexdigest())
-        return {"ok": True}
-
-    @app.get("/api/auth/me")
-    def me(user: User = Depends(current_user)):
-        return {"id": user.id, "username": user.username}
 
     @app.post("/api/documents")
     async def upload(file: UploadFile = File(...), user: User = Depends(limited)):

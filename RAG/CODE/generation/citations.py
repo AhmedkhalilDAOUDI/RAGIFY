@@ -1,10 +1,15 @@
 """Citation validation and sentence-level coverage for generated answers."""
 
 from dataclasses import dataclass
+import json
 import re
 
 
 MARKER = re.compile(r"\[\s*\d+(?:\s*(?:,|-)\s*\d+)*\s*\]")
+ALIAS = re.compile(r"\[\s*n\s*=?\s*\d+(?:\s*[,;]\s*n\s*=?\s*\d+)*\s*\]", re.I)
+ALIAS_NUMBER = re.compile(r"n\s*=?\s*(\d+)", re.I)
+BACKTICKS = re.compile(r"`+")
+FENCE = re.compile(r"^[ \t]*(`{3,}|~{3,})")
 
 
 @dataclass(frozen=True)
@@ -20,6 +25,58 @@ class CitationResult:
     invalid_numbers: list[int]
     sentences: list[SentenceCitation]
     coverage: float
+
+
+def _structured(text: str) -> bool:
+    value = text.lstrip()
+    if value.startswith(("{", "[")):
+        try:
+            if isinstance(json.loads(value), (dict, list)):
+                return True
+        except (ValueError, TypeError):
+            pass
+    lines = [line.strip() for line in value.splitlines() if line.strip()]
+    return value.startswith("---\n") or (len(lines) >= 2 and
+        all(re.match(r"^(?:-\s*)?[A-Za-z_][\w-]*:\s", line) for line in lines)) or (
+        len(lines) == 1 and bool(re.fullmatch(r"[A-Za-z_][\w-]*:\s*\[[^\]]+\]", lines[0])))
+
+
+def _segments(text: str):
+    """Yield prose and protected code/structured spans without changing their bytes."""
+    if _structured(text):
+        yield text, False
+        return
+    fence_char, fence_width = "", 0
+    for line in text.splitlines(keepends=True):
+        marker = FENCE.match(line)
+        if marker:
+            token = marker.group(1)
+            if not fence_char:
+                fence_char, fence_width = token[0], len(token)
+            elif token[0] == fence_char and len(token) >= fence_width:
+                fence_char, fence_width = "", 0
+            yield line, False
+            continue
+        if fence_char:
+            yield line, False
+            continue
+        marks = list(BACKTICKS.finditer(line))
+        cursor = index = 0
+        while index < len(marks):
+            opening = marks[index]
+            if opening.start() > cursor:
+                yield line[cursor:opening.start()], True
+            closing = next((j for j in range(index + 1, len(marks))
+                            if len(marks[j].group()) == len(opening.group())), None)
+            if closing is None:
+                yield line[opening.start():], False
+                cursor = len(line)
+                break
+            yield line[opening.start():marks[closing].end()], False
+            cursor = marks[closing].end()
+            index = closing + 1
+        if cursor < len(line):
+            yield line[cursor:], True
 
 
 def _numbers(marker: str, available: set[int]) -> tuple[list[int], list[int]]:
@@ -75,6 +132,18 @@ def parse_citations(text: str, sources: list) -> CitationResult:
     chunk_ids: list[str] = []
     invalid: list[int] = []
 
+    def alias(match: re.Match, part: str) -> str:
+        before = part[:match.start()].rstrip()
+        if not before or not (before[-1].isalnum() or before[-1] in ".,;:!?)]}") or \
+           part[match.end():].startswith("("):
+            return match.group()
+        numbers = [int(value) for value in ALIAS_NUMBER.findall(match.group())]
+        bad = [number for number in numbers if number not in by_number]
+        if bad:
+            invalid.extend(number for number in bad if number not in invalid)
+            return ""
+        return "".join(f"[{number}]" for number in numbers)
+
     def replace(match: re.Match) -> str:
         valid, invalid_numbers = _numbers(match.group(), set(by_number))
         for number in valid:
@@ -85,9 +154,16 @@ def parse_citations(text: str, sources: list) -> CitationResult:
                 invalid.append(number)
         return "[" + ", ".join(map(str, valid)) + "]" if valid else ""
 
-    cleaned = MARKER.sub(replace, text)
+    parts = []
+    for part, prose in _segments(text):
+        if prose:
+            part = ALIAS.sub(lambda match: alias(match, part), part)
+            part = MARKER.sub(replace, part)
+        parts.append(part)
+    cleaned = "".join(parts)
     cleaned = re.sub(r" +(?=[.,!?])", "", cleaned).strip()
     parts = _sentences(cleaned)
-    sentences = [SentenceCitation(part.strip(), bool(MARKER.search(part))) for part in parts if part.strip()]
+    sentences = [SentenceCitation(part.strip(), any(MARKER.search(span) for span, prose in _segments(part) if prose))
+                 for part in parts if part.strip()]
     coverage = sum(sentence.cited for sentence in sentences) / len(sentences) if sentences else 0.0
     return CitationResult(cleaned, chunk_ids, invalid, sentences, coverage)

@@ -1,0 +1,7 @@
+# Separate held-out synthetic comparison (not run)
+
+Create a new fictional corpus and cases in a new directory. Target at least 30 answerable two-document joins and 10 plausible unsupported controls across independent person, project, product, location, and time relations. Use new entity names and prose structures; reject duplicates or close paraphrases of this pilot before any retrieval or generation. Do not use pilot outcomes to change retrieval parameters, prompts, graph extraction rules, or scoring.
+
+Before running, freeze the complete corpus, questions, gold source pairs, expected facts, unsupported rationales, review rubric, product code hashes, model digest, and both arm settings. Use a new empty disposable Neo4j server and the same product path and shared local adapter. Alternate arm order, record graph persistence, relation-attributed traversal, selected graph evidence, top-2 full reference coverage, response shape, citations, technical errors, and latency. A nominal graph query with no graph-selected source must be counted separately.
+
+Blind the arm names for a reviewer who checks every factual claim, both cited source bindings, and every unsupported refusal against the new frozen corpus. Report factual correctness and strict fully cited grounded correctness separately, with paired transitions and confidence limits appropriate to the small sample. Keep the pilot and held-out aggregates separate. No held-out questions, scores, or model runs exist yet.

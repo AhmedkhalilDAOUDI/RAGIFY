@@ -1,6 +1,6 @@
 # RAGIFY architecture (Phase 1 baseline)
 
-Status: baseline architecture, checked against an independent extraction of the specification. Components marked *planned* are not implemented yet. Updated as implementation lands.
+Status: baseline agreed after independent extraction by both agents (Claude: `DETAILS/TECHNOLOGY_STACK.txt`; Codex: `.agents/reviews/p1-stack.codex-review.md`). Components marked *planned* are not implemented yet. Updated as implementation lands.
 
 ## 1. Principles
 - RAGIFY orchestrates the whole pipeline. NVIDIA NIM only performs neural inference (embedding, reranking, generation, OCR, judging) when RAGIFY calls it.

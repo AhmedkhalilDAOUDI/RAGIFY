@@ -16,8 +16,6 @@ const node = (tag, className, content) => {
   if (content != null) element.textContent = String(content);
   return element;
 };
-let token = sessionStorage.getItem('ragify-token');
-let registerMode = false;
 let pendingDelete = null;
 let busy = false;
 
@@ -28,7 +26,7 @@ initShelf(document.querySelector('[data-shelf]'));
 initStory($('hero-canvas'));
 const logos = [...document.querySelectorAll('[data-logo]')].map(mountLogo);
 const graph = mountGraph($('graph-view'), {
-  request: path => apiRequest(path, { token }),
+  request: path => apiRequest(path),
   onAsk: question => { openAssistant(); askAssistant(question); },
 });
 let currentDocuments = null;
@@ -44,94 +42,32 @@ function warningNode(warning) {
   const page = /^Page (\d+) has little or no extractable text; OCR was not provided\.$/.exec(warning);
   return page ? localized(node('p', 'error'), 'documents.ocrWarning', { page: page[1] }) : node('p', 'error', warning);
 }
-for (const id of ['nav-signin', 'hero-signin', 'footer-signin']) $(id).addEventListener('click', () => $('auth-dialog').showModal());
-$('close-auth').addEventListener('click', () => $('auth-dialog').close());
-// The workspace page has no landing of its own: signed out, it is only the sign-in dialog, and leaving it returns home.
-const workspacePage = document.body.dataset.page === 'workspace';
-$('auth-dialog').addEventListener('close', () => {
-  $('auth-error').textContent = '';
-  if (workspacePage && !token) location.assign('/');
-});
-function renderAuthMode() {
-  $('auth-title').textContent = t(registerMode ? 'auth.createTitle' : 'auth.signin');
-  $('auth-form').querySelector('.primary').textContent = t(registerMode ? 'auth.createButton' : 'auth.signin');
-  $('register-switch').textContent = t(registerMode ? 'auth.haveAccount' : 'auth.createTitle');
-}
-$('register-switch').addEventListener('click', () => {
-  registerMode = !registerMode;
-  renderAuthMode();
-  $('auth-password').autocomplete = registerMode ? 'new-password' : 'current-password';
-  $('auth-error').textContent = '';
-});
-
 function showLanding() {
-  token = null;
-  sessionStorage.removeItem('ragify-token');
   $('workspace').hidden = true;
   $('landing').hidden = false;
-  // Account-specific state must not survive into the next session on this tab.
-  for (const id of ['upload-list', 'document-list']) $(id).replaceChildren();
-  currentDocuments = null;
-  $('library-status').textContent = '';
-  $('account').hidden = true;
-  $('nav-signin').hidden = false;
-  graph.reset();
-  // Questions and answers belong to the account that asked them; clear them on sign-out and on session expiry.
-  $('conversation').replaceChildren(localized(node('div', 'chat-empty'), 'documents.begin'));
-  $('assistant-log').querySelectorAll('.turn').forEach(turn => turn.remove());
-  showView('ask');
-  setAssistantSignedIn(false);
   window.scrollTo(0, 0);
 }
 
-async function showWorkspace(user) {
-  $('username').textContent = user.username;
+async function showWorkspace() {
   $('landing').hidden = true;
   $('workspace').hidden = false;
-  $('account').hidden = false;
-  $('nav-signin').hidden = true;
-  $('auth-dialog').close();
-  setAssistantSignedIn(true);
   window.scrollTo(0, 0);
   await loadDocuments();
 }
 
 function handleError(error, target) {
-  if (error?.status === 401 && token) {
-    showLanding();
-    $('auth-dialog').showModal();
-  }
   if (target) target.textContent = error?.message || t('api.failed');
 }
 
-$('auth-form').addEventListener('submit', async event => {
-  event.preventDefault();
-  const username = $('auth-user').value.trim();
-  const password = $('auth-password').value;
-  const button = $('auth-form').querySelector('.primary');
-  button.disabled = true;
-  $('auth-error').textContent = '';
-  try {
-    if (registerMode) {
-      await apiRequest('/api/auth/register', { method: 'POST', body: { username, password } });
-      $('register-switch').click();
-    }
-    const result = await apiRequest('/api/auth/login', { method: 'POST', body: { username, password } });
-    token = result.access_token;
-    sessionStorage.setItem('ragify-token', token);
-    $('auth-password').value = '';
-    await showWorkspace(await apiRequest('/api/auth/me', { token }));
-  } catch (error) {
-    if (registerMode && error.status === 403) { $('register-switch').click(); $('register-switch').hidden = true; }
-    handleError(error, $('auth-error'));
-  } finally { button.disabled = false; }
+for (const id of ['open-workspace', 'footer-open-workspace']) $(id).addEventListener('click', () => {
+  if (location.hash === '#workspace') showWorkspace();
+  else location.hash = 'workspace';
 });
-
-$('signout').addEventListener('click', async () => {
-  try { await apiRequest('/api/auth/logout', { method: 'POST', token }); } catch (_) { /* Local token must still be cleared. */ }
-  showLanding();
-  if (workspacePage) location.assign('/');
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#workspace') showWorkspace();
+  else if (!$('workspace').hidden) showLanding();
 });
+if (location.hash === '#workspace') showWorkspace();
 
 function showView(name) {
   const graphView = name === 'graph';
@@ -185,7 +121,7 @@ async function loadDocuments() {
   localized($('library-status'), 'documents.loading');
   $('document-list').replaceChildren();
   try {
-    const documents = await apiRequest('/api/documents', { token });
+    const documents = await apiRequest('/api/documents');
     currentDocuments = documents;
     renderDocuments(documents);
   } catch (error) { delete $('library-status').dataset.i18nDynamic; handleError(error, $('library-status')); }
@@ -197,7 +133,7 @@ $('confirm-delete').addEventListener('click', async () => {
   const button = $('confirm-delete');
   button.disabled = true;
   try {
-    await apiRequest(`/api/documents/${encodeURIComponent(pendingDelete)}`, { token, method: 'DELETE' });
+    await apiRequest(`/api/documents/${encodeURIComponent(pendingDelete)}`, { method: 'DELETE' });
     $('delete-dialog').close();
     pendingDelete = null;
     await loadDocuments();
@@ -225,7 +161,6 @@ function uploadFile(file) {
   }
   const request = new XMLHttpRequest();
   request.open('POST', '/api/documents');
-  request.setRequestHeader('Authorization', `Bearer ${token}`);
   request.upload.onprogress = event => {
     if (event.lengthComputable) progress.value = Math.round(event.loaded / event.total * 100);
   };
@@ -400,7 +335,7 @@ async function ask(question, mode, topK, research, conversation = $('conversatio
   });
   try {
     const response = await apiRequest('/api/query/stream', {
-      token, method: 'POST', body: { question, mode, top_k: topK, research }, raw: true,
+      method: 'POST', body: { question, mode, top_k: topK, research }, raw: true,
     });
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
@@ -440,22 +375,14 @@ $('question').addEventListener('keydown', event => {
   }
 });
 
-if (token) apiRequest('/api/auth/me', { token }).then(showWorkspace).catch(() => { showLanding(); $('auth-dialog').showModal(); });
-else if (workspacePage) $('auth-dialog').showModal();
-
 // Floating assistant: the same streamed, cited answers, on every page.
 const SUGGESTIONS = ['assistant.suggestion.1', 'assistant.suggestion.2', 'assistant.suggestion.3'];
 let assistantBusy = false;
-function setAssistantSignedIn(signedIn) {
-  $('assistant-guest').hidden = signedIn;
-  $('assistant-hello').hidden = !signedIn || Boolean($('assistant-log').querySelector('.turn'));
-  $('assistant-form').hidden = !signedIn;
-}
 function openAssistant() {
   $('assistant-panel').hidden = false;
   $('assistant-toggle').setAttribute('aria-expanded', 'true');
   requestAnimationFrame(() => $('assistant').classList.add('open'));
-  (token ? $('assistant-question') : $('assistant-signin')).focus();
+  $('assistant-question').focus();
 }
 function closeAssistant() {
   $('assistant').classList.remove('open');
@@ -466,7 +393,7 @@ function closeAssistant() {
   $('assistant-toggle').focus();
 }
 async function askAssistant(question) {
-  if (assistantBusy || !token || !question.trim()) return;
+  if (assistantBusy || !question.trim()) return;
   assistantBusy = true;
   $('assistant-send').disabled = true;
   logos.forEach(logo => logo.setEnergy(1));
@@ -486,7 +413,6 @@ function renderSuggestions() {
 renderSuggestions();
 $('assistant-toggle').addEventListener('click', () => ($('assistant').classList.contains('open') ? closeAssistant() : openAssistant()));
 $('assistant-close').addEventListener('click', closeAssistant);
-$('assistant-signin').addEventListener('click', () => $('auth-dialog').showModal());
 $('assistant-panel').addEventListener('keydown', event => { if (event.key === 'Escape') closeAssistant(); });
 $('assistant-form').addEventListener('submit', event => {
   event.preventDefault();
@@ -502,10 +428,7 @@ $('assistant-question').addEventListener('input', event => {
 $('assistant-question').addEventListener('keydown', event => {
   if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); $('assistant-form').requestSubmit(); }
 });
-setAssistantSignedIn(Boolean(token));
-
 document.addEventListener('langchange', () => {
-  renderAuthMode();
   renderSuggestions();
   if (currentDocuments) renderDocuments(currentDocuments);
   for (const element of document.querySelectorAll('[data-i18n-dynamic]')) {

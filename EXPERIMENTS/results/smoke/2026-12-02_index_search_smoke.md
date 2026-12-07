@@ -3,7 +3,7 @@
 Purpose: verify the offline indexing pipeline and dense/BM25 retrieval end to end with live services.
 Setup: 3-section synthetic handbook written for this test (Markdown), strategy=structure, size=300, overlap=40;
 embeddings nvidia/nemotron-3.5-embed-1b (2048-d, passage/query); Neo4j 2026.10.2 Community vector index (cosine);
-backend BM25 (k1=1.2, b=0.75).
+backend BM25 (k1=1.2, b=0.75). Branch agent/claude/p3-store.
 
 Indexing: 3 chunks; timings parse 0.000 s, chunk 0.000 s, embed 0.536 s, store 0.202 s, total 0.742 s.
 

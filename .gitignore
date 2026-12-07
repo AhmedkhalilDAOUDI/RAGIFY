@@ -1,3 +1,4 @@
+.worktrees/
 .DS_Store
 __pycache__/
 .venv/
@@ -10,10 +11,11 @@ RESEARCH PAPERS/Papers/*.pdf
 # evaluation datasets (not redistributed)
 EXPERIMENTS/data/
 
+# Third-party agent skills installed locally (see .claude/skills/SOURCES.md)
+.claude/skills/
+.claude/agents/
+
 # Local test account credentials (never commit)
 LOCAL_TEST_ACCOUNT.md
-
-# Private local evaluation material and superseded exports
-/EXPERIMENTS/*_PRIVATE/
-/EXPERIMENTS/Offline_Readiness_*/
-/TRASH/
+.claude/launch.json
+.claude/settings.local.json

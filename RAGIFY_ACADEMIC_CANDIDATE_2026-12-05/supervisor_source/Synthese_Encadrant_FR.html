@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>RAGIFY · Synthèse pour l’encadrement</title><link rel="stylesheet" href="common.css"><style>.p2{font-size:10pt;line-height:1.45}.p2 h2{margin:11pt 0 4pt}.p2 .box{margin:7pt 0}.p2 td,.p2 th{padding:4.5pt 8pt}.p2 li{margin-bottom:2pt}</style></head>
+<body>
+<section class="page">
+<p class="kicker">École Hassania des Travaux Publics · PFE</p>
+<h1>RAGIFY</h1>
+<p class="sub">Interroger des documents et retrouver les passages qui étayent la réponse</p>
+<div class="byline"><b>Khalil Daoudi</b> · Executive Master Data Engineering · 2025–2026<br>Encadrant pédagogique : Dr. Abdelali El Bouchti · Synthèse du 4 décembre 2026</div>
+
+<h2>Le problème</h2>
+<p>Une réponse utile n’est pas toujours contenue dans un seul fichier. Une procédure peut décrire les pièces à fournir tandis qu’une autre précise l’exception applicable. Un modèle de langage utilisé seul ne dispose pas de ces documents. RAGIFY lui fournit des passages issus du corpus importé et permet au lecteur de revenir aux sources depuis la réponse.</p>
+
+<h2>Le système réalisé</h2>
+<div class="steps">
+<div class="step"><b>01 · Importer</b>PDF, Word, Markdown et texte. OCR pour les pages numérisées.</div>
+<div class="step"><b>02 · Indexer</b>Découper en passages et conserver le document, la page ou la section.</div>
+<div class="step"><b>03 · Rechercher</b>Combiner sens et mots-clés, puis enrichir ou reclasser les passages selon le mode.</div>
+<div class="step"><b>04 · Répondre</b>Générer une réponse à partir des passages retenus et rendre les citations consultables.</div>
+</div>
+<p>La recherche dense retrouve des formulations proches par leur sens ; BM25 privilégie les termes en commun. La fusion par rang réciproque rapproche les deux classements. Un modèle de reclassement peut ensuite départager les passages. En mode GraphRAG, une entité ou une relation extraite du corpus peut mener à un passage que la recherche initiale n’a pas retenu.</p>
+<p>Neo4j stocke les vecteurs et le graphe. LangGraph coordonne les étapes, FastAPI expose le service et NVIDIA NIM fournit les modèles hébergés. L’interface réunit l’import, la consultation des réponses et l’exploration du graphe. La vue détaillée aide à comprendre quels passages ont été retenus.</p>
+<div class="box"><b>Exemple illustratif.</b> Pour une question sur les pièces requises dans un cas particulier, une première source peut établir la règle générale et une seconde préciser l’exception. La réponse doit permettre de vérifier les deux. Ce scénario illustre le fonctionnement ; ce n’est pas un résultat expérimental.</div>
+<div class="foot"><span>RAGIFY · Synthèse pour l’encadrement</span><span>1 / 2</span></div>
+</section>
+
+<section class="page p2">
+<p class="kicker">RAGIFY · Évaluation et état d’avancement</p>
+<h2 style="margin-top:6pt">La question de recherche</h2>
+<p>Le graphe retrouve-t-il des preuves utiles que la recherche hybride avec reclassement laisse passer ? Sur MultiHop-RAG, la comparaison principale oppose ces deux modes, sur les mêmes questions. Le protocole distingue la qualité de la recherche, la justesse des réponses, les citations, l’abstention et le temps de traitement.</p>
+<table>
+<tr><th style="width:36%">Condition</th><th>Rôle dans la comparaison</th></tr>
+<tr><td><b>C1</b> · Modèle seul</td><td>Référence sans passages ; sa propre consigne et 2&nbsp;048 jetons de sortie (1&nbsp;024 pour C2–C6) : pas une ablation de la recherche.</td></tr>
+<tr><td><b>C2–C4</b> · Dense, BM25, hybride</td><td>Distinguer l’apport du sens, des mots-clés et de leur combinaison.</td></tr>
+<tr><td><b>C5</b> · Hybride avec reclassement</td><td>Comparer l’ordre des passages après reclassement.</td></tr>
+<tr><td><b>C6</b> · GraphRAG</td><td>Comparer l’ajout du graphe à C5, à budget de sources comparable.</td></tr>
+</table>
+<p>Les paramètres seront fixés sur le jeu de développement, avant de consulter les résultats du test. Le système contrôle les identifiants de citation et mesure la couverture des citations. Ce contrôle ne prouve pas qu’une citation justifie chaque affirmation. Un échec technique n’est jamais compté comme une abstention.</p>
+
+<h2>Ce qui est vérifié à ce jour</h2>
+<p>Les essais ciblés de bout en bout ont couvert la chaîne, de l’import à la réponse. Dans la version de travail locale, non publiée, 166 tests Python et 12 tests d’interface ont réussi ; 13 tests Python ont été ignorés. Ces tests vérifient le logiciel ; ils ne démontrent pas qu’une méthode de recherche surpasse une autre.</p>
+<p><b>BM25 seul, jeu de développement, hors ligne.</b> Le rappel des preuves @8 est de 75,11 % sur 150 questions avec réponse : au moins un article de preuve est retrouvé pour 149 sur 150, tous pour 73 sur 150. Les 50 questions sans réponse sont exclues et comptées à part. Aucune réponse n’a été générée : ce chiffre ne dit rien de la justesse des réponses, ne compare pas le graphe et n’est pas une estimation sur le jeu de test.</p>
+<p>Le journal du corpus d’évaluation répertorie 609 articles. Il en indique 358 comme terminés pour le graphe et 251 en échec à la date du relevé, avant correction de la règle de statut. Ces chiffres sont historiques et restent à rapprocher de l’état réel de la base. Un essai à blanc sans accès réseau a validé la préparation d’un premier lot de trois articles.</p>
+<div class="box"><b>Conclusion à ce stade.</b> La chaîne et le protocole sont en place. L’évaluation comparative n’a pas été exécutée : la seule mesure est la vérification de BM25 sur le jeu de développement, et aucun gain de GraphRAG ne peut encore être affirmé.</div>
+
+<h2>La suite</h2>
+<ol>
+<li>Vérifier la base d’évaluation et reprendre l’extraction sur un petit lot contrôlé.</li>
+<li>Valider le traitement des échecs techniques et fixer la sélection sur le jeu de développement.</li>
+<li>Lancer la comparaison sur le jeu de test et rapporter aussi les résultats nuls ou négatifs.</li>
+</ol>
+<div class="foot"><span>RAGIFY · Synthèse pour l’encadrement</span><span>2 / 2</span></div>
+</section>
+</body></html>

@@ -26,8 +26,8 @@ test('French strings and known API details switch with the language', () => {
   try {
     setLang('fr');
     assert.equal(t('graph.askAbout', { name: 'Neo4j' }), 'Poser une question sur Neo4j');
-    assert.equal(mapApiError(401, 'Invalid credentials.').message, 'Identifiants incorrects.');
-    assert.equal(mapApiError(401, 'Unrecognized server detail.').message, t('api.expired'));
+    assert.equal(mapApiError(429, 'Rate limit exceeded.').message, 'Limite de requêtes dépassée.');
+    assert.equal(mapApiError(409, 'Unrecognized server detail.').message, t('api.modeUnavailable'));
   } finally {
     setLang('en');
     if (previous === undefined) delete globalThis.document;
@@ -45,7 +45,7 @@ test('workspace markup and script translation keys exist in both languages', () 
       ...[...source.matchAll(/data-i18n-attr="[^"]+?:([^";]+)"/g)].map(match => match[1]),
     ];
     for (const key of keys) {
-      if (!/^(workspace|assistant|auth|delete|documents|upload|source|research|answer|graph|api)\./.test(key)) continue;
+      if (!/^(workspace|assistant|delete|documents|upload|source|research|answer|graph|api)\./.test(key)) continue;
       assert.ok(workspaceStrings.en[key], `${file}: missing English ${key}`);
       assert.ok(workspaceStrings.fr[key], `${file}: missing French ${key}`);
     }
@@ -83,8 +83,8 @@ test('citation tokenizer preserves text and expands the supported markers', () =
   assert.deepEqual(tokenizeCitations('[1-999999]')[0].numbers, []);
 });
 
-test('API errors map authentication, authorization, conflict, upload, rate and service responses', async () => {
-  const details = new Map([[401, 'Invalid credentials.'], [403, 'Registration disabled.'], [409, 'Graph index missing.'], [413, 'Too big.'], [429, 'Rate limit exceeded.'], [503, 'secret internal error']]);
+test('API errors map conflict, upload, rate and service responses', async () => {
+  const details = new Map([[403, 'Action blocked.'], [409, 'Graph index missing.'], [413, 'Too big.'], [429, 'Rate limit exceeded.'], [503, 'secret internal error']]);
   for (const [status, detail] of details) {
     await assert.rejects(apiRequest('/api/query', {
       fetchImpl: async () => new Response(JSON.stringify({ detail }), {
@@ -97,15 +97,15 @@ test('API errors map authentication, authorization, conflict, upload, rate and s
   assert.match(mapApiError(409).message, /Hybrid/);
 });
 
-test('API client sends JSON or multipart to same-origin paths without leaking token into URL', async () => {
+test('API client sends JSON or multipart to same-origin paths without credentials', async () => {
   const calls = [];
   const fetchImpl = async (...args) => {
     calls.push(args);
     return new Response('{"ok":true}', { headers: { 'Content-Type': 'application/json' } });
   };
-  assert.deepEqual(await apiRequest('/api/auth/me', { token: 'abc', fetchImpl }), { ok: true });
-  assert.equal(calls[0][0], '/api/auth/me');
-  assert.equal(calls[0][1].headers.Authorization, 'Bearer abc');
+  assert.deepEqual(await apiRequest('/api/documents', { fetchImpl }), { ok: true });
+  assert.equal(calls[0][0], '/api/documents');
+  assert.equal('Authorization' in calls[0][1].headers, false);
   const form = new FormData();
   form.append('file', new Blob(['x']), 'a.txt');
   await apiRequest('/api/documents', { method: 'POST', body: form, fetchImpl });
@@ -199,15 +199,4 @@ test('graph layout separates nodes, pulls linked nodes together and keeps pinned
   assert.ok(nodeRadius(0) < nodeRadius(50) && nodeRadius(10000) === 16);
   assert.equal(typeColor('person'), typeColor('PERSON'));
   assert.equal(typeColor(undefined), typeColor('unknown'));
-});
-
-test('stageProgress runs 0..1 inside each stage and stays clamped', async () => {
-  const { stageProgress, stageStart, SPAN, STAGE_COUNT } = await import('../js/story.mjs');
-  for (let stage = 1; stage <= STAGE_COUNT; stage++) {
-    assert.equal(stageProgress(stageStart(stage), stage), 0);
-    assert.ok(Math.abs(stageProgress(stageStart(stage) + SPAN / 2, stage) - .5) < 1e-9);
-    assert.equal(stageProgress(stageStart(stage) + SPAN * 2, stage), 1);
-  }
-  assert.equal(stageProgress(0, 0), 0);
-  assert.equal(stageProgress(1, 0), 1);
 });

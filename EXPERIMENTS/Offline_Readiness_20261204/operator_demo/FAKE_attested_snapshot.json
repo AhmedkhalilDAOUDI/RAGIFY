@@ -1,0 +1,25 @@
+{
+  "_fixture": "FAKE DEMO FIXTURE. Hand-written, not read from any database. The host uses the reserved .invalid domain and the identity is a placeholder; neither was verified.",
+  "endpoint": {
+    "uri": "bolt+s://evaluation-db.example.invalid:7687",
+    "verification_method": "independent_remote_identity",
+    "expected_identity": "FAKE-DEMO-IDENTITY-not-a-real-target",
+    "observed_identity": "FAKE-DEMO-IDENTITY-not-a-real-target"
+  },
+  "owner": "eval-mhrag",
+  "label_prefix": "Eval",
+  "documents": [
+    {
+      "document_id": "d64c1cb254e3becd14dad85f8d5839e2a2b51e7b283449ed70cc0486ed54bab8",
+      "graph_status": "failed",
+      "chunk_ids": [
+        "d64c1cb254e3becd:0:4603:structure:1200:150",
+        "d64c1cb254e3becd:0:3616:structure:1200:150",
+        "d64c1cb254e3becd:0:2571:structure:1200:150",
+        "d64c1cb254e3becd:0:1592:structure:1200:150",
+        "d64c1cb254e3becd:0:709:structure:1200:150",
+        "d64c1cb254e3becd:0:0:structure:1200:150"
+      ]
+    }
+  ]
+}

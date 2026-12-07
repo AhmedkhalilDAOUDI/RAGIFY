@@ -1,0 +1,112 @@
+RAGIFY — IMPLEMENTATION JOURNAL
+===============================
+Chronological record of observable actions, evidence and outcomes. Newest entries at the bottom.
+
+2026-12-02 — Phase 0: environment and collaboration
+- Inspected project folder: official cover page (Page_de_garde_Rapport_PP_MSDE-ed7.docx, EHTP,
+  "Executive Master Data Engineering", logo at word/media/image1.png) and specification image
+  (image-1796220487598.png). No prior source code or git repository.
+- Verified Codex CLI 0.173.0 (@openai/codex, ChatGPT login). `codex exec` read-only smoke test returned a
+  correct file count. Codex 0.173 has no MCP server mode; the official Codex plugin for Claude Code
+  (app-server, background jobs) was chosen (docs/DECISIONS.md D-001).
+- Created git repo (repo-local identity Khalil Daoudi), worktree-based orchestration script
+  (scripts/agents/agents.sh), AGENTS.md, CLAUDE.md, task ledger.
+- Parallel test: Codex implemented a text chunker in its own worktree while Claude built the package
+  skeleton. Codex reviewed Claude's branch (found a real defect: documented test command failed with no
+  tests); Claude reviewed Codex's chunker (5 tests + 20,000 fuzzed invariant cases passed). Both merged.
+- Found: default python3 lacks pytest; standard test command is now `uv run --no-project --with pytest ...`.
+- Saved the master directive verbatim to .agents/MASTER_DIRECTIVE.md; adopted the mandated layout
+  (code under RAG/CODE).
+
+2026-12-02 — Phase 1: technology validation and NVIDIA discovery
+- Live NVIDIA probes (raw JSON in EXPERIMENTS/results/nim_discovery/): 30 models listed; several listed
+  models return 404; embeddings nemotron-3.5-embed-1b (2048-d) and -8b (4096-d) work; reranker
+  nemotron-3.5-rerank-1b works on a model-specific retrieval URL; chat models are reasoning models
+  (content null when max_tokens is consumed by reasoning); hosted OCR nemotron-ocr-v1 works; older
+  nemoretriever OCR endpoints are retired (HTTP 410).
+- Codex task p1-nim: independent review of the specification image (agrees with Claude's extraction;
+  adds Neo4j version pinning, Tesseract --oem 0 note, data-owner authorization) and a NIM client with 11
+  mocked tests. Claude's review against live probes found 3 defects (rerank URL, reasoning-model null
+  content, unbounded Retry-After); sent back as review round 1.
+- Neo4j docs checked: Community supports vector indexes (<=4096 dims, HNSW); full-text scoring not
+  documented as BM25 -> BM25 implemented in backend (D-005). Neo4j pinned to 2026.10.2.
+- Decisions D-003 (hosted OCR), D-005, D-007 accepted; D-004 (GraphRAG as evaluated condition) awaits
+  user confirmation.
+
+2026-12-02 — Phase 1 close and Phase 2/3/4 wave 1
+- Merged Codex p1-nim after one review round; live run of its discovery CLI: models, embedding (2048-d),
+  rerank, chat (reasoning tokens reported) and OCR all HTTP 200; no key in output.
+- Codex p3-ingest (ingestion + normalization). Claude ran the suite in the declared environment: 1 failure
+  exposed an undeclared Pillow dependency hidden by a catch-all exception handler. Review round 1 also
+  required a streaming zip-bomb check (declared sizes are attacker-controlled) and non-strict PDF parsing.
+  After fixes: 44 tests pass; live check: image-only PDF -> NVIDIA OCR -> exact text, source="ocr".
+- Codex p3-chunk (fixed / recursive / structure-aware chunking) and p4-bm25 (Okapi BM25 with per-term
+  contributions, EN/FR analyzer, RRF and min-max fusion) ran concurrently in separate worktrees; both
+  reviewed by Claude and merged without changes. Main: 65 tests pass.
+- Added RAG/CODE/scripts/test.sh as the single test entry point; runtime deps declared in pyproject.toml.
+- Literature: 29 references; all 27 arXiv ids verified against the arXiv API (titles, authors, dates);
+  27 open-access PDFs downloaded (gitignored); venue metadata from Semantic Scholar in progress
+  (rate-limited). Research index with reading priorities written from abstracts.
+
+2026-12-02 — Neo4j store, indexing and generation (wave 2)
+- Neo4j 2026.10.2 Community pulled after user approval; compose binds ports to 127.0.0.1 and caps memory for
+  the 8 GB machine. Password generated randomly into .env (gitignored), never printed.
+- Incident (Claude): appending Neo4j variables to .env glued them onto the API-key line (no trailing newline);
+  every NIM call returned 403. Fixed in place without printing values; appends now check the trailing newline.
+- Claude p3-store: Neo4jStore (per-owner keys, vector index with owner as in-index filter, model/dimension guard)
+  and the indexing pipeline. Codex reviewed it and found three valid defects: BM25 shared across owners, duplicate
+  check after OCR, indexing-config changes ignored. All fixed with regression tests. A structure-chunking bug
+  (heading markers leaking into the previous section) was also found and fixed.
+- Codex p3-gen: context selection, grounded prompts, citation validation, streaming. Claude's live check found the
+  sentence splitter breaking on decimals (coverage 0.5 for a fully cited answer); after review round 1 the same
+  live check gives coverage 1.0 and real incremental streaming (first delta 1.15 s). Main: 86 tests pass.
+
+2026-12-02 — Query pipeline, API, GraphRAG (wave 3)
+- Student decisions: degree "Executive Master Data Engineering" (B-001); GraphRAG is evaluated condition 6 (B-002, D-004).
+- Claude p5-pipeline: LangGraph retrieval graph (dense and BM25 in parallel, RRF, optional graph expansion, NIM rerank)
+  for all six modes. Codex review found three valid issues (duplicate graph hits, rerank pool smaller than top_k,
+  partial LLM-only stream without reset); fixed with tests. Live run over 5 chunks: every mode answers, coverage 1.0.
+- Codex p5-api: FastAPI backend. Claude's review found uploads blocking the event loop and no login rate limit;
+  fixed in round 1.
+- Codex p6-kgx: entity/relation extraction with evidence validation. Live check: the 120B generator extracted 8/7 in
+  30 s; bolt-e4b 7/5 in 4.8 s; an injected instruction was ignored. bolt-e4b chosen for extraction (D-008).
+- Claude p6-graph/p6-integrate: Neo4j knowledge graph, expansion, production wiring, Neo4j accounts. The first live
+  GraphRAG run showed the graph could not change the context (entry points covered the whole toy corpus; final order
+  by reranker only); fixed with reserved slots in a fixed-size context (D-009). At top_k = 2 a slot displaced the
+  bridging chunk; at top_k = 3 both modes retrieved the same chunks. Recorded as "works end to end, benefit not
+  measured". Codex review of the integration found four valid issues (packaging, unrecoverable failed extraction,
+  .env loading, per-request session scan); all fixed. Main: 136 tests pass.
+
+2026-12-02 — Evaluation harness and frontend (wave 4)
+- Dataset: MultiHop-RAG (ODC-BY) downloaded with student approval, checksums in EXPERIMENTS/DATASETS.md; protocol v1 in
+  EXPERIMENTS/PROTOCOL.md. Claude p7-harness: loader, resumable indexer, run and report CLIs (branch, awaiting Codex
+  review). Codex p7-metrics: retrieval/answer metrics, bootstrap and randomization tests, LLM judge (merged).
+- Full-corpus indexing with graph extraction started (609 articles, ~48 s per article; 38 done, 0 errors at 17:40).
+- Codex p8-frontend round 1: static frontend against the API contract (no browser in its sandbox). Claude's live
+  browser check passed (auth, upload, streamed GraphRAG answer, citations, trace) and asked for five changes. Round 2
+  failed on the Codex usage limit before any change landed (B-005); Claude made the changes: readable per-stage
+  research tables (pipeline trace now labels every traced chunk), pinned three-phase hero, glossy spheres (a depth-sign
+  bug was hiding the lit hemisphere), final-frame reduced-motion fallback, library first on mobile, no clipping at
+  375 px, formatted sources. Node 6/6, Python 136 pass. The trace showed BM25 crediting stopwords (no stopword list);
+  noted for the evaluation discussion, not changed.
+
+2026-12-02 (evening) — Wave 5: graph API, website, indexing fix
+- Codex delivered the knowledge-graph read API (p9-graph-api); reviewed, run live against Neo4j (21 tests, none
+  skipped; 150 of 3,050 entities in 0.32 s), merged.
+- Graph extraction had failed for 628 indexing attempts: HTTP 429 from the extraction model, with client retries
+  (~3.5 s) shorter than the per-minute window. Restarted the resumable indexer with NVIDIA_MAX_RETRIES=8; every
+  document since extracts. No code change (B-006).
+- Website (p9-site): five-stage scroll story with retrieval and citation stages, living logo, Knowledge graph view
+  (force layout, zoom/pan/drag, entity detail with relations and passages, particle flow), floating assistant.
+  Codex review found two session-leak issues (stale graph response after sign-out; chats kept after 401); fixed and
+  verified with a delayed-response headless test. 159 Python + 8 frontend tests pass.
+
+
+2026-12-02, landing story rebuild (p10-story, merged a52920e)
+- Replaced the WebGL sphere hero (hero.js) with a 2D canvas worked example (story.mjs): ten steps, Upload,
+  Split, Embed, Index, Link, Ask, Search, Expand, Rerank, Answer. Each frame is a function of scroll progress.
+- The example's dense hits, keyword matches, rank fusion and graph path are computed from its own data and
+  tested; reranker scores are illustrative and marked as such in the code.
+- Verified in headless Chrome at 1280x860 and 390x844, and with reduced motion (rail selects a stage).
+- Codex review found two P2s (answer card overflow on phones; citation copy claimed clickable canvas
+  citations); both fixed in c1262b2.

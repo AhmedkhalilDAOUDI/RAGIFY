@@ -6,31 +6,24 @@ import os
 
 @dataclass(frozen=True)
 class ApiSettings:
-    allow_registration: bool = False
-    session_hours: int = 12
+    owner_id: str = "local"
     max_upload_bytes: int = 25 * 1024 * 1024
     max_question_chars: int = 4000
     rate_capacity: int = 20
     rate_per_minute: float = 10.0
-    login_rate_capacity: int = 10
-    login_rate_per_minute: float = 5.0
     allowed_origins: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
-        if min(self.session_hours, self.max_upload_bytes, self.max_question_chars, self.rate_capacity,
-               self.login_rate_capacity) <= 0 or min(self.rate_per_minute, self.login_rate_per_minute) <= 0:
+        if not self.owner_id or min(self.max_upload_bytes, self.max_question_chars, self.rate_capacity) <= 0 or self.rate_per_minute <= 0:
             raise ValueError("API limits must be positive")
 
     @classmethod
     def from_env(cls) -> "ApiSettings":
         return cls(
-            allow_registration=os.getenv("RAGIFY_ALLOW_REGISTRATION", "false").lower() == "true",
-            session_hours=int(os.getenv("RAGIFY_SESSION_HOURS", "12")),
+            owner_id=os.getenv("RAGIFY_OWNER_ID", "local"),
             max_upload_bytes=int(os.getenv("RAGIFY_MAX_UPLOAD_BYTES", str(25 * 1024 * 1024))),
             max_question_chars=int(os.getenv("RAGIFY_MAX_QUESTION_CHARS", "4000")),
             rate_capacity=int(os.getenv("RAGIFY_RATE_CAPACITY", "20")),
             rate_per_minute=float(os.getenv("RAGIFY_RATE_PER_MINUTE", "10")),
-            login_rate_capacity=int(os.getenv("RAGIFY_LOGIN_RATE_CAPACITY", "10")),
-            login_rate_per_minute=float(os.getenv("RAGIFY_LOGIN_RATE_PER_MINUTE", "5")),
             allowed_origins=tuple(origin.strip() for origin in os.getenv("RAGIFY_ALLOWED_ORIGINS", "").split(",") if origin.strip()),
         )

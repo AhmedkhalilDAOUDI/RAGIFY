@@ -1,0 +1,667 @@
+{
+  "1. passages": {
+    "A1": {
+      "document": "annuaire_plateforme.md",
+      "section": "Équipe plateforme",
+      "texte": "# Équipe plateforme\n\nAnnuaire interne mis à jour en janvier.",
+      "début": 0,
+      "fin": 62
+    },
+    "A2": {
+      "document": "annuaire_plateforme.md",
+      "section": "Équipe plateforme > Membres",
+      "texte": "## Membres\n\nSara Benali est experte Neo4j et administre les bases de graphes de l'entreprise. Karim Idrissi développe l'API de calcul d'itinéraires.",
+      "début": 62,
+      "fin": 212
+    },
+    "A3": {
+      "document": "annuaire_plateforme.md",
+      "section": "Équipe plateforme > Contact",
+      "texte": "## Contact\n\nLes demandes à l'équipe plateforme passent par le canal plateforme.",
+      "début": 212,
+      "fin": 292
+    },
+    "B1": {
+      "document": "compte_rendu_tournees.md",
+      "section": "Projet Tournées",
+      "texte": "# Projet Tournées\n\nCompte rendu de la réunion de lancement.",
+      "début": 0,
+      "fin": 61
+    },
+    "B2": {
+      "document": "compte_rendu_tournees.md",
+      "section": "Projet Tournées > Objectif",
+      "texte": "## Objectif\n\nLe projet Tournées optimise les itinéraires de livraison de l'entreprise. Il réduit la distance parcourue par les camions.",
+      "début": 61,
+      "fin": 198
+    },
+    "B3": {
+      "document": "compte_rendu_tournees.md",
+      "section": "Projet Tournées > Base de données",
+      "texte": "## Base de données\n\nLe projet Tournées stocke le réseau routier dans Neo4j. Les arrêts sont des nœuds et les routes sont des relations.",
+      "début": 198,
+      "fin": 335
+    },
+    "B4": {
+      "document": "compte_rendu_tournees.md",
+      "section": "Projet Tournées > Calendrier",
+      "texte": "## Calendrier\n\nLa mise en production du projet est prévue pour mars.",
+      "début": 335,
+      "fin": 404
+    },
+    "C1": {
+      "document": "guide_securite.md",
+      "section": "Guide de sécurité",
+      "texte": "# Guide de sécurité\n\nRègles applicables à tous les services.",
+      "début": 0,
+      "fin": 62
+    },
+    "C2": {
+      "document": "guide_securite.md",
+      "section": "Guide de sécurité > Mots de passe",
+      "texte": "## Mots de passe\n\nLes mots de passe des bases de données changent tous les 90 jours.",
+      "début": 62,
+      "fin": 148
+    },
+    "C3": {
+      "document": "guide_securite.md",
+      "section": "Guide de sécurité > Sauvegardes",
+      "texte": "## Sauvegardes\n\nLes sauvegardes de la base de données sont chiffrées chaque nuit.",
+      "début": 148,
+      "fin": 230
+    }
+  },
+  "1b. identifiant réel d'un passage": "5c9eb003be571571:0:0:structure:300:50",
+  "2. tokens de la question": [
+    "qui",
+    "consulter",
+    "sur",
+    "la",
+    "base",
+    "de",
+    "donnees",
+    "du",
+    "projet",
+    "tournees"
+  ],
+  "2b. tokens avec mots vides retirés": [
+    "consulter",
+    "base",
+    "donnees",
+    "projet",
+    "tournees"
+  ],
+  "2c. classement BM25": [
+    {
+      "rang": 1,
+      "passage": "C3",
+      "score": 4.3412,
+      "contributions": {
+        "la": 0.9616,
+        "base": 1.594,
+        "de": 0.5535,
+        "donnees": 1.232
+      }
+    },
+    {
+      "rang": 2,
+      "passage": "B4",
+      "score": 4.1942,
+      "contributions": {
+        "la": 0.9917,
+        "du": 2.2107,
+        "projet": 0.9917
+      }
+    },
+    {
+      "rang": 3,
+      "passage": "B3",
+      "score": 4.0721,
+      "contributions": {
+        "base": 1.195,
+        "de": 0.3089,
+        "donnees": 0.9236,
+        "projet": 0.7209,
+        "tournees": 0.9236
+      }
+    },
+    {
+      "rang": 4,
+      "passage": "B1",
+      "score": 4.0609,
+      "contributions": {
+        "la": 1.058,
+        "de": 0.5895,
+        "projet": 1.058,
+        "tournees": 1.3555
+      }
+    },
+    {
+      "rang": 5,
+      "passage": "B2",
+      "score": 3.0147,
+      "contributions": {
+        "la": 0.7738,
+        "de": 0.4759,
+        "projet": 0.7738,
+        "tournees": 0.9913
+      }
+    },
+    {
+      "rang": 6,
+      "passage": "C2",
+      "score": 1.6874,
+      "contributions": {
+        "de": 0.5888,
+        "donnees": 1.0986
+      }
+    },
+    {
+      "rang": 7,
+      "passage": "A2",
+      "score": 0.5278,
+      "contributions": {
+        "de": 0.5278
+      }
+    },
+    {
+      "rang": 8,
+      "passage": "C1",
+      "score": 0.4533,
+      "contributions": {
+        "de": 0.4533
+      }
+    }
+  ],
+  "2d. statistiques BM25": {
+    "N": 10,
+    "longueur moyenne (tokens)": 14.5,
+    "df(neo4j)": 2,
+    "df(base)": 2
+  },
+  "2e. variante BM25 avec mots vides retirés (pas le réglage de RAGIFY)": [
+    {
+      "rang": 1,
+      "passage": "B3",
+      "score": 3.9083
+    },
+    {
+      "rang": 2,
+      "passage": "C3",
+      "score": 2.8081
+    },
+    {
+      "rang": 3,
+      "passage": "B1",
+      "score": 2.4008
+    },
+    {
+      "rang": 4,
+      "passage": "B2",
+      "score": 1.8408
+    },
+    {
+      "rang": 5,
+      "passage": "C2",
+      "score": 1.121
+    },
+    {
+      "rang": 6,
+      "passage": "B4",
+      "score": 1.0524
+    }
+  ],
+  "3. classement dense (JOUET)": [
+    {
+      "rang": 1,
+      "passage": "B3",
+      "cosinus": 0.953
+    },
+    {
+      "rang": 2,
+      "passage": "C1",
+      "cosinus": 0.8519
+    },
+    {
+      "rang": 3,
+      "passage": "C2",
+      "cosinus": 0.8429
+    },
+    {
+      "rang": 4,
+      "passage": "C3",
+      "cosinus": 0.8081
+    },
+    {
+      "rang": 5,
+      "passage": "B1",
+      "cosinus": 0.7175
+    },
+    {
+      "rang": 6,
+      "passage": "B2",
+      "cosinus": 0.5912
+    },
+    {
+      "rang": 7,
+      "passage": "A2",
+      "cosinus": 0.543
+    },
+    {
+      "rang": 8,
+      "passage": "B4",
+      "cosinus": 0.5051
+    },
+    {
+      "rang": 9,
+      "passage": "A1",
+      "cosinus": 0.3904
+    },
+    {
+      "rang": 10,
+      "passage": "A3",
+      "cosinus": 0.3634
+    }
+  ],
+  "4. fusion RRF k=60": [
+    {
+      "rang": 1,
+      "passage": "B3",
+      "score": 0.032266,
+      "rangs (dense, bm25)": {
+        "0": 1,
+        "1": 3
+      }
+    },
+    {
+      "rang": 2,
+      "passage": "C3",
+      "score": 0.032018,
+      "rangs (dense, bm25)": {
+        "0": 4,
+        "1": 1
+      }
+    },
+    {
+      "rang": 3,
+      "passage": "C2",
+      "score": 0.031025,
+      "rangs (dense, bm25)": {
+        "0": 3,
+        "1": 6
+      }
+    },
+    {
+      "rang": 4,
+      "passage": "B1",
+      "score": 0.03101,
+      "rangs (dense, bm25)": {
+        "0": 5,
+        "1": 4
+      }
+    },
+    {
+      "rang": 5,
+      "passage": "B4",
+      "score": 0.030835,
+      "rangs (dense, bm25)": {
+        "0": 8,
+        "1": 2
+      }
+    },
+    {
+      "rang": 6,
+      "passage": "C1",
+      "score": 0.030835,
+      "rangs (dense, bm25)": {
+        "0": 2,
+        "1": 8
+      }
+    },
+    {
+      "rang": 7,
+      "passage": "B2",
+      "score": 0.030536,
+      "rangs (dense, bm25)": {
+        "0": 6,
+        "1": 5
+      }
+    },
+    {
+      "rang": 8,
+      "passage": "A2",
+      "score": 0.029851,
+      "rangs (dense, bm25)": {
+        "0": 7,
+        "1": 7
+      }
+    },
+    {
+      "rang": 9,
+      "passage": "A1",
+      "score": 0.014493,
+      "rangs (dense, bm25)": {
+        "0": 9
+      }
+    },
+    {
+      "rang": 10,
+      "passage": "A3",
+      "score": 0.014286,
+      "rangs (dense, bm25)": {
+        "0": 10
+      }
+    }
+  ],
+  "5. graphe : entrées et expansion (extraction JOUET, formule réelle)": {
+    "passages d'entrée": [
+      "B3",
+      "C3",
+      "C2",
+      "B1"
+    ],
+    "entités d'entrée": [
+      "Neo4j",
+      "Projet Tournées"
+    ],
+    "voisins à un saut": {
+      "Sara Benali": "Neo4j -EXPERT_IN- Sara Benali"
+    },
+    "df": {
+      "Karim Idrissi": 1,
+      "Neo4j": 2,
+      "Projet Tournées": 4,
+      "Sara Benali": 1,
+      "Équipe plateforme": 2
+    },
+    "passages atteints": [
+      {
+        "passage": "A2",
+        "score": 1.1765,
+        "pourquoi": [
+          "Neo4j -EXPERT_IN- Sara Benali",
+          "Neo4j"
+        ]
+      },
+      {
+        "passage": "B2",
+        "score": 0.5581,
+        "pourquoi": [
+          "Projet Tournées"
+        ]
+      },
+      {
+        "passage": "B4",
+        "score": 0.5581,
+        "pourquoi": [
+          "Projet Tournées"
+        ]
+      }
+    ]
+  },
+  "6. scénario a_reclasseur_sous_note_A2": {
+    "ordre du reclassement (JOUET)": [
+      "B3",
+      "C3",
+      "C2",
+      "B4",
+      "A2",
+      "B2",
+      "B1",
+      "C1",
+      "A1",
+      "A3"
+    ],
+    "sélection graphrag": [
+      "B3",
+      "C3",
+      "A2",
+      "B2"
+    ],
+    "sélection hybrid_rerank": [
+      "B3",
+      "C3",
+      "C2",
+      "B4"
+    ]
+  },
+  "6. scénario b_reclasseur_note_bien_A2": {
+    "ordre du reclassement (JOUET)": [
+      "A2",
+      "B3",
+      "C3",
+      "C2",
+      "B2",
+      "B1",
+      "A3",
+      "B4",
+      "C1",
+      "A1"
+    ],
+    "sélection graphrag": [
+      "A2",
+      "B3",
+      "B2",
+      "B4"
+    ],
+    "sélection hybrid_rerank": [
+      "A2",
+      "B3",
+      "C3",
+      "C2"
+    ]
+  },
+  "7. contexte (budget 4 096)": {
+    "sources": [
+      [
+        1,
+        "B3"
+      ],
+      [
+        2,
+        "C3"
+      ],
+      [
+        3,
+        "A2"
+      ],
+      [
+        4,
+        "B2"
+      ]
+    ],
+    "écartés": [],
+    "jetons estimés": 297
+  },
+  "7b. même contexte, budget réduit": {
+    "coût de chaque bloc <source> (jetons estimés)": {
+      "B3": 77,
+      "C3": 64,
+      "A2": 80,
+      "B2": 76
+    },
+    "sources": [
+      "B3",
+      "C3"
+    ],
+    "écartés": [
+      [
+        "A2",
+        "budget"
+      ],
+      [
+        "B2",
+        "budget"
+      ]
+    ],
+    "jetons utilisés": 141
+  },
+  "7c. doublon exact": [
+    [
+      "B3",
+      "duplicate"
+    ]
+  ],
+  "7c'. passage réduit à un titre placé avant B3": {
+    "gardés": [
+      "titre-seul"
+    ],
+    "écartés": [
+      [
+        "B3",
+        "duplicate"
+      ]
+    ]
+  },
+  "7d. message utilisateur envoyé au modèle": "Sources:\n<source id=\"1\" doc=\"88bc34cb9c9eda9fe06fb3f1d08d6ea220f75670d5154bc8c69d5bd02c3378f1\" page=\"\">\nTitle: Projet Tournées\nSection: Projet Tournées > Base de données\n## Base de données\n\nLe projet Tournées stocke le réseau routier dans Neo4j. Les arrêts sont des nœuds et les routes sont des relations.\n\n\n</source>\n\n<source id=\"2\" doc=\"9ab049d0eed1ef1086c861ba687e8ecc1493e026d8b9f0269b9633dc2b832ef1\" page=\"\">\nTitle: Guide de sécurité\nSection: Guide de sécurité > Sauvegardes\n## Sauvegardes\n\nLes sauvegardes de la base de données sont chiffrées chaque nuit.\n\n</source>\n\n<source id=\"3\" doc=\"5c9eb003be571571446de52b91ad5a43f95bf686b11937d67a9c4ed2d3711bee\" page=\"\">\nTitle: Équipe plateforme\nSection: Équipe plateforme > Membres\n## Membres\n\nSara Benali est experte Neo4j et administre les bases de graphes de l'entreprise. Karim Idrissi développe l'API de calcul d'itinéraires.\n\n\n</source>\n\n<source id=\"4\" doc=\"88bc34cb9c9eda9fe06fb3f1d08d6ea220f75670d5154bc8c69d5bd02c3378f1\" page=\"\">\nTitle: Projet Tournées\nSection: Projet Tournées > Objectif\n## Objectif\n\nLe projet Tournées optimise les itinéraires de livraison de l'entreprise. Il réduit la distance parcourue par les camions.\n\n\n</source>\n\nQuestion: Qui consulter sur la base de données du projet Tournées ?",
+  "7e. réponse citée": {
+    "texte": "Le projet Tournées stocke son réseau routier dans Neo4j [1]. Sara Benali est experte Neo4j [3]. Il faut donc consulter Sara Benali.",
+    "abstention": false,
+    "échec": null,
+    "passages cités": [
+      "B3",
+      "A2"
+    ],
+    "numéros invalides": [],
+    "couverture": 0.667
+  },
+  "7e. citation invalide": {
+    "texte": "Sara Benali est experte Neo4j [3].",
+    "abstention": false,
+    "échec": null,
+    "passages cités": [
+      "A2"
+    ],
+    "numéros invalides": [
+      9
+    ],
+    "couverture": 1.0
+  },
+  "7e. abstention": {
+    "texte": "INSUFFICIENT_EVIDENCE Les sources ne nomment aucun responsable de la base.",
+    "abstention": true,
+    "échec": null,
+    "passages cités": [],
+    "numéros invalides": [],
+    "couverture": 0.0
+  },
+  "7f. échec technique (budget dépassé deux fois)": {
+    "texte": "INSUFFICIENT_EVIDENCE The model's answer exceeded the token budget.",
+    "abstention": true,
+    "échec": "token_budget",
+    "usage": {
+      "error": "token_budget"
+    }
+  },
+  "8. score de chaque cas (evaluation.report.generation_metrics)": {
+    "réponse citée / question avec réponse": {
+      "accuracy": 1,
+      "abstained": 0,
+      "correct_abstention": null,
+      "false_abstention": 0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "citation_coverage": 0.6666666666666666,
+      "technical_failure": 0
+    },
+    "réponse citée / question sans réponse": {
+      "accuracy": null,
+      "abstained": 0,
+      "correct_abstention": 0,
+      "false_abstention": null,
+      "citation_precision": null,
+      "citation_recall": null,
+      "citation_coverage": 0.6666666666666666,
+      "technical_failure": 0
+    },
+    "citation invalide / question avec réponse": {
+      "accuracy": 1,
+      "abstained": 0,
+      "correct_abstention": null,
+      "false_abstention": 0,
+      "citation_precision": 1.0,
+      "citation_recall": 0.5,
+      "citation_coverage": 1.0,
+      "technical_failure": 0
+    },
+    "citation invalide / question sans réponse": {
+      "accuracy": null,
+      "abstained": 0,
+      "correct_abstention": 0,
+      "false_abstention": null,
+      "citation_precision": null,
+      "citation_recall": null,
+      "citation_coverage": 1.0,
+      "technical_failure": 0
+    },
+    "abstention / question avec réponse": {
+      "accuracy": 0,
+      "abstained": 1,
+      "correct_abstention": null,
+      "false_abstention": 1,
+      "citation_precision": null,
+      "citation_recall": 0.0,
+      "citation_coverage": 0.0,
+      "technical_failure": 0
+    },
+    "abstention / question sans réponse": {
+      "accuracy": null,
+      "abstained": 1,
+      "correct_abstention": 1,
+      "false_abstention": null,
+      "citation_precision": null,
+      "citation_recall": null,
+      "citation_coverage": 0.0,
+      "technical_failure": 0
+    },
+    "échec technique / question avec réponse": {
+      "accuracy": 0,
+      "abstained": 0,
+      "correct_abstention": null,
+      "false_abstention": 0,
+      "citation_precision": null,
+      "citation_recall": 0.0,
+      "citation_coverage": 0.0,
+      "technical_failure": 1
+    },
+    "échec technique / question sans réponse": {
+      "accuracy": null,
+      "abstained": 0,
+      "correct_abstention": 0,
+      "false_abstention": null,
+      "citation_precision": null,
+      "citation_recall": null,
+      "citation_coverage": 0.0,
+      "technical_failure": 1
+    }
+  },
+  "8b. technical_failure sur un ancien enregistrement sans champ failure": "token_budget",
+  "9. solutions vérifiées": {
+    "ex. BM25 'tournees' dans B1": {
+      "n": 10,
+      "avgdl": 14.5,
+      "df": 3,
+      "idf": 1.1451,
+      "tf": 1,
+      "longueur": 9,
+      "contribution": 1.3555
+    },
+    "ex. RRF de B3": {
+      "rangs": {
+        "0": 1,
+        "1": 3
+      },
+      "score": 0.032266
+    },
+    "ex. cosinus B3 (JOUET)": 0.953,
+    "ex. score graphe de A2": {
+      "formule": "1/ln(2+2) + 0.5/ln(2+1)",
+      "score": 1.1765
+    },
+    "ex. couverture de la réponse citée": "2 phrases citées sur 3 = 0.667"
+  },
+  "paramètres": {
+    "top_k": 4,
+    "budget réduit": 150
+  }
+}

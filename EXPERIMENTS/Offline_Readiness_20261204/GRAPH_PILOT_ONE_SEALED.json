@@ -1,0 +1,45 @@
+{
+  "manifest": {
+    "dataset_sha256": {
+      "MultiHopRAG.json": "03cfb4926461f868684903aadc8024447bdda5bb3f6804741424cce338515bff",
+      "corpus.json": "20b61b5ab84de84a927420c5d265b7ec8d859ae49980699958a787ade9e4d28f"
+    },
+    "documents": [
+      {
+        "chunk_ids": [
+          "d64c1cb254e3becd:0:0:structure:1200:150",
+          "d64c1cb254e3becd:0:709:structure:1200:150",
+          "d64c1cb254e3becd:0:1592:structure:1200:150",
+          "d64c1cb254e3becd:0:2571:structure:1200:150",
+          "d64c1cb254e3becd:0:3616:structure:1200:150",
+          "d64c1cb254e3becd:0:4603:structure:1200:150"
+        ],
+        "document_id": "d64c1cb254e3becd14dad85f8d5839e2a2b51e7b283449ed70cc0486ed54bab8",
+        "filename": "dd1d1ca7ab47a24e.md",
+        "historical_status": "failed"
+      }
+    ],
+    "historical_checkpoint_sha256": "98956368946c8c99a0c86e1c6b51ed2fbc4bcfb7e097b4dbc7b29c5541fd5761",
+    "label_prefix": "Eval",
+    "live_executor_present": false,
+    "live_verified": false,
+    "local_chunking": {
+      "chunk_overlap": 150,
+      "chunk_size": 1200,
+      "strategy": "structure"
+    },
+    "owner": "eval-mhrag",
+    "schema": "ragify-historical-retry-pilot-v1",
+    "work_if_exact_live_chunks_match": {
+      "embed_batch_size_assumed": 32,
+      "fallback_reembedding_batches_if_all_documents_missing": 1,
+      "first_extraction_requests": 6,
+      "generic_indexer_dimension_probe_if_used": 1,
+      "local_chunks": 6,
+      "max_extraction_requests_if_one_token_retry": 12,
+      "max_requested_completion_tokens_with_token_retry": 73728,
+      "vendor_transport_retries_assumed": 0
+    }
+  },
+  "manifest_sha256": "73b902a4eb2a5b114f154dcdb32259eba067c1b433312fe39fa69a31a78f6ee4"
+}

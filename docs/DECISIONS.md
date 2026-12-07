@@ -2,6 +2,9 @@
 
 Each entry: context, decision, alternatives, consequences, status. "Proposed" entries await evidence or user approval.
 
+## D-001 Codex integration through the official Codex plugin, not MCP — Accepted (2026-12-02)
+Codex CLI 0.173.0 has no `mcp-server` subcommand. The official `codex@openai-codex` Claude Code plugin drives Codex via `codex app-server` with background jobs, status and results. Codex runs in `workspace-write` sandbox per git worktree. See `docs/agent-collaboration.md`.
+
 ## D-002 Repository layout per directive section 8 — Accepted (2026-12-02)
 Application code in `RAG/CODE/<stage>/` as top-level Python packages, imported with `RAG/CODE` as root. The original cover page and specification image stay untracked at the root until the public/private publication decision.
 
@@ -12,7 +15,7 @@ The specification says "OCR" without naming an engine. Tesseract 4+ is an LSTM n
 Directive section 11 treats GraphRAG as future work "unless specified in the technology stack". The specification image explicitly lists GraphRAG, Neo4j and LangGraph and describes a knowledge-graph platform ("unlike a classic RAG system, the platform will exploit the relations between pieces of knowledge"). Therefore GraphRAG is a core, evaluated component. Proposed experimental conditions: (1) LLM without retrieval, (2) dense RAG, (3) sparse (BM25) RAG, (4) hybrid RRF, (5) hybrid + NIM reranking, (6) hybrid + reranking + graph expansion (GraphRAG). This keeps the directive's comparative design and adds the specified graph component as the final condition.
 
 ## D-005 Neo4j for vectors and graph; BM25 in the backend — Accepted (2026-12-02)
-Evidence (official Neo4j docs, fetched 2026-12-02): vector indexes exist in Community Edition (embeddings as LIST<FLOAT>), dimensions 1–4096, cosine/euclidean, HNSW; current release 2026.10 with `SEARCH` as the preferred query syntax. Full-text indexes are Lucene and return "a Lucene relevance score", but the page does not state BM25 or expose its parameters. An independent review reached the same conclusion ("BM25-style", not proven parity). Decision: pin `neo4j:2026.10.2` (Community) for documents, chunks, vectors and the knowledge graph; implement BM25 in the backend with explicit k1/b so research mode and the report show real, explainable scores. Neo4j full-text may be compared as an extra lexical baseline. Rejected: a separate vector database (duplicated data, extra service on an 8 GB machine, not in the specification).
+Evidence (official Neo4j docs, fetched 2026-12-02): vector indexes exist in Community Edition (embeddings as LIST<FLOAT>), dimensions 1–4096, cosine/euclidean, HNSW; current release 2026.10 with `SEARCH` as the preferred query syntax. Full-text indexes are Lucene and return "a Lucene relevance score", but the page does not state BM25 or expose its parameters. Codex's review reached the same conclusion ("BM25-style", not proven parity). Decision: pin `neo4j:2026.10.2` (Community) for documents, chunks, vectors and the knowledge graph; implement BM25 in the backend with explicit k1/b so research mode and the report show real, explainable scores. Neo4j full-text may be compared as an extra lexical baseline. Rejected: a separate vector database (duplicated data, extra service on an 8 GB machine, not in the specification).
 
 ## D-007 Backend: Python + FastAPI — Accepted (2026-12-02)
 LangGraph (specified) is Python-first; FastAPI gives typed request validation, async I/O for NIM calls and SSE streaming. Alternatives: Flask (no native async/validation), Node (LangGraph.js less mature for this use).

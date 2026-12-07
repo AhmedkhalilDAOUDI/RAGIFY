@@ -1,0 +1,402 @@
+diff -ruN a/evaluation/graph_pilot_run.py b/evaluation/graph_pilot_run.py
+--- a/evaluation/graph_pilot_run.py	1970-01-01 00:00:00
++++ b/evaluation/graph_pilot_run.py	2026-12-04 20:37:30
+@@ -0,0 +1,122 @@
++"""Dedicated, guarded runner for the sealed one-document graph pilot. PROPOSAL; refuses to run live today.
++
++    python -m evaluation.graph_pilot_run --sealed <seal.json> --snapshot <snapshot.json> \
++        --approval <approval.json> --data <dataset dir> --ledger-dir <ledger dir>
++
++Order, fail closed at every step:
++1. offline preflight: the real sealed gate on the supplied snapshot; a written approval that binds the
++   endpoint identity, extraction model and token limit, the reviewed caps and a spend authorization; the
++   exact sealed chunk IDs re-derived locally from the checksummed dataset;
++2. HYPOTHETICAL ADAPTER `attested_session`: authenticate the remote endpoint against the approved identity
++   and read a fresh owner-scoped snapshot in that same connection. Not implemented: it raises, so the
++   runner stops here, before any ledger, provider client or database driver exists;
++3. (unreachable today) the gate again on the live snapshot, then the shared ledger lock, then a provider
++   client whose every physical HTTP attempt is reserved through GuardedTransport, then indexing of the one
++   sealed document only.
++
++It does not replace or modify evaluation.build_index.
++"""
++
++import argparse
++import json
++import os
++from pathlib import Path
++
++import httpx
++
++from backend.main import DEFAULT_EXTRACTION_MODEL
++from backend.nim.client import NimClient
++from backend.nim.config import NimSettings
++from evaluation.graph_pilot_gate import make_plan
++from evaluation.multihop_rag import article_filename, article_markdown, doc_id, load
++from evaluation.pilot_guard import GuardedTransport, open_guard
++from ingestion.pipeline import ingest
++from preprocessing.strategies import chunk_document
++from retrieval.indexing import IndexingSettings
++
++EXTRACTION_MAX_TOKENS = 4096  # matches evaluation/build_index.py and the seal's token arithmetic
++
++
++class PreflightRefused(ValueError):
++    pass
++
++
++def _require(condition: bool, reason: str) -> None:
++    if not condition:
++        raise PreflightRefused(reason)
++
++
++def local_chunks(data_dir: Path, document_id: str):
++    articles, _ = load(data_dir)  # verifies both dataset checksums
++    matches = [a for a in articles if doc_id(a) == document_id]
++    _require(len(matches) == 1, "sealed document not found exactly once in the verified dataset")
++    article = matches[0]
++    parsed = ingest(article_markdown(article), article_filename(article))
++    s = IndexingSettings()
++    return article, [c.chunk_id for c in chunk_document(parsed, s.strategy, s.chunk_size, s.chunk_overlap)]
++
++
++def preflight(sealed: dict, snapshot: dict, approval, data_dir: Path, model: str) -> dict:
++    """Pure offline checks. Opens no socket, client, driver or ledger."""
++    plan = make_plan(sealed, snapshot)  # real sealed gate; raises ValueError on any mismatch
++    _require(isinstance(approval, dict), "approval file missing or not a JSON object")
++    identity = approval.get("approved_endpoint_identity")
++    _require(isinstance(identity, str) and bool(identity), "no approved endpoint identity")
++    _require(identity == snapshot["endpoint"]["expected_identity"],
++             "snapshot expected identity is not the approved endpoint identity")
++    _require(bool(model) and approval.get("extraction_model") == model, "extraction model not bound by approval")
++    _require(approval.get("extraction_max_tokens") == EXTRACTION_MAX_TOKENS, "extraction token limit not bound")
++    _require(approval.get("reviewed_manifest_sha256") == plan["manifest_sha256"], "approval is for another seal")
++    _require(approval.get("reviewed_caps") == plan["request_caps"], "reviewed caps differ from the sealed caps")
++    spend = approval.get("spend_authorization")
++    _require(isinstance(spend, dict) and isinstance(spend.get("ceiling"), (int, float))
++             and not isinstance(spend.get("ceiling"), bool) and spend["ceiling"] > 0
++             and isinstance(spend.get("currency"), str) and bool(spend["currency"])
++             and isinstance(spend.get("approved_by"), str) and bool(spend["approved_by"])
++             and isinstance(spend.get("approved_at"), str) and bool(spend["approved_at"]),
++             "no complete spend authorization (ceiling, currency, approved_by, approved_at)")
++    _, ids = local_chunks(data_dir, plan["document_id"])
++    _require(ids == plan["chunk_ids"], "locally derived chunks differ from the exact sealed chunks")
++    return plan
++
++
++def attested_session(uri: str, approved_identity: str):
++    """HYPOTHETICAL ADAPTER. Must return (driver, fresh_snapshot) from one connection whose server identity
++    was compared with `approved_identity` before any query. Not implemented, so the pilot cannot run."""
++    raise NotImplementedError("attested endpoint session is not implemented; live pilot refused")
++
++
++def guarded_nim_client(guard, settings: NimSettings, inner: httpx.BaseTransport) -> NimClient:
++    """Every physical HTTP attempt of this client, retries included, is reserved in the shared ledger first."""
++    return NimClient(settings, http_client=httpx.Client(transport=GuardedTransport(guard, inner)))
++
++
++def run(sealed: dict, snapshot: dict, approval, data_dir: Path, ledger_dir: Path, out_dir: str) -> int:
++    model = os.environ.get("NVIDIA_EXTRACTION_MODEL", DEFAULT_EXTRACTION_MODEL)
++    plan = preflight(sealed, snapshot, approval, data_dir, model)
++    driver, live_snapshot = attested_session(snapshot["endpoint"]["uri"], approval["approved_endpoint_identity"])
++    # --- Unreachable until attested_session exists. Untested sketch of the remaining wiring: ---
++    live_plan = make_plan(sealed, live_snapshot)
++    _require(live_plan == plan, "live snapshot differs from the preflight snapshot")
++    with open_guard(sealed, live_snapshot, ledger_dir, out_dir) as guard:
++        nim = guarded_nim_client(guard, NimSettings.from_env(), httpx.HTTPTransport())
++        raise NotImplementedError("HYPOTHETICAL: build store/graph on `driver` with prefix Eval, index only "
++                                  f"{plan['document_id']}, then require status done and the sealed chunk IDs")
++
++
++def main(argv=None) -> int:
++    ap = argparse.ArgumentParser(description=__doc__)
++    for name in ("--sealed", "--snapshot", "--approval", "--data", "--ledger-dir"):
++        ap.add_argument(name, required=True, type=Path)
++    ap.add_argument("--out", required=True)
++    args = ap.parse_args(argv)
++    try:
++        approval = json.loads(args.approval.read_text()) if args.approval.is_file() else None
++        return run(json.loads(args.sealed.read_text()), json.loads(args.snapshot.read_text()), approval,
++                   args.data, args.ledger_dir, args.out)
++    except (ValueError, OSError, NotImplementedError) as exc:
++        ap.error(str(exc))
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff -ruN a/evaluation/pilot_guard.py b/evaluation/pilot_guard.py
+--- a/evaluation/pilot_guard.py	1970-01-01 00:00:00
++++ b/evaluation/pilot_guard.py	2026-12-04 20:37:08
+@@ -0,0 +1,134 @@
++"""Attempt guard for the sealed one-document graph pilot (promoted unchanged from the offline prototype).
++
++What it adds around the real gate (evaluation.graph_pilot_gate.make_plan):
++- gate first: the seal and snapshot are validated before the ledger is touched or any
++  callback/transport can run;
++- one ledger per canonical (target identity, host, owner, label prefix, seal), shared by
++  every output directory, held under an exclusive lock for the guard's lifetime;
++- a durable reservation (append + fsync) before every physical HTTP attempt, retries
++  included, counted against the seal caps for attempts and requested tokens;
++- fail closed on restart: a reservation without a settlement, or a torn last line, means
++  spend is unknown. The guard refuses to open; it never refunds or retries by itself.
++
++It does not verify a real endpoint, open Neo4j, or call a provider. The snapshot is still
++a JSON claim. Use only with fake transports in tests.
++"""
++
++from contextlib import contextmanager
++import fcntl
++from hashlib import sha256
++import json
++import os
++from pathlib import Path
++from urllib.parse import urlsplit
++
++import httpx
++
++from evaluation.graph_pilot_gate import make_plan
++
++
++class AmbiguousSpend(RuntimeError):
++    pass
++
++
++class BudgetExceeded(RuntimeError):
++    pass
++
++
++def caps_from_plan(plan: dict) -> dict:
++    c = plan["request_caps"]
++    return {"chat": {"attempts": c["max_extraction_requests_if_one_token_retry"],
++                     "tokens": c["max_requested_completion_tokens_with_token_retry"]},
++            # shortcut: embeddings capped at fallback batch + dimension probe, no token cap; refine with the executor.
++            "embeddings": {"attempts": c["fallback_reembedding_batches_if_all_documents_missing"]
++                           + c["generic_indexer_dimension_probe_if_used"], "tokens": None}}
++
++
++def canonical_key(plan: dict, snapshot: dict) -> str:
++    u = urlsplit(snapshot["endpoint"]["uri"])
++    target = {"scheme": u.scheme, "host": (u.hostname or "").lower(), "port": u.port or 7687,
++              "identity": plan["endpoint_identity_claim"], "owner": snapshot["owner"],
++              "label_prefix": snapshot["label_prefix"], "seal": plan["manifest_sha256"]}
++    return sha256(json.dumps(target, sort_keys=True).encode()).hexdigest()
++
++
++class Guard:
++    def __init__(self, ledger: Path, lock_fd: int, caps: dict, out_dir: str):
++        self.ledger, self._lock_fd, self.caps, self.out_dir = ledger, lock_fd, caps, out_dir
++        self.used = {k: {"attempts": 0, "tokens": 0} for k in caps}
++        self._next = 0
++        for rec in self._records():
++            if rec["op"] == "reserve":
++                self.used[rec["kind"]]["attempts"] += 1
++                self.used[rec["kind"]]["tokens"] += rec["tokens"]
++                self._next = max(self._next, rec["n"] + 1)
++
++    def _records(self) -> list[dict]:
++        if not self.ledger.exists():
++            return []
++        raw = self.ledger.read_bytes()
++        if raw and not raw.endswith(b"\n"):
++            raise AmbiguousSpend("ledger ends in a torn record; inspect manually, nothing refunded")
++        records = [json.loads(line) for line in raw.splitlines()]
++        settled = {r["n"] for r in records if r["op"] == "settle"}
++        pending = [r["n"] for r in records if r["op"] == "reserve" and r["n"] not in settled]
++        if pending:
++            raise AmbiguousSpend(f"reservation(s) {pending} never settled; spend unknown, refusing to continue")
++        return records
++
++    def _append(self, rec: dict) -> None:
++        fd = os.open(self.ledger, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
++        try:
++            os.write(fd, (json.dumps(rec, sort_keys=True) + "\n").encode())
++            os.fsync(fd)
++        finally:
++            os.close(fd)
++
++    def reserve(self, kind: str, tokens: int) -> int:
++        cap, used = self.caps[kind], self.used[kind]
++        if used["attempts"] + 1 > cap["attempts"]:
++            raise BudgetExceeded(f"{kind} attempt cap {cap['attempts']} reached")
++        if cap["tokens"] is not None and used["tokens"] + tokens > cap["tokens"]:
++            raise BudgetExceeded(f"{kind} requested-token cap {cap['tokens']} would be exceeded")
++        n, self._next = self._next, self._next + 1
++        self._append({"op": "reserve", "n": n, "kind": kind, "tokens": tokens, "out_dir": self.out_dir})
++        used["attempts"] += 1
++        used["tokens"] += tokens
++        return n
++
++    def settle(self, n: int, outcome: str) -> None:
++        self._append({"op": "settle", "n": n, "outcome": outcome})
++
++
++@contextmanager
++def open_guard(sealed: dict, snapshot: dict, ledger_dir: Path, out_dir: str):
++    plan = make_plan(sealed, snapshot)  # gate first: raises before any file or callback is touched
++    key = canonical_key(plan, snapshot)
++    ledger_dir.mkdir(parents=True, exist_ok=True)
++    lock_fd = os.open(ledger_dir / f"{key}.lock", os.O_RDWR | os.O_CREAT, 0o600)
++    try:
++        try:
++            fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        except BlockingIOError:
++            raise RuntimeError("this target/owner/seal is already in use by another run") from None
++        yield Guard(ledger_dir / f"{key}.jsonl", lock_fd, caps_from_plan(plan), out_dir)
++    finally:
++        os.close(lock_fd)
++
++
++class GuardedTransport(httpx.BaseTransport):
++    """Wraps the transport under a real NimClient so every physical attempt is reserved first."""
++
++    def __init__(self, guard: Guard, inner: httpx.BaseTransport):
++        self.guard, self.inner = guard, inner
++
++    def handle_request(self, request: httpx.Request) -> httpx.Response:
++        path = request.url.path
++        kind = "chat" if path.endswith("/chat/completions") else "embeddings" if path.endswith("/embeddings") else None
++        if kind is None:
++            raise BudgetExceeded(f"unbudgeted endpoint {path}")
++        tokens = int(json.loads(request.content or b"{}").get("max_tokens") or 0)
++        n = self.guard.reserve(kind, tokens)
++        response = self.inner.handle_request(request)  # a crash here leaves the reservation pending
++        self.guard.settle(n, str(response.status_code))
++        return response
+diff -ruN a/tests/test_graph_pilot_run.py b/tests/test_graph_pilot_run.py
+--- a/tests/test_graph_pilot_run.py	1970-01-01 00:00:00
++++ b/tests/test_graph_pilot_run.py	2026-12-04 20:39:18
+@@ -0,0 +1,134 @@
++import copy
++import json
++import os
++from pathlib import Path
++
++import httpx
++import pytest
++
++from backend.nim.config import NimSettings
++from evaluation import graph_pilot_run as gpr
++from evaluation.pilot_guard import BudgetExceeded, open_guard
++from graph.extraction import extract_document
++
++REPO = Path(os.environ.get("RAGIFY_REPO", Path(__file__).resolve().parents[3]))
++READY = REPO / "EXPERIMENTS/Offline_Readiness_20261204"
++DATA = REPO / "EXPERIMENTS/data/multihop-rag"
++SEALED = json.loads((READY / "GRAPH_PILOT_ONE_SEALED.json").read_text())
++FAKE = json.loads((READY / "operator_demo/FAKE_attested_snapshot.json").read_text())
++MODEL = "synthetic-model"
++
++
++def approval():
++    """SYNTHETIC approval for offline tests only; no person approved anything."""
++    return {"approved_endpoint_identity": FAKE["endpoint"]["expected_identity"],
++            "extraction_model": MODEL, "extraction_max_tokens": 4096,
++            "reviewed_manifest_sha256": SEALED["manifest_sha256"],
++            "reviewed_caps": copy.deepcopy(SEALED["manifest"]["work_if_exact_live_chunks_match"]),
++            "spend_authorization": {"ceiling": 1.0, "currency": "SYNTHETIC", "approved_by": "nobody (test)",
++                                    "approved_at": "1970-01-01T00:00:00Z"}}
++
++
++def test_preflight_accepts_complete_synthetic_inputs_and_exact_local_chunks():
++    plan = gpr.preflight(SEALED, FAKE, approval(), DATA, MODEL)
++    assert plan["chunk_ids"] == SEALED["manifest"]["documents"][0]["chunk_ids"]
++    assert plan["live_run_authorized"] is False
++
++
++def _set(path, value):
++    def change(a):
++        node = a
++        for key in path[:-1]:
++            node = node[key]
++        node[path[-1]] = value
++    return change
++
++
++@pytest.mark.parametrize("change", [
++    _set(["approved_endpoint_identity"], ""),
++    _set(["approved_endpoint_identity"], "another-database"),
++    _set(["extraction_model"], "other-model"),
++    _set(["extraction_max_tokens"], 8192),
++    _set(["reviewed_manifest_sha256"], "0" * 64),
++    _set(["reviewed_caps", "max_extraction_requests_if_one_token_retry"], 48),
++    _set(["spend_authorization"], None),
++    _set(["spend_authorization", "ceiling"], 0),
++    _set(["spend_authorization", "approved_by"], ""),
++])
++def test_preflight_refuses_incomplete_or_unbound_approval(change):
++    a = approval()
++    change(a)
++    with pytest.raises(gpr.PreflightRefused):
++        gpr.preflight(SEALED, FAKE, a, DATA, MODEL)
++
++
++def test_preflight_refuses_missing_approval_wrong_snapshot_and_chunk_drift(monkeypatch):
++    with pytest.raises(gpr.PreflightRefused, match="approval file missing"):
++        gpr.preflight(SEALED, FAKE, None, DATA, MODEL)
++    bad = copy.deepcopy(FAKE)
++    bad["endpoint"]["uri"] = "bolt://localhost:7687"
++    with pytest.raises(ValueError, match="localhost SSH listener"):
++        gpr.preflight(SEALED, bad, approval(), DATA, MODEL)
++    ids = SEALED["manifest"]["documents"][0]["chunk_ids"]
++    monkeypatch.setattr(gpr, "local_chunks", lambda *a: (None, ids[:5]))
++    with pytest.raises(gpr.PreflightRefused, match="exact sealed chunks"):
++        gpr.preflight(SEALED, FAKE, approval(), DATA, MODEL)
++
++
++@pytest.fixture
++def recorders(monkeypatch):
++    seen = []
++    monkeypatch.setattr(gpr, "NimClient", lambda *a, **k: seen.append("nim_client"))
++    monkeypatch.setattr(gpr, "open_guard", lambda *a, **k: seen.append("ledger"))
++    monkeypatch.setattr(gpr.httpx, "HTTPTransport", lambda *a, **k: seen.append("http_transport"))
++    monkeypatch.setenv("NVIDIA_EXTRACTION_MODEL", MODEL)
++    return seen
++
++
++def test_run_stops_at_unimplemented_attested_session_before_any_ledger_or_client(tmp_path, recorders):
++    with pytest.raises(NotImplementedError, match="live pilot refused"):
++        gpr.run(SEALED, FAKE, approval(), DATA, tmp_path / "ledger", "out_a")
++    assert recorders == [] and not (tmp_path / "ledger").exists()
++
++
++def test_run_refusal_happens_before_any_ledger_or_client(tmp_path, recorders):
++    a = approval()
++    del a["spend_authorization"]
++    with pytest.raises(gpr.PreflightRefused):
++        gpr.run(SEALED, FAKE, a, DATA, tmp_path / "ledger", "out_a")
++    assert recorders == [] and not (tmp_path / "ledger").exists()
++
++
++def test_cli_without_approval_file_exits_2(tmp_path):
++    seal, snap = tmp_path / "seal.json", tmp_path / "snap.json"
++    seal.write_text(json.dumps(SEALED))
++    snap.write_text(json.dumps(FAKE))
++    with pytest.raises(SystemExit) as exc:
++        gpr.main(["--sealed", str(seal), "--snapshot", str(snap), "--approval", str(tmp_path / "none.json"),
++                  "--data", str(DATA), "--ledger-dir", str(tmp_path / "ledger"), "--out", "o"])
++    assert exc.value.code == 2 and not (tmp_path / "ledger").exists()
++
++
++def test_guarded_client_runs_six_sealed_chunks_in_12_attempts_then_refuses_13th(tmp_path):
++    calls = []
++
++    def fake(request):  # synthetic provider: truncate at 4096, answer at 8192
++        tokens = json.loads(request.content)["max_tokens"]
++        calls.append(tokens)
++        text = "" if tokens == 4096 else json.dumps({"entities": [], "relations": []})
++        return httpx.Response(200, json={"choices": [{"message": {"content": text},
++                                                      "finish_reason": "length" if tokens == 4096 else "stop"}],
++                                         "usage": {}})
++
++    settings = NimSettings(api_key="offline-placeholder", base_url="https://nim.example.invalid/v1",
++                           max_retries=3, max_retry_delay=0.001)
++    chunks = [(cid, "Synthetic passage.") for cid in SEALED["manifest"]["documents"][0]["chunk_ids"]]
++    with open_guard(SEALED, FAKE, tmp_path / "ledger", "out_a") as guard:
++        results = extract_document(chunks, gpr.guarded_nim_client(guard, settings, httpx.MockTransport(fake)),
++                                   model=MODEL, max_tokens=4096)
++    assert [r.outcome for r in results] == ["ok"] * 6 and len(calls) == 12 and sum(calls) == 73728
++    with open_guard(SEALED, FAKE, tmp_path / "ledger", "out_repeat") as guard:
++        with pytest.raises(BudgetExceeded, match="attempt cap 12"):
++            extract_document(chunks[:1], gpr.guarded_nim_client(guard, settings, httpx.MockTransport(fake)),
++                             model=MODEL, max_tokens=4096)
++    assert len(calls) == 12

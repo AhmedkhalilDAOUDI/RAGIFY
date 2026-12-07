@@ -1,0 +1,19 @@
+{
+  "fixture_sha256": "bc3b3596b40afa1e2050c1264e39fadea6bb30876f1b23afdf312a47165dced5",
+  "population": {
+    "answerable": 8,
+    "documents": 24,
+    "unsupported": 4
+  },
+  "query": {
+    "candidates": 4,
+    "context_token_budget": 2048,
+    "modes": [
+      "hybrid_rerank",
+      "graphrag"
+    ],
+    "top_k": 2
+  },
+  "rubric_sha256": "a4d6bfc09eb4de87a12e11ed022e9c0fb2d6335595fae4dcef784f4873fc9758",
+  "source_ref": "658c38b81d959c13d8760c3e0f3c09022be5ceb4"
+}

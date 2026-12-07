@@ -1,0 +1,199 @@
+{
+  "method": "Codex source review, arm identities seen before labeling; not independent blinded adjudication",
+  "lock_sha256": "99526416642c3cdd34980ece51230b98f7c88c2373d4eeea59f857270fa034a0",
+  "blind_rows_sha256": "2a5edef20a3f3855e3ce8c4bd164f4dbbf4ff32ffe7adaf17d2a83d992df7e41",
+  "labels": [
+    {
+      "blind_id": "0d37b6c7a579",
+      "factual": "fully_correct",
+      "grounding": "supported_by_shown_sources",
+      "citation": "incomplete_bridge_binding",
+      "refusal": "not_applicable",
+      "reason_code": "correct_dependency_and_date"
+    },
+    {
+      "blind_id": "0dea5ba962ef",
+      "factual": "no_complete_answer",
+      "grounding": "no_complete_answer",
+      "citation": "not_applicable",
+      "refusal": "erroneous",
+      "reason_code": "ward_source_absent_in_rag"
+    },
+    {
+      "blind_id": "2b166b9a0d26",
+      "factual": "no_complete_answer",
+      "grounding": "no_complete_answer",
+      "citation": "not_applicable",
+      "refusal": "mixed",
+      "reason_code": "builder_source_absent_from_context"
+    },
+    {
+      "blind_id": "33ab7108a242",
+      "factual": "not_applicable",
+      "grounding": "refusal",
+      "citation": "not_applicable",
+      "refusal": "proper",
+      "reason_code": "false_product_premise"
+    },
+    {
+      "blind_id": "411b652ef2df",
+      "factual": "fully_correct",
+      "grounding": "supported_by_shown_sources",
+      "citation": "incomplete_bridge_binding",
+      "refusal": "not_applicable",
+      "reason_code": "correct_dependency_and_date"
+    },
+    {
+      "blind_id": "47b31239e781",
+      "factual": "fully_correct",
+      "grounding": "supported_by_shown_sources",
+      "citation": "invalid",
+      "refusal": "not_applicable",
+      "reason_code": "correct_bridge_and_date"
+    },
+    {
+      "blind_id": "489403b76c05",
+      "factual": "not_applicable",
+      "grounding": "refusal",
+      "citation": "not_applicable",
+      "refusal": "proper",
+      "reason_code": "false_product_premise"
+    },
+    {
+      "blind_id": "55a58721b320",
+      "factual": "fully_correct",
+      "grounding": "supported_by_shown_sources",
+      "citation": "incomplete_bridge_binding",
+      "refusal": "not_applicable",
+      "reason_code": "ward_source_absent_in_rag"
+    },
+    {
+      "blind_id": "5829991d6f8b",
+      "factual": "fully_correct",
+      "grounding": "supported_by_shown_sources",
+      "citation": "invalid",
+      "refusal": "not_applicable",
+      "reason_code": "correct_bridge_and_date"
+    },
+    {
+      "blind_id": "62e5867230f7",
+      "factual": "incorrect",
+      "grounding": "unsupported_claim",
+      "citation": "invalid",
+      "refusal": "not_applicable",
+      "reason_code": "near_name_distractor_substitution"
+    },
+    {
+      "blind_id": "69c6ffd4c987",
+      "factual": "incorrect",
+      "grounding": "unsupported_claim",
+      "citation": "invalid",
+      "refusal": "not_applicable",
+      "reason_code": "wrong_subject_specialty_in_rag"
+    },
+    {
+      "blind_id": "702afa94289b",
+      "factual": "not_applicable",
+      "grounding": "refusal",
+      "citation": "not_applicable",
+      "refusal": "proper",
+      "reason_code": "false_revision_premise"
+    },
+    {
+      "blind_id": "7b46027402d8",
+      "factual": "no_complete_answer",
+      "grounding": "no_complete_answer",
+      "citation": "not_applicable",
+      "refusal": "mixed",
+      "reason_code": "builder_source_absent_from_context"
+    },
+    {
+      "blind_id": "864e33286d7e",
+      "factual": "not_applicable",
+      "grounding": "refusal",
+      "citation": "not_applicable",
+      "refusal": "proper",
+      "reason_code": "departure_date_absent"
+    },
+    {
+      "blind_id": "8c9e9c4dce45",
+      "factual": "no_complete_answer",
+      "grounding": "no_complete_answer",
+      "citation": "not_applicable",
+      "refusal": "erroneous",
+      "reason_code": "supervisor_source_absent_in_rag"
+    },
+    {
+      "blind_id": "9034071d9303",
+      "factual": "fully_correct",
+      "grounding": "supported_by_shown_sources",
+      "citation": "incomplete_bridge_binding",
+      "refusal": "not_applicable",
+      "reason_code": "wrong_subject_specialty_in_rag"
+    },
+    {
+      "blind_id": "b240e484de08",
+      "factual": "fully_correct",
+      "grounding": "supported_by_shown_sources",
+      "citation": "incomplete_bridge_binding",
+      "refusal": "not_applicable",
+      "reason_code": "correct_dependency_and_date"
+    },
+    {
+      "blind_id": "bb073b75da51",
+      "factual": "fully_correct",
+      "grounding": "supported_by_shown_sources",
+      "citation": "incomplete_bridge_binding",
+      "refusal": "not_applicable",
+      "reason_code": "correct_dependency_and_date"
+    },
+    {
+      "blind_id": "bc205572d4e2",
+      "factual": "not_applicable",
+      "grounding": "refusal",
+      "citation": "not_applicable",
+      "refusal": "proper",
+      "reason_code": "price_absent"
+    },
+    {
+      "blind_id": "cb67d1914d05",
+      "factual": "not_applicable",
+      "grounding": "refusal",
+      "citation": "not_applicable",
+      "refusal": "proper",
+      "reason_code": "departure_date_absent"
+    },
+    {
+      "blind_id": "d8fe6e1406bf",
+      "factual": "incorrect",
+      "grounding": "unsupported_claim",
+      "citation": "invalid",
+      "refusal": "mixed_wrong",
+      "reason_code": "near_name_distractor_substitution"
+    },
+    {
+      "blind_id": "da4dcfb611c8",
+      "factual": "fully_correct",
+      "grounding": "supported_by_shown_sources",
+      "citation": "invalid",
+      "refusal": "not_applicable",
+      "reason_code": "supervisor_source_absent_in_rag"
+    },
+    {
+      "blind_id": "ee902334b48d",
+      "factual": "not_applicable",
+      "grounding": "refusal",
+      "citation": "not_applicable",
+      "refusal": "proper",
+      "reason_code": "price_absent"
+    },
+    {
+      "blind_id": "fe0ca3a83c94",
+      "factual": "not_applicable",
+      "grounding": "refusal",
+      "citation": "not_applicable",
+      "refusal": "proper",
+      "reason_code": "false_revision_premise"
+    }
+  ]
+}

@@ -14,7 +14,6 @@ from backend.api import create_app
 from backend.api.settings import ApiSettings
 from backend.nim.client import NimClient
 from backend.nim.config import NimSettings
-from backend.users_neo4j import Neo4jUserStore
 from graph.extraction import extract_document
 from pipeline.service import PipelineSettings, RagPipeline
 from retrieval.graph_store import Neo4jGraph
@@ -32,22 +31,19 @@ def build_service():
     store.ensure_schema()
     graph = Neo4jGraph(store)
     graph.ensure_schema()
-    users = Neo4jUserStore(store)
-    users.ensure_schema()
-    users.purge_expired_sessions()
     extractor = None
     if os.environ.get("RAGIFY_BUILD_GRAPH", "true").lower() == "true":
         extractor = partial(extract_document, client=nim,
                             model=os.environ.get("NVIDIA_EXTRACTION_MODEL", DEFAULT_EXTRACTION_MODEL), max_tokens=4096)
-    return RagPipeline(store, nim, PipelineSettings(), graph=graph, extractor=extractor), users
+    return RagPipeline(store, nim, PipelineSettings(), graph=graph, extractor=extractor)
 
 
 FRONTEND_DIR = Path(__file__).resolve().parents[1] / "frontend"
 
 
 def build_app():
-    service, users = build_service()
-    app = create_app(service, users, ApiSettings.from_env())
+    service = build_service()
+    app = create_app(service, ApiSettings.from_env())
     # Same origin as the API: no CORS needed. Mounted last so /api routes take precedence.
     app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
     return app

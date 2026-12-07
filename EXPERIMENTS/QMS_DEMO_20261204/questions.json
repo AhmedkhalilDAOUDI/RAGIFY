@@ -1,0 +1,9 @@
+[
+  {"id":"D1","query":"Q-17 defect lot L-204 hold shipment","evidence":["Q17_defect.md"]},
+  {"id":"D2","query":"SOP-12 current revision 4 green gauge changeover first five units","evidence":["SOP12_R4.md"]},
+  {"id":"D3","query":"SOP-12 revision 3 visual check versus revision 4 gauge inspection","evidence":["SOP12_R3.md","SOP12_R4.md"]},
+  {"id":"D4","query":"AUD-08 internal audit first-piece check records missing changeover sheets","evidence":["AUD08_audit.md"]},
+  {"id":"D5","query":"Q-17 CA-41 corrective action worn setting block and EV-41 effectiveness closure","evidence":["CA41_action.md","EV41_closure.md"]},
+  {"id":"D6","query":"CA-41 EV-41 125 sampled units closure date","evidence":["EV41_closure.md"]},
+  {"id":"D7","query":"Spectrophotometer calibration frequency?","evidence":[]}
+]

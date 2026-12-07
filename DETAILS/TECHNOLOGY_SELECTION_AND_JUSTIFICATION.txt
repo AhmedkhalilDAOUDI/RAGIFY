@@ -99,7 +99,7 @@ Query-Focused Summarization (arXiv preprint) [verify].
 -----------------------------------------------------------------------------------------------
 Only for pages without a text layer. Verified live (0.41 s; read Arabic logo text with confidence
 0.99; baidu/paddleocr was less accurate on the same image). Tesseract rejected: local LSTM neural
-inference (D-003). Tesseract --oem 0 (legacy, non-neural) remains a possible fallback; not
+inference (D-003). Codex noted Tesseract --oem 0 (legacy, non-neural) as a possible fallback; not
 needed while hosted OCR works.
 
 -----------------------------------------------------------------------------------------------
