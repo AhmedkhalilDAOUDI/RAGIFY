@@ -1,6 +1,7 @@
 """Validate, extract, normalize, and retain offsets into normalized text."""
 
 from dataclasses import replace
+import re
 from typing import Callable
 
 from preprocessing.normalize import normalize_text, remove_repeated_headers_footers
@@ -30,7 +31,15 @@ def ingest(data: bytes, filename: str, ocr: Callable[[bytes], str] | None = None
         cursor = 0
         for section in page.sections:
             heading = normalize_text(section.title)
-            start = text.find(heading, cursor)
+            if mime == "application/pdf":
+                # A short numeric heading must bind to a line start, not to a
+                # cross-reference or the prefix of a longer clause number.
+                pattern = re.compile(r"(?m)^[ \t]*(" + re.escape(heading) +
+                                     r")(?=[ \t]|$)")
+                match = pattern.search(text, cursor)
+                start = match.start(1) if match else -1
+            else:
+                start = text.find(heading, cursor)
             if start >= 0:
                 sections.append(Section(heading, section.level, start, start + len(heading)))
                 cursor = start + len(heading)
