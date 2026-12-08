@@ -3,19 +3,19 @@ import './i18n-workspace.mjs';
 
 // Knowledge-graph explorer: force layout on a 2D canvas, zoom/pan/drag, click an entity for its neighbours and passages.
 const TYPE_COLORS = {
-  PERSON: '#c2571a',
-  ORGANIZATION: '#2b59c3',
-  LOCATION: '#2f7d4f',
-  EVENT: '#8a4fbf',
-  PRODUCT: '#b08a12',
-  WORK: '#b4372c',
+  PERSON: '#ff9f0a',
+  ORGANIZATION: '#2997ff',
+  LOCATION: '#30d158',
+  EVENT: '#bf5af2',
+  PRODUCT: '#ffd60a',
+  WORK: '#ff453a',
 };
-const EXTRA = ['#0f7c8a', '#a0522d', '#7a8a12', '#a8467b', '#3f7f5f', '#946b2d'];
+const EXTRA = ['#64d2ff', '#ac8e68', '#a2d94e', '#ff6ec7', '#66d4a6', '#e0a458'];
 // Known types keep fixed colours; any other type gets a stable colour from its name.
 export const typeColor = type => {
   const key = String(type || '').toUpperCase();
   if (TYPE_COLORS[key]) return TYPE_COLORS[key];
-  if (!key || key === 'OTHER' || key === 'UNKNOWN') return '#6b7585';
+  if (!key || key === 'OTHER' || key === 'UNKNOWN') return '#8e8e93';
   let hash = 0;
   for (const char of key) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   return EXTRA[hash % EXTRA.length];
@@ -139,7 +139,7 @@ export function mountGraph(root, { request, onAsk }) {
     for (const edge of edges) {
       const lit = focus && (edge.a === focus || edge.b === focus);
       const fade = focus && !lit ? .25 : 1;
-      context.strokeStyle = lit ? 'rgba(43, 89, 195, .7)' : `rgba(120, 128, 140, ${.28 * fade * Math.min(edge.a.alpha, edge.b.alpha)})`;
+      context.strokeStyle = lit ? 'rgba(41, 151, 255, .8)' : `rgba(200, 200, 210, ${.3 * fade * Math.min(edge.a.alpha, edge.b.alpha)})`;
       context.lineWidth = (lit ? 1.6 : Math.min(3, .6 + edge.weight * .35)) / view.k;
       context.beginPath();
       context.moveTo(edge.a.x, edge.a.y);
@@ -148,7 +148,7 @@ export function mountGraph(root, { request, onAsk }) {
     }
     // Particles travel along the selected entity's relations, in the relation's direction.
     if (selected && !reduced.matches) {
-      context.fillStyle = '#2b59c3';
+      context.fillStyle = '#2997ff';
       for (const edge of edges) {
         if (edge.a !== selected && edge.b !== selected) continue;
         for (let p = 0; p < 2; p++) {
@@ -183,9 +183,9 @@ export function mountGraph(root, { request, onAsk }) {
       if (!show || node.alpha < .3) continue;
       context.globalAlpha = node.alpha;
       context.lineWidth = 3 / view.k;
-      context.strokeStyle = 'rgba(255, 255, 255, .92)';
+      context.strokeStyle = 'rgba(0, 0, 0, .85)';
       context.strokeText(node.name, node.x, node.y + node.r + 3 / view.k);
-      context.fillStyle = node === focus ? '#16202c' : '#3d4756';
+      context.fillStyle = node === focus ? '#ffffff' : '#c7c7cc';
       context.fillText(node.name, node.x, node.y + node.r + 3 / view.k);
     }
     context.globalAlpha = 1;

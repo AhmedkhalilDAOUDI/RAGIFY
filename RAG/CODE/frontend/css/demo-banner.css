@@ -4,10 +4,11 @@
   justify-content: center;
   gap: 1rem;
   padding: .45rem 1rem;
-  background: var(--ink);
-  color: var(--paper);
+  background: rgba(255, 255, 255, .06);
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+  color: var(--slate);
   text-align: center;
-  font: 600 .85rem/1.4 system-ui, sans-serif;
+  font: 500 .8rem/1.4 var(--sans, system-ui), sans-serif;
 }
 .demo-banner button {
   flex: none;
