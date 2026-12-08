@@ -12,6 +12,7 @@ from retrieval.indexing import IndexingReport
 
 # Experimental conditions (docs/DECISIONS.md D-004); also selectable in research mode.
 MODES = ("llm_only", "dense", "sparse", "hybrid", "hybrid_rerank", "graphrag")
+DEMO_MODES = (*MODES, "full_context")
 
 
 class ModeUnavailable(ValueError):
@@ -26,7 +27,7 @@ class QuerySettings:
     research: bool = False    # label every traced chunk (title, section, excerpt) for the research view
 
     def __post_init__(self) -> None:
-        if self.mode not in MODES:
+        if self.mode not in DEMO_MODES:
             raise ValueError(f"unknown mode: {self.mode}")
         if not (1 <= self.top_k <= self.candidates <= 200):
             raise ValueError("require 1 <= top_k <= candidates <= 200")

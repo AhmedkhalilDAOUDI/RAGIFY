@@ -47,6 +47,9 @@ class FakeStore:
     def list_documents(self, owner):
         return [{"doc_id": "doc-" + owner}]
 
+    def document_chunks(self, owner, doc_id):
+        return [hit(owner, cid) for cid in CHUNKS.get(owner, {})]
+
 
 @dataclass
 class _S:
@@ -365,3 +368,40 @@ def test_graph_status_separates_valid_empty_from_invalid_extractions():
         assert graph.written == [["c1"], ["c1"], ["c1"], ["c1", "c2"]]  # invalid or failed passages are never written
     finally:
         svc.index_document = orig
+
+
+def test_full_context_gives_every_chunk_in_order_without_retrieval():
+    p, store, nim = make()
+    r = p.query("alice", "what is BM25", QuerySettings("full_context", top_k=1, candidates=1))
+    assert ids(r) == ["a1", "a2", "a3", "a4"]  # top_k is ignored in this mode
+    assert [c[0] for c in nim.calls] == ["chat"] and store.chunk_text_calls == []
+    assert r.answer.citations.chunk_ids == ["a1"]
+
+
+def test_full_context_budget_keeps_the_head_and_reports_the_rest():
+    store, nim = FakeStore(), FakeNim()
+    p = RagPipeline(store, nim, PipelineSettings(full_context_tokens=50), None)
+    r = p.query("alice", "what is BM25", QuerySettings("full_context"))
+    assert ids(r) and ids(r) == ["a1", "a2", "a3", "a4"][: len(ids(r))] and len(ids(r)) < 4
+    assert {cid for cid, _ in r.trace["context_dropped"]} == {"a1", "a2", "a3", "a4"} - set(ids(r))
+
+
+def test_full_context_stream_announces_the_chunks_it_sends():
+    p, _, nim = make()
+    events = list(p.query_stream("alice", "rank fusion", QuerySettings("full_context")))
+    assert events[0].kind == "retrieved" and [c.chunk_id for c in events[0].data] == ids(events[-1].data)
+    assert not any(c[0] in ("embed", "rerank") for c in nim.calls)
+
+
+def test_full_context_with_no_documents_retrieves_nothing():
+    p, _, nim = make()
+    r = p.query("carol", "anything", QuerySettings("full_context"))
+    assert r.retrieved == [] and not any(c[0] in ("embed", "rerank") for c in nim.calls)
+
+
+def test_full_context_is_a_demo_mode_not_an_evaluation_condition():
+    from pipeline.contracts import DEMO_MODES, MODES
+    assert MODES == ("llm_only", "dense", "sparse", "hybrid", "hybrid_rerank", "graphrag")
+    assert DEMO_MODES == (*MODES, "full_context")
+    with pytest.raises(ValueError):
+        PipelineSettings(full_context_tokens=0)

@@ -11,6 +11,7 @@ Stages per mode (docs/DECISIONS.md D-004):
 
 from collections import Counter
 from dataclasses import dataclass, field, replace
+import os
 import threading
 import time
 from typing import Annotated, Callable, Iterator, Protocol, TypedDict
@@ -20,7 +21,7 @@ from langgraph.graph import END, START, StateGraph
 from backend.nim.client import NimResponseError, NimTokenBudgetError
 
 from generation.citations import parse_citations
-from generation.context import Candidate
+from generation.context import Candidate, build_context
 from generation.generate import AnswerResult, GenerationSettings, StreamReset, answer, answer_stream
 from generation.prompts import INSUFFICIENT_EVIDENCE, PROMPT_VERSION, llm_only_messages
 from pipeline.contracts import ModeUnavailable, QueryEvent, QueryResult, QuerySettings, RetrievedChunk
@@ -46,7 +47,12 @@ class PipelineSettings:
     graph_limit: int = 10      # chunks reached by graph expansion
     graph_slots: int = 2       # final sources reserved for graph-reached chunks (at most top_k // 2); total stays top_k
     generation: GenerationSettings = field(default_factory=GenerationSettings)
+    full_context_tokens: int = field(default_factory=lambda: int(os.environ.get("RAGIFY_FULL_CONTEXT_TOKENS", "24000")))
     indexing: IndexingSettings = field(default_factory=IndexingSettings)
+
+    def __post_init__(self) -> None:
+        if self.full_context_tokens <= 0:
+            raise ValueError("RAGIFY_FULL_CONTEXT_TOKENS must be positive")
 
 
 def _merge(a: dict, b: dict) -> dict:
@@ -271,6 +277,12 @@ class RagPipeline:
 
     def retrieve(self, owner: str, question: str, settings: QuerySettings) -> tuple[list[RetrievedChunk], dict, dict]:
         t = time.monotonic()
+        if settings.mode == "full_context":
+            hits = (hit for doc in self.store.list_documents(owner)
+                    for hit in self.store.document_chunks(owner, doc["doc_id"]))
+            retrieved = [RetrievedChunk(h.chunk_id, h.doc_id, h.title, h.page, tuple(h.section_path), h.text, {})
+                         for h in hits]
+            return retrieved, {}, {"retrieval_total": round(time.monotonic() - t, 4)}
         s = self._retrieval.invoke({"owner": owner, "question": question, "settings": settings,
                                     "chunks": {}, "trace": {}, "timings": {}})
         top = self._select(s.get("ranking", []), s.get("graph_ids", []), settings.top_k)
@@ -303,6 +315,9 @@ class RagPipeline:
         return self.settings.generation.model or self.nim.settings.llm_model
 
     def _result(self, question, settings, ans, retrieved, trace, timings, start) -> QueryResult:
+        if settings.mode == "full_context":
+            included = {source.candidate.chunk_id for source in ans.sources}
+            retrieved = [chunk for chunk in retrieved if chunk.chunk_id in included]
         trace = {**trace, "context_dropped": [(d.chunk_id, d.reason) for d in ans.dropped]}
         timings = {**timings, "generation": round(ans.latency_seconds, 4), "total": round(time.monotonic() - start, 4)}
         return QueryResult(question, settings.mode, ans, retrieved, timings, trace)
@@ -322,7 +337,9 @@ class RagPipeline:
                                      {"error": "token_budget"}, time.monotonic() - t, failure="token_budget")
             return self._result(question, settings, ans, [], {}, {}, start)
         retrieved, trace, timings = self.retrieve(owner, question, settings)
-        ans = answer(question, self._candidates(retrieved), self.nim, self.settings.generation)
+        generation = (replace(self.settings.generation, context_token_budget=self.settings.full_context_tokens)
+                      if settings.mode == "full_context" else self.settings.generation)
+        ans = answer(question, self._candidates(retrieved), self.nim, generation)
         return self._result(question, settings, ans, retrieved, trace, timings, start)
 
     def query_stream(self, owner: str, question: str, settings: QuerySettings) -> Iterator[QueryEvent]:
@@ -345,8 +362,15 @@ class RagPipeline:
             yield QueryEvent("final", self._result(question, settings, ans, [], {}, {}, start))
             return
         retrieved, trace, timings = self.retrieve(owner, question, settings)
-        yield QueryEvent("retrieved", retrieved)
-        for event in answer_stream(question, self._candidates(retrieved), self.nim, self.settings.generation):
+        generation = (replace(self.settings.generation, context_token_budget=self.settings.full_context_tokens)
+                      if settings.mode == "full_context" else self.settings.generation)
+        if settings.mode == "full_context":
+            included = {source.candidate.chunk_id for source in build_context(self._candidates(retrieved), generation.context_token_budget).sources}
+            yielded = [chunk for chunk in retrieved if chunk.chunk_id in included]
+        else:
+            yielded = retrieved
+        yield QueryEvent("retrieved", yielded)
+        for event in answer_stream(question, self._candidates(retrieved), self.nim, generation):
             if isinstance(event, str):
                 yield QueryEvent("delta", event)
             elif isinstance(event, StreamReset):

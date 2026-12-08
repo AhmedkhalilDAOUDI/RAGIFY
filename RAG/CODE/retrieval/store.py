@@ -152,6 +152,13 @@ class Neo4jStore:
             f"RETURN c, d.title AS title", ids=chunk_ids, o=owner)
         return [_hit(x["c"], x["title"], 0.0) for x in r]
 
+    def document_chunks(self, owner: str, doc_id: str) -> list[DenseHit]:
+        r = self._run(
+            f"MATCH (d:{self.doc} {{key: $k}})-[:HAS_CHUNK]->(c:{self.chunk}) "
+            f"RETURN c, d.title AS title ORDER BY c.page, c.start, c.end, c.chunk_id",
+            k=f"{owner}:{doc_id}")
+        return [_hit(x["c"], x["title"], 0.0) for x in r]
+
     def dense_search(self, owner: str, query_vector: list[float], k: int) -> list[DenseHit]:
         if len(query_vector) != self.dimensions:
             raise IndexModelMismatch("query embedding dimension differs from index")

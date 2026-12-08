@@ -440,6 +440,9 @@ $('query-form').addEventListener('submit', async event => {
   busy = false;
   $('send').disabled = false;
 });
+$('mode').addEventListener('change', () => {
+  $('top-k').disabled = $('mode').value === 'full_context';
+});
 $('question').addEventListener('keydown', event => {
   if (event.key === 'Enter' && !event.shiftKey) {
     event.preventDefault();
