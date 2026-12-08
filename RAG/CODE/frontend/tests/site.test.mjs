@@ -13,6 +13,7 @@ test('the home page is Book Library: Director’s Cut, with only its paths and w
     .replace(`./${HOME}style.css`, './style.css')
     .replace(`./${HOME}variant.mjs`, './variant.mjs')
     .replace(/\n {2}<!-- Older links[^\n]*\n {2}<script>[^\n]*<\/script>/, '')
+    .replace('\n  <link rel="stylesheet" href="./css/demo-banner.css">\n  <script type="module" src="./js/demo-banner.mjs"></script>', '')
     .replaceAll('href="/workspace/"', 'href="/#workspace"');
   assert.equal(normalized, variant);
   assert.match(home, /location\.hash === "#workspace"\) location\.replace\("\/workspace\/"\)/);

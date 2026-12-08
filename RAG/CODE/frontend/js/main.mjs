@@ -206,9 +206,16 @@ $('confirm-delete').addEventListener('click', async () => {
 });
 
 const allowed = /\.(pdf|docx|md|txt)$/i;
-const MAX_BYTES = 25 * 1024 * 1024;
+let maxBytes = 25 * 1024 * 1024;
+const uploadSize = () => `${Math.round(maxBytes / 1024 / 1024)} ${getLang() === 'fr' ? 'Mo' : 'MB'}`;
+const updateDropText = () => { document.querySelector('[data-i18n="workspace.drop"]').textContent = t('workspace.drop', { size: uploadSize() }); };
+updateDropText();
+const uploadLimitReady = apiRequest('/api/health').then(health => {
+  if (Number.isInteger(health.max_upload_bytes) && health.max_upload_bytes > 0) maxBytes = health.max_upload_bytes;
+}).catch(() => {}).then(updateDropText);
 function uploadFiles(files) { for (const file of files) uploadFile(file); }
-function uploadFile(file) {
+async function uploadFile(file) {
+  await uploadLimitReady;
   const card = node('div', 'upload-card');
   card.append(node('strong', '', file.name));
   const state = localized(node('p'), 'upload.uploading');
@@ -217,9 +224,9 @@ function uploadFile(file) {
   progress.value = 0;
   card.append(state, progress);
   $('upload-list').prepend(card);
-  if (!allowed.test(file.name) || file.size > MAX_BYTES) {
+  if (!allowed.test(file.name) || file.size > maxBytes) {
     card.classList.add('failed');
-    localized(state, !allowed.test(file.name) ? 'upload.unsupported' : 'upload.tooLarge');
+    localized(state, !allowed.test(file.name) ? 'upload.unsupported' : 'upload.tooLarge', { size: uploadSize() });
     progress.remove();
     return;
   }
@@ -505,6 +512,7 @@ $('assistant-question').addEventListener('keydown', event => {
 setAssistantSignedIn(Boolean(token));
 
 document.addEventListener('langchange', () => {
+  updateDropText();
   renderAuthMode();
   renderSuggestions();
   if (currentDocuments) renderDocuments(currentDocuments);

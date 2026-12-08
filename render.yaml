@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: ragify
+    runtime: docker
+    dockerfilePath: ./RAG/CODE/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    # Free sleeps; Starter keeps the app available.
+    plan: starter
+    envVars:
+      - key: NVIDIA_API_KEY
+        sync: false
+      - key: NEO4J_URI
+        sync: false
+      - key: NEO4J_USER
+        sync: false
+      - key: NEO4J_PASSWORD
+        sync: false
+      - key: NVIDIA_BASE_URL
+        sync: false
+      - key: NVIDIA_RERANKING_URL
+        sync: false
+      - key: NVIDIA_CV_URL
+        sync: false
+      - key: NVIDIA_LLM_MODEL
+        sync: false
+      - key: NVIDIA_EMBEDDING_MODEL
+        sync: false
+      - key: NVIDIA_RERANKING_MODEL
+        sync: false
+      - key: NVIDIA_OCR_MODEL
+        sync: false
+      - key: NVIDIA_EXTRACTION_MODEL
+        sync: false
+      - key: RAGIFY_ALLOW_REGISTRATION
+        value: "false"
+      - key: RAGIFY_MAX_UPLOAD_BYTES
+        value: "5242880"
+      - key: RAGIFY_MAX_DOCUMENTS_PER_USER
+        value: "10"
+      - key: RAGIFY_DEMO_BANNER
+        value: "true"
+      - key: RAGIFY_RATE_PER_MINUTE
+        value: "10"
+      - key: RAGIFY_BUILD_GRAPH
+        value: "true"

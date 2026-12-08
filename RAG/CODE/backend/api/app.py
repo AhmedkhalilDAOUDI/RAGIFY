@@ -126,6 +126,9 @@ def create_app(service: RagService, users: UserStore, settings: ApiSettings) -> 
 
     @app.post("/api/documents")
     async def upload(file: UploadFile = File(...), user: User = Depends(limited)):
+        # shortcut: simultaneous uploads can pass this check; use an atomic store guard if strict concurrency is needed.
+        if len(service.list_documents(user.id)) >= settings.max_documents_per_user:
+            raise HTTPException(409, "Document limit reached.")
         chunks = []
         size = 0
         while block := await file.read(min(64 * 1024, settings.max_upload_bytes - size + 1)):
@@ -179,6 +182,6 @@ def create_app(service: RagService, users: UserStore, settings: ApiSettings) -> 
 
     @app.get("/api/health")
     def health():
-        return {"status": "ok"}
+        return {"status": "ok", "demo_banner": settings.demo_banner, "max_upload_bytes": settings.max_upload_bytes}
 
     return app

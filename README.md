@@ -92,3 +92,7 @@ Datasets are not included. MultiHop-RAG (ODC-BY) is downloaded separately; see `
 - [Rapport académique (français)](docs/reports/Final_Report_FR.pdf)
 - [Side-by-side evaluation comparison and aggregate data](docs/evaluation/README.md)
 - [Engineering walkthrough: from CRAG to clause provenance](docs/reports/RAGIFY_From_CRAG_to_Clause_Provenance.pdf)
+
+## Deploy
+
+Build with `docker build -f RAG/CODE/Dockerfile .` and deploy the `render.yaml` web service on Render. Set the listed unsynced environment variables in Render, using an AuraDB `neo4j+s://` URI. Registration stays disabled; create an account with `python -m backend.manage create-user` from `/app` in the running service. The web app and `/api` share one origin. This live prototype is separate from the PFE evaluation.

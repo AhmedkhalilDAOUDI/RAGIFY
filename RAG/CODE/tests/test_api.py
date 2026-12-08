@@ -138,10 +138,42 @@ def test_upload_limit_and_ingestion_error(api):
     _, headers = account(client)
     limited = TestClient(create_app(service, users, ApiSettings(max_upload_bytes=3)))
     assert limited.post("/api/documents", headers=headers, files={"file": ("x.txt", b"abcd")}).status_code == 413
-    assert not service.calls
+    assert not any(call[0] == "index" for call in service.calls)
     service.error = IngestionError("Unsupported file type.")
     response = client.post("/api/documents", headers=headers, files={"file": ("x.txt", b"abc")})
     assert response.status_code == 400 and response.json() == {"detail": "Unsupported file type."}
+
+
+def test_document_cap_is_per_account_and_checked_before_reading(api, monkeypatch):
+    client, service, users = api
+    alice, headers = account(client)
+    _, other_headers = account(client, "bob")
+    capped = TestClient(create_app(service, users, ApiSettings(max_documents_per_user=1)))
+    assert capped.post("/api/documents", headers=headers, files={"file": ("first.txt", b"first")}).status_code == 200
+    assert capped.post("/api/documents", headers=other_headers, files={"file": ("other.txt", b"other")}).status_code == 200
+
+    async def fail_read(*_args, **_kwargs):
+        pytest.fail("upload body was read at the document cap")
+
+    monkeypatch.setattr("starlette.datastructures.UploadFile.read", fail_read)
+    response = capped.post("/api/documents", headers=headers, files={"file": ("second.txt", b"second")})
+    assert response.status_code == 409 and response.json() == {"detail": "Document limit reached."}
+    assert len(service.list_documents(alice)) == 1
+
+
+def test_document_cap_and_banner_settings(monkeypatch):
+    monkeypatch.delenv("RAGIFY_MAX_DOCUMENTS_PER_USER", raising=False)
+    monkeypatch.delenv("RAGIFY_DEMO_BANNER", raising=False)
+    assert ApiSettings.from_env().max_documents_per_user == 10
+    assert ApiSettings.from_env().demo_banner is False
+    monkeypatch.setenv("RAGIFY_MAX_DOCUMENTS_PER_USER", "2")
+    monkeypatch.setenv("RAGIFY_DEMO_BANNER", "true")
+    settings = ApiSettings.from_env()
+    assert settings.max_documents_per_user == 2 and settings.demo_banner is True
+    for invalid in ("0", "-1"):
+        monkeypatch.setenv("RAGIFY_MAX_DOCUMENTS_PER_USER", invalid)
+        with pytest.raises(ValueError, match="positive"):
+            ApiSettings.from_env()
 
 
 def test_upload_indexes_off_event_loop():
@@ -202,7 +234,8 @@ def test_rate_limit_health_cors_and_nim_errors(api):
     assert upload_limited.post("/api/documents", headers=headers, files={"file": ("a.txt", b"a")}).status_code == 200
     assert upload_limited.post("/api/documents", headers=headers, files={"file": ("b.txt", b"b")}).status_code == 429
     health = client.get("/api/health")
-    assert health.json() == {"status": "ok"} and "secret" not in health.text.lower()
+    assert health.json() == {"status": "ok", "demo_banner": False, "max_upload_bytes": 25 * 1024 * 1024} and "secret" not in health.text.lower()
+    assert TestClient(create_app(service, users, ApiSettings(demo_banner=True, max_upload_bytes=5 * 1024 * 1024))).get("/api/health").json() == {"status": "ok", "demo_banner": True, "max_upload_bytes": 5 * 1024 * 1024}
     assert health.headers["X-Content-Type-Options"] == "nosniff"
     assert health.headers["Referrer-Policy"] == "no-referrer"
     assert health.headers["X-Frame-Options"] == "DENY"

@@ -1,0 +1,21 @@
+.git
+.env*
+**/.env
+**/*.env
+**/.env*
+**/__pycache__/
+**/.venv/
+**/.pytest_cache/
+.worktrees/
+EXPERIMENTS/
+EVIDENCE_ARCHIVE/
+TRASH/
+RESEARCH PAPERS/
+DETAILS/
+STATUS/
+RAPPORT ET PRESENTATION/
+RAGIFY_ACADEMIC_CANDIDATE_*
+docs/
+RAG/CODE/tests/
+RAG/CODE/frontend/tests/
+RAG/CODE/evaluation/

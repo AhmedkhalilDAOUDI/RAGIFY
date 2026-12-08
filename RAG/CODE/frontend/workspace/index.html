@@ -7,6 +7,8 @@
   <meta name="description" content="RAGIFY answers questions about your documents and shows the passages each answer is based on.">
   <title>RAGIFY workspace</title>
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/demo-banner.css">
+  <script type="module" src="../js/demo-banner.mjs"></script>
   <script type="module" src="../js/main.mjs"></script>
 </head>
 <body data-page="workspace">
@@ -127,7 +129,7 @@
         </div>
         <label id="dropzone" class="dropzone" for="file-input">
           <strong data-i18n="workspace.add">Add documents</strong>
-          <span data-i18n="workspace.drop">Drop files here or click to choose. PDF, DOCX, MD or TXT, up to 25 MB each.</span>
+          <span data-i18n="workspace.drop">Drop files here or click to choose. PDF, DOCX, MD or TXT, up to {size} each.</span>
           <input id="file-input" type="file" accept=".pdf,.docx,.md,.txt" multiple>
         </label>
         <div id="upload-list" aria-live="polite"></div>
