@@ -9,6 +9,24 @@ they mention, and compares six retrieval strategies, from keyword search to Grap
 
 ## Evaluation at a glance
 
+### Held-out benchmark: Regular RAG vs. GraphRAG
+
+Both systems answered the same **48 questions** over **80 fictional documents**. The **96 responses** were graded blind. Regular RAG used hybrid retrieval with reranking; GraphRAG added graph-based expansion.
+
+| Result | Regular RAG | GraphRAG |
+| --- | ---: | ---: |
+| Fully correct, all answerable questions | 65.8% (25/38) | 78.9% (30/38) |
+| Fully correct, multi-hop questions | 56.7% (17/30) | 73.3% (22/30) |
+| Both required sources shown, multi-hop questions | 60.0% (18/30) | 76.7% (23/30) |
+| Fully correct, supported, and fully cited, multi-hop questions | 50.0% (15/30) | 63.3% (19/30) |
+| False refusals, all answerable questions (lower is better) | 28.9% (11/38) | 21.1% (8/38) |
+
+Both systems declined all **10 unsupported questions**. Of those refusals, **3/10** for Regular RAG and **5/10** for GraphRAG were confirmed as proper under the grading rubric; the remainder were unresolved.
+
+GraphRAG led on this set, but the paired result for fully correct multi-hop answers was inconclusive (exact McNemar test, **p = 0.180**). This is a synthetic, controlled benchmark using local deterministic embedding and reranking, not a measure of production accuracy.
+
+### Earlier exploratory retrieval comparison
+
 ![RAGIFY evaluation: keyword, dense, and hybrid search compared on top-8 retrieval, expected-page citations, and correct refusals](docs/evaluation/evaluation-comparison.svg)
 
 On this exploratory set, keyword search found an expected page for **24/24** answerable questions and cited one for **14/24**. All three methods correctly refused **8/8** unsupported questions. A page match does not verify answer correctness; this is not an end-to-end GraphRAG benchmark.
