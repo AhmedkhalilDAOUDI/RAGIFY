@@ -120,7 +120,8 @@ def test_query_summary_at_completion(api, output, monkeypatch, suffix, insuffici
         monkeypatch.setattr(service, "query_stream", stream)
     response = client.post("/api/query" + suffix, headers=headers,
                            json={"question": "What?", "mode": "hybrid", "top_k": 3})
-    assert response.is_success
+    # a technical failure is an HTTP error on /api/query and an SSE error event on the stream
+    assert response.status_code == (502 if failure and not suffix else 200)
     summary, = records(output, "query")
     assert summary["request_id"] == response.headers["X-Request-ID"]
     assert (summary["mode"], summary["top_k"], summary["outcome"]) == ("hybrid", 3, outcome)

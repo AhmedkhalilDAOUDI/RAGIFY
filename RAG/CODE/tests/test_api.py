@@ -1,5 +1,7 @@
 """HTTP contract tests with a process-local fake pipeline."""
 
+from dataclasses import replace
+
 from datetime import datetime, timedelta, timezone
 import hashlib
 import json
@@ -344,3 +346,22 @@ def test_unavailable_mode_returns_409_and_safe_stream_error(api):
     service.stream_error = ModeUnavailable("graphrag mode needs the knowledge-graph index")
     items = event_items(client.post("/api/query/stream", json={"question": "q", "mode": "graphrag"}, headers=headers))
     assert items[-1] == ("error", {"detail": "graphrag mode needs the knowledge-graph index"})
+
+
+@pytest.mark.parametrize("failure", ["stream_error", "token_budget"])
+def test_technical_generation_failure_is_an_error_not_a_refusal(api, monkeypatch, failure):
+    client, service, _ = api
+    _, headers = account(client)
+    original = service._result
+
+    def failed(question, settings):
+        base = original(question, settings)
+        answer = replace(base.answer, text="INSUFFICIENT_EVIDENCE The model response could not be completed.",
+                         insufficient_evidence=True, failure=failure)
+        return replace(base, answer=answer)
+
+    monkeypatch.setattr(service, "_result", failed)
+    response = client.post("/api/query", headers=headers, json={"question": "What?"})
+    assert response.status_code == 502 and "INSUFFICIENT_EVIDENCE" not in response.text
+    events = event_items(client.post("/api/query/stream", headers=headers, json={"question": "What?"}))
+    assert events[-1][0] == "error" and "final" not in [kind for kind, _ in events]

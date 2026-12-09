@@ -23,6 +23,9 @@ from .schemas import Credentials, QueryRequest
 from .settings import ApiSettings
 
 
+MODEL_FAILURE = "The model response could not be completed. Please try again."
+
+
 def create_app(service: RagService, users: UserStore, settings: ApiSettings) -> FastAPI:
     app = FastAPI()
     app.add_middleware(CORSMiddleware, allow_origins=list(settings.allowed_origins), allow_methods=["*"],
@@ -165,6 +168,8 @@ def create_app(service: RagService, users: UserStore, settings: ApiSettings) -> 
     def query(body: QueryRequest, request: Request, user: User = Depends(limited)):
         result = service.query(user.id, body.question, query_input(body, request))
         record_result(request.state, result)
+        if result.answer.failure:  # no real answer for a technical reason: an error, never a refusal
+            raise HTTPException(502, MODEL_FAILURE)
         return result_data(result, body.research)
 
     @app.post("/api/query/stream")
@@ -174,9 +179,12 @@ def create_app(service: RagService, users: UserStore, settings: ApiSettings) -> 
         def events():
             try:
                 for event in service.query_stream(user.id, body.question, query_settings):
-                    data = result_data(event.data, body.research) if event.kind == "final" else jsonable_encoder(event.data)
                     if event.kind == "final":
                         record_result(request.state, event.data)
+                        if event.data.answer.failure:
+                            yield f"event: error\ndata: {json.dumps({'detail': MODEL_FAILURE})}\n\n"
+                            return
+                    data = result_data(event.data, body.research) if event.kind == "final" else jsonable_encoder(event.data)
                     yield f"event: {event.kind}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
             except ModeUnavailable as exc:  # our own configuration message, safe to show
                 request.state.query["outcome"] = "error"
