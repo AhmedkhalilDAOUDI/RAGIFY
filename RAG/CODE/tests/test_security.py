@@ -27,7 +27,8 @@ def test_every_protected_route_requires_a_current_bearer():
     _, revoked = account(client, "former")
     assert client.post("/api/auth/logout", headers=revoked).status_code == 200
     expired = "expired-session-fixture"
-    public = {("POST", "/api/auth/register"), ("POST", "/api/auth/login"), ("GET", "/api/health")}
+    public = {("POST", "/api/auth/register"), ("POST", "/api/auth/login"), ("GET", "/api/health"),
+              ("GET", "/api/ready")}  # probes: booleans only, no data
     docs = {app.openapi_url, app.docs_url, app.redoc_url, app.swagger_ui_oauth2_redirect_url}
     for route in app.routes:
         for method in route.methods:

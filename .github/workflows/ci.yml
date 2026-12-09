@@ -56,6 +56,17 @@ jobs:
           node-version: 'lts/*'
       - run: node --test RAG/CODE/frontend/tests/
 
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          python-version: '3.14'
+      - name: Install browser system dependencies
+        run: uv run --no-project --with playwright python -m playwright install-deps chromium
+      - run: RAG/CODE/scripts/e2e.sh -q
+
   docker:
     runs-on: ubuntu-latest
     steps:

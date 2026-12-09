@@ -25,7 +25,7 @@ def test_ci_triggers_permissions_and_jobs():
     assert "on: [push, pull_request]" in ci
     assert re.findall(r"(?m)^ *permissions:.*\n((?: +[^\n]+\n)*)", ci) == ["  contents: read\n"]
     jobs = ci.split("\njobs:\n", 1)[1]
-    assert set(re.findall(r"(?m)^  ([\w-]+):$", jobs)) == {"unit", "integration", "frontend", "docker", "secrets"}
+    assert set(re.findall(r"(?m)^  ([\w-]+):$", jobs)) == {"unit", "integration", "frontend", "e2e", "docker", "secrets"}
     assert "fetch-depth: 0" in jobs and "--log-opts=--all" in jobs
 
 
