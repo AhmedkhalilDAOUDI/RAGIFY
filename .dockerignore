@@ -4,6 +4,9 @@
 **/*.env
 **/.env*
 **/__pycache__/
+**/node_modules/
+**/*.[pP][dD][fF]
+!RAG/CODE/**/*.[pP][dD][fF]
 **/.venv/
 **/.pytest_cache/
 .worktrees/
