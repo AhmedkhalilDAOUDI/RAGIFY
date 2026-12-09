@@ -1,0 +1,138 @@
+{
+ "candidate": "2acfe2546b75be5c344e432dd35848a11952e085",
+ "environment": "local_live",
+ "model": "qwen2.5:14b@7cdf5a0187d5 (RTX, loopback); embedding deterministic-token-hash-128-v1; rerank term-overlap",
+ "passed": 2,
+ "total": 14,
+ "rows": [
+  {
+   "case": "single-01",
+   "kind": "single",
+   "mode": "hybrid_rerank",
+   "pass": false,
+   "fails": [
+    "required source boiler.txt not cited with its passage"
+   ]
+  },
+  {
+   "case": "single-01",
+   "kind": "single",
+   "mode": "graphrag",
+   "pass": false,
+   "fails": [
+    "required source boiler.txt not cited with its passage"
+   ]
+  },
+  {
+   "case": "multi-01",
+   "kind": "multihop",
+   "mode": "hybrid_rerank",
+   "pass": false,
+   "fails": [
+    "required source harbor.md not cited with its passage"
+   ]
+  },
+  {
+   "case": "multi-01",
+   "kind": "multihop",
+   "mode": "graphrag",
+   "pass": false,
+   "fails": [
+    "required source harbor.md not cited with its passage"
+   ],
+   "graph_added_evidence": {
+    "marsh.md": false
+   }
+  },
+  {
+   "case": "multi-02",
+   "kind": "multihop",
+   "mode": "hybrid_rerank",
+   "pass": false,
+   "fails": [
+    "required source depot.md not cited with its passage",
+    "required source tessaline.txt not cited with its passage"
+   ]
+  },
+  {
+   "case": "multi-02",
+   "kind": "multihop",
+   "mode": "graphrag",
+   "pass": false,
+   "fails": [
+    "required source depot.md not cited with its passage",
+    "required source tessaline.txt not cited with its passage"
+   ]
+  },
+  {
+   "case": "absent-01",
+   "kind": "absent",
+   "mode": "hybrid_rerank",
+   "pass": false,
+   "fails": [
+    "not flagged as insufficient evidence"
+   ]
+  },
+  {
+   "case": "absent-01",
+   "kind": "absent",
+   "mode": "graphrag",
+   "pass": false,
+   "fails": [
+    "not flagged as insufficient evidence"
+   ]
+  },
+  {
+   "case": "fail-01",
+   "kind": "provider_failure",
+   "mode": "hybrid_rerank",
+   "pass": false,
+   "fails": [
+    "stream has no error event",
+    "stream delivered a final answer during a provider outage"
+   ]
+  },
+  {
+   "case": "fail-01",
+   "kind": "provider_failure",
+   "mode": "graphrag",
+   "pass": false,
+   "fails": [
+    "stream has no error event",
+    "stream delivered a final answer during a provider outage"
+   ]
+  },
+  {
+   "case": "pdf-01",
+   "kind": "pdf_clause",
+   "mode": "hybrid_rerank",
+   "pass": false,
+   "fails": [
+    "required source handbook.pdf not cited with its passage"
+   ]
+  },
+  {
+   "case": "pdf-01",
+   "kind": "pdf_clause",
+   "mode": "graphrag",
+   "pass": false,
+   "fails": [
+    "required source handbook.pdf not cited with its passage"
+   ]
+  },
+  {
+   "case": "upload:broken.pdf",
+   "kind": "upload",
+   "mode": "-",
+   "pass": true,
+   "fails": []
+  },
+  {
+   "case": "upload:notes.exe",
+   "kind": "upload",
+   "mode": "-",
+   "pass": true,
+   "fails": []
+  }
+ ]
+}

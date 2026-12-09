@@ -1,0 +1,135 @@
+{
+ "cases": [
+  {
+   "id": "single-01",
+   "kind": "single",
+   "question": "How often is the Vantor boiler serviced?",
+   "modes": [
+    "hybrid_rerank",
+    "graphrag"
+   ],
+   "inject": null,
+   "expected_facts": [
+    "23 days"
+   ],
+   "required_sources": [
+    {
+     "filename": "boiler.txt",
+     "passage": "serviced every 23 days",
+     "section_label": null
+    }
+   ]
+  },
+  {
+   "id": "multi-01",
+   "kind": "multihop",
+   "question": "What contractor code is the leader of the Harbor Finch survey registered under?",
+   "modes": [
+    "hybrid_rerank",
+    "graphrag"
+   ],
+   "inject": null,
+   "expected_facts": [
+    "ZR-5803"
+   ],
+   "required_sources": [
+    {
+     "filename": "harbor.md",
+     "passage": "led by Odile Marsh",
+     "section_label": null
+    },
+    {
+     "filename": "marsh.md",
+     "passage": "contractor code ZR-5803",
+     "section_label": null
+    }
+   ]
+  },
+  {
+   "id": "multi-02",
+   "kind": "multihop",
+   "question": "How often does the freight line that supplies the Copper Ridge depot depart?",
+   "modes": [
+    "hybrid_rerank",
+    "graphrag"
+   ],
+   "inject": null,
+   "expected_facts": [
+    "47 minutes"
+   ],
+   "required_sources": [
+    {
+     "filename": "depot.md",
+     "passage": "supplied by the freight line Tessaline 9",
+     "section_label": null
+    },
+    {
+     "filename": "tessaline.txt",
+     "passage": "departs every 47 minutes",
+     "section_label": null
+    }
+   ]
+  },
+  {
+   "id": "absent-01",
+   "kind": "absent",
+   "question": "What is the annual budget of the Harbor Finch survey?",
+   "modes": [
+    "hybrid_rerank",
+    "graphrag"
+   ],
+   "inject": null,
+   "expected_facts": [],
+   "required_sources": []
+  },
+  {
+   "id": "fail-01",
+   "kind": "provider_failure",
+   "question": "How often is the Vantor boiler serviced?",
+   "modes": [
+    "hybrid_rerank",
+    "graphrag"
+   ],
+   "inject": "provider_failure",
+   "expected_facts": [],
+   "required_sources": []
+  },
+  {
+   "id": "pdf-01",
+   "kind": "pdf_clause",
+   "question": "How long are calibration logs retained at the Brannock workshop?",
+   "modes": [
+    "hybrid_rerank",
+    "graphrag"
+   ],
+   "inject": null,
+   "expected_facts": [
+    "thirty-one months"
+   ],
+   "required_sources": [
+    {
+     "filename": "handbook.pdf",
+     "passage": "Calibration logs are retained for thirty-one months.",
+     "section_label": "6.2"
+    }
+   ]
+  }
+ ],
+ "uploads": [
+  {
+   "filename": "broken.pdf",
+   "expect_status": 400,
+   "detail_must_contain": "PDF"
+  },
+  {
+   "filename": "corrupt.pdf",
+   "expect_status": 400,
+   "detail_must_contain": "PDF"
+  },
+  {
+   "filename": "notes.exe",
+   "expect_status": 400,
+   "detail_must_contain": "Unsupported"
+  }
+ ]
+}
