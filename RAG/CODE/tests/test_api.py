@@ -18,6 +18,7 @@ from generation.generate import AnswerResult
 from ingestion.validation import IngestionError
 from pipeline.contracts import QueryEvent, QueryResult, RetrievedChunk
 from retrieval.indexing import IndexingReport
+from tests.test_pipeline import CHUNKS, make
 
 
 class FakeService:
@@ -133,11 +134,47 @@ def test_owner_isolation_and_upload(api):
     assert client.delete("/api/documents/doc-1", headers=a).status_code == 200
 
 
+@pytest.mark.parametrize("path", ["/api/query", "/api/query/stream"])
+def test_queries_keep_another_owners_passages_private(path, monkeypatch):
+    pipeline, _, _ = make()
+    client = TestClient(create_app(pipeline, InMemoryUserStore(), ApiSettings(allow_registration=True)))
+    owner, alice = account(client)
+    _, bob = account(client, "bob")
+    passage = "The stocktake contains twelve private entries."
+    monkeypatch.setitem(CHUNKS, owner, {"private-chunk": (passage, 0.9)})
+    body = {"question": "How many entries are in the stocktake?", "mode": "hybrid", "research": True}
+
+    for headers, expected in ((alice, [passage]), (bob, [])):
+        response = client.post(path, headers=headers, json=body)
+        assert response.status_code == 200
+        if path.endswith("/stream"):
+            events = event_items(response)
+            kind, chunks = events[0]
+            assert kind == "retrieved" and [chunk["text"] for chunk in chunks] == expected
+            kind, result = events[-1]
+            assert kind == "final"
+        else:
+            result = response.json()
+        assert [chunk["text"] for chunk in result["retrieved"]] == expected
+        assert [source["candidate"]["text"] for source in result["sources"]] == expected
+        if not expected:
+            assert result["insufficient_evidence"]
+            for private_value in (passage, "private-chunk", "doc-" + owner):
+                assert private_value not in response.text
+
+
+def test_health_rejects_writes(api):
+    client, _, _ = api
+    response = client.post("/api/health")
+    assert response.status_code == 405 and "GET" in response.headers["Allow"]
+
+
 def test_upload_limit_and_ingestion_error(api):
     client, service, users = api
     _, headers = account(client)
     limited = TestClient(create_app(service, users, ApiSettings(max_upload_bytes=3)))
-    assert limited.post("/api/documents", headers=headers, files={"file": ("x.txt", b"abcd")}).status_code == 413
+    response = limited.post("/api/documents", headers=headers, files={"file": ("x.txt", b"abcd")})
+    assert response.status_code == 413 and response.json() == {"detail": "File exceeds the size limit."}
     assert not any(call[0] == "index" for call in service.calls)
     service.error = IngestionError("Unsupported file type.")
     response = client.post("/api/documents", headers=headers, files={"file": ("x.txt", b"abc")})
@@ -287,6 +324,7 @@ def test_login_rate_limit_by_ip_across_usernames_before_verification(monkeypatch
     monkeypatch.setattr("backend.api.app.authenticate", lambda *_: pytest.fail("blocked login verified a password"))
     blocked = same_ip.post("/api/auth/login", json={"username": "unknown", "password": "wrong password"})
     assert blocked.status_code == 429 and int(blocked.headers["Retry-After"]) > 0
+    assert blocked.json() == {"detail": "Rate limit exceeded."}
 
 
 def test_login_rate_settings_from_env(monkeypatch):
