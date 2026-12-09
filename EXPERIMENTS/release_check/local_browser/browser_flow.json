@@ -1,0 +1,35 @@
+{
+ "base": "http://127.0.0.1:8765",
+ "rows": [
+  {
+   "check": "sign-in through the page",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "both documents uploaded and listed",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "GraphRAG answer contains the fact",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "answer cites both documents' passages",
+   "pass": true,
+   "detail": "cited ['harbor.md', 'marsh.md']"
+  },
+  {
+   "check": "clicking each citation highlights its passage",
+   "pass": true,
+   "detail": "{\"harbor.md\": true, \"marsh.md\": true}"
+  },
+  {
+   "check": "sign-out through the page",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

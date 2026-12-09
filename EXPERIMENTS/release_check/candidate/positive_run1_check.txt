@@ -1,0 +1,30 @@
+PASS P1 hybrid misses B (not in fused, not in sources)
+PASS P2 graphrag adds B (in graph, not in fused, in sources)
+PASS P3 Neo4j path A-[:MENTIONS]->bridge<-[:MENTIONS]-B and trace explanation names it
+PASS P4 graphrag answer has the fact and cites A and B
+PASS C1 control: expansion off has empty graph trace and no B
+
+[hybrid_rerank] status 200 graph_limit 10
+  answer: 'The person who coordinated the Saltmere lighthouse trial is identified by the name Ivo Brannagh [1].'
+  sources: [('0db05d2055', 'a_trial.md'), ('a4bfdcd8a1', 'd3_regatta.md'), ('3cd6b63dd1', 'd5_guide.md'), ('937b6534c6', 'd1_lighthouse.md')]
+  cited: ['0db05d2055']
+  fused: ['0db05d2055', 'a4bfdcd8a1', '937b6534c6', '3cd6b63dd1']
+  graph: []
+
+[graphrag_on] status 200 graph_limit 10
+  answer: 'The person who coordinated the Saltmere lighthouse trial is Ivo Brannagh, and his identifier is KT-2290. [1][4]'
+  sources: [('0db05d2055', 'a_trial.md'), ('a4bfdcd8a1', 'd3_regatta.md'), ('3cd6b63dd1', 'd5_guide.md'), ('2b9cb79020', 'b_register.md')]
+  cited: ['0db05d2055', '2b9cb79020']
+  fused: ['0db05d2055', 'a4bfdcd8a1', '937b6534c6', '3cd6b63dd1']
+  graph: [('2b9cb79020', 0.721348, {'entities': ['Ivo Brannagh'], 'paths': []})]
+
+[graphrag_off] status 200 graph_limit 0
+  answer: 'The person who coordinated the Saltmere lighthouse trial is identified by the name Ivo Brannagh [1].'
+  sources: [('0db05d2055', 'a_trial.md'), ('a4bfdcd8a1', 'd3_regatta.md'), ('3cd6b63dd1', 'd5_guide.md'), ('937b6534c6', 'd1_lighthouse.md')]
+  cited: ['0db05d2055']
+  fused: ['0db05d2055', 'a4bfdcd8a1', '937b6534c6', '3cd6b63dd1']
+  graph: []
+
+Neo4j bridge paths: [{'a_chunk': '0db05d2055230595:0:0:structure:1200:150', 'entity': 'Ivo Brannagh', 'entity_key': '0ccf2283a9e54883a51ebfaf8970659d:PERSON:ivo brannagh', 'b_chunk': '2b9cb79020426c2a:0:0:structure:1200:150'}]
+
+VERDICT: PASS (C1 control holds)

@@ -1,7 +1,7 @@
 # Acceptance: upload to cited answer through the real API
 
 **Authorship.** The pipeline owner wrote this suite as a takeover. The independent verifier assigned to it ran out
-of quota before producing anything. Every result here is a **Claude self-check**, not an independent sign-off.
+of quota before producing anything. Every result here is a **self-check by the pipeline owner**, not an independent sign-off.
 Independent verification is still pending (see "Independent verification").
 
 ## What the cases prove (fictional corpus from `build_corpus.py`)
@@ -23,7 +23,7 @@ found. It is reported, not a pass condition.
 ## Run
 ```
 python build_corpus.py /tmp/acorpus
-# runner: EXPERIMENTS/acceptance/run.sh on product/accept-claude (needs NEO4J_URI, NEO4J_PASSWORD and the RTX tunnel)
+# runner: EXPERIMENTS/acceptance/run.sh on the fix branch (needs NEO4J_URI, NEO4J_PASSWORD and the RTX tunnel)
 run.sh --corpus /tmp/acorpus --cases cases.json --out results.json
 python check_acceptance.py results.json --out report.json
 pytest test_check_acceptance.py        # checker unit tests (20)
@@ -40,7 +40,7 @@ Every run used the same environment, labelled **local live**:
 | Run | Code | Checks passed |
 |---|---|---|
 | results/accept_baseline.json | 2acfe25 (deploy/ragify-demo) | 2/14 (only the upload rejections) |
-| results/accept_candidate.json | a35d624 (product/accept-claude) | 14/14 |
+| results/accept_candidate.json | a35d624 (the fix branch) | 14/14 |
 | results/accept_candidate_rep2.json | a35d624, repeat run | 14/14 |
 
 On this corpus, graph expansion added no evidence that regular retrieval had not already found, in any graphrag run.

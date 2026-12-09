@@ -1,0 +1,126 @@
+{
+ "base": "http://127.0.0.1:8765",
+ "phase": "before",
+ "rows": [
+  {
+   "item": 3,
+   "check": "unauthenticated GET /api/documents is refused",
+   "pass": true,
+   "detail": "status 401"
+  },
+  {
+   "item": 3,
+   "check": "unauthenticated POST /api/query is refused",
+   "pass": true,
+   "detail": "status 401"
+  },
+  {
+   "item": 3,
+   "check": "unauthenticated GET /api/graph is refused",
+   "pass": true,
+   "detail": "status 401"
+  },
+  {
+   "item": 3,
+   "check": "unauthenticated GET /api/auth/me is refused",
+   "pass": true,
+   "detail": "status 401"
+  },
+  {
+   "item": 3,
+   "check": "unauthenticated DELETE /api/documents/x is refused",
+   "pass": true,
+   "detail": "status 401"
+  },
+  {
+   "item": 3,
+   "check": "wrong password is refused",
+   "pass": true,
+   "detail": "status 401"
+  },
+  {
+   "item": 3,
+   "check": "sign-in works (/api/auth/me)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "item": 4,
+   "check": "upload harbor.md",
+   "pass": true,
+   "detail": "status 200"
+  },
+  {
+   "item": 4,
+   "check": "upload marsh.md",
+   "pass": true,
+   "detail": "status 200"
+  },
+  {
+   "item": 4,
+   "check": "both documents listed for their owner",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "item": 4,
+   "check": "user A hybrid_rerank two-document question: 200, fact present, cites both documents",
+   "pass": true,
+   "detail": "status 200; answer 'Odile Marsh is the leader of the Harbor Finch survey [1] and she is registered under contr'"
+  },
+  {
+   "item": 4,
+   "check": "user A graphrag two-document question: 200, fact present, cites both documents",
+   "pass": true,
+   "detail": "status 200; answer 'Odile Marsh is the leader of the Harbor Finch survey [1] and she is registered under contr'"
+  },
+  {
+   "item": 5,
+   "check": "absent fact: abstains with no citations",
+   "pass": true,
+   "detail": "status 200; answer 'INSUFFICIENT_EVIDENCE The provided sources do not contain information about the annual bud'"
+  },
+  {
+   "item": "tenant",
+   "check": "user B does not see user A's documents",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "item": "tenant",
+   "check": "user B's query gets none of user A's passages",
+   "pass": true,
+   "detail": "status 200; leaked 0"
+  },
+  {
+   "item": "tenant",
+   "check": "user B's graph has none of user A's entities",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "item": "tenant",
+   "check": "user B cannot delete user A's document",
+   "pass": true,
+   "detail": "status 404"
+  },
+  {
+   "item": "tenant",
+   "check": "user A's document survives B's delete attempt",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "item": 3,
+   "check": "logout succeeds",
+   "pass": true,
+   "detail": "status 200"
+  },
+  {
+   "item": 3,
+   "check": "old token refused after logout",
+   "pass": true,
+   "detail": "status 401"
+  }
+ ]
+}

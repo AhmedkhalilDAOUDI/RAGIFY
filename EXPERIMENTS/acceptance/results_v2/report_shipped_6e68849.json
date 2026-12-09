@@ -1,0 +1,128 @@
+{
+ "candidate": "6e6884921301756278013c06fb033d2a428f8c44",
+ "environment": "local_live",
+ "model": "qwen2.5:14b@7cdf5a0187d5 (RTX, loopback); embedding deterministic-token-hash-128-v1; rerank term-overlap",
+ "passed": 15,
+ "total": 15,
+ "rows": [
+  {
+   "case": "single-01",
+   "kind": "single",
+   "mode": "hybrid_rerank",
+   "pass": true,
+   "fails": []
+  },
+  {
+   "case": "single-01",
+   "kind": "single",
+   "mode": "graphrag",
+   "pass": true,
+   "fails": [],
+   "graph_added_evidence": {
+    "boiler.txt": false
+   }
+  },
+  {
+   "case": "multi-01",
+   "kind": "multihop",
+   "mode": "hybrid_rerank",
+   "pass": true,
+   "fails": []
+  },
+  {
+   "case": "multi-01",
+   "kind": "multihop",
+   "mode": "graphrag",
+   "pass": true,
+   "fails": [],
+   "graph_added_evidence": {
+    "harbor.md": false,
+    "marsh.md": false
+   }
+  },
+  {
+   "case": "multi-02",
+   "kind": "multihop",
+   "mode": "hybrid_rerank",
+   "pass": true,
+   "fails": []
+  },
+  {
+   "case": "multi-02",
+   "kind": "multihop",
+   "mode": "graphrag",
+   "pass": true,
+   "fails": [],
+   "graph_added_evidence": {
+    "depot.md": false,
+    "tessaline.txt": false
+   }
+  },
+  {
+   "case": "absent-01",
+   "kind": "absent",
+   "mode": "hybrid_rerank",
+   "pass": true,
+   "fails": []
+  },
+  {
+   "case": "absent-01",
+   "kind": "absent",
+   "mode": "graphrag",
+   "pass": true,
+   "fails": []
+  },
+  {
+   "case": "fail-01",
+   "kind": "provider_failure",
+   "mode": "hybrid_rerank",
+   "pass": true,
+   "fails": []
+  },
+  {
+   "case": "fail-01",
+   "kind": "provider_failure",
+   "mode": "graphrag",
+   "pass": true,
+   "fails": []
+  },
+  {
+   "case": "pdf-01",
+   "kind": "pdf_clause",
+   "mode": "hybrid_rerank",
+   "pass": true,
+   "fails": []
+  },
+  {
+   "case": "pdf-01",
+   "kind": "pdf_clause",
+   "mode": "graphrag",
+   "pass": true,
+   "fails": [],
+   "graph_added_evidence": {
+    "handbook.pdf": false
+   }
+  },
+  {
+   "case": "upload:broken.pdf",
+   "kind": "upload",
+   "mode": "-",
+   "pass": true,
+   "fails": []
+  },
+  {
+   "case": "upload:corrupt.pdf",
+   "kind": "upload",
+   "mode": "-",
+   "pass": true,
+   "fails": []
+  },
+  {
+   "case": "upload:notes.exe",
+   "kind": "upload",
+   "mode": "-",
+   "pass": true,
+   "fails": []
+  }
+ ]
+}

@@ -76,7 +76,7 @@ I reviewed `git log -p 2acfe25..a35d624 -- RAG/CODE` and the candidate callers. 
 
 **Tests run:**
 
-- Exact `product/accept-claude` snapshot exported with `git archive` inside this worktree, using a worktree-local cache and temporary directory. `UV_OFFLINE=1 RAG/CODE/scripts/test.sh -q -rs` on that snapshot: **239 passed, 21 skipped**. The skips were 16 Neo4j integration tests, four live NIM tests and one Playwright collection skip.
+- Exact fix-branch (a35d624) snapshot exported with `git archive` inside this worktree, using a worktree-local cache and temporary directory. `UV_OFFLINE=1 RAG/CODE/scripts/test.sh -q -rs` on that snapshot: **239 passed, 21 skipped**. The skips were 16 Neo4j integration tests, four live NIM tests and one Playwright collection skip.
 - `pytest -q test_check_acceptance.py test_check_acceptance_verify.py` in the acceptance directory: **20 original tests passed, eight independent tests failed**. The failures are ordinary assertions against the acceptance requirements; none were marked as expected failures.
 - `pytest -q RAG/CODE/tests/test_ingestion.py RAG/CODE/tests/test_pdf_clause_sections.py`: **32 passed** in the verifier worktree. The candidate full suite also exercised these files.
 
