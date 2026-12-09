@@ -36,14 +36,6 @@ BM25 keyword search alone, on the public MultiHop-RAG benchmark: 150 answerable 
 
 A chunk counts as relevant if it comes from one of the question's evidence articles (2.6 per question on average), so article precision at k = 8 cannot exceed about 0.33. These are development-split figures for the keyword retriever only, not the full hybrid or GraphRAG pipeline and not test-split results. [Run, denominators and limitations](EXPERIMENTS/Offline_BM25_Development_20261204/RESULTS.md) · [Precision and nDCG addendum](EXPERIMENTS/Offline_BM25_Development_20261204/precision_ndcg_addendum/RESULTS.md)
 
-### Earlier exploratory retrieval comparison
-
-![RAGIFY evaluation: keyword, dense, and hybrid search compared on top-8 retrieval, expected-page citations, and correct refusals](docs/evaluation/evaluation-comparison.svg)
-
-On this exploratory set, keyword search found an expected page for **24/24** answerable questions and cited one for **14/24**. All three methods correctly refused **8/8** unsupported questions. A page match does not verify answer correctness; this is not an end-to-end GraphRAG benchmark.
-
-[Methodology and full comparison](docs/evaluation/README.md) · [Aggregate CSV](docs/evaluation/evaluation-comparison.csv)
-
 ### Clause metadata: fixed-evidence comparison
 
 ![RAGIFY clause-label comparison: 28 to 82 replies per 100 answerable questions](docs/evaluation/clause-metadata-comparison.svg)
@@ -67,7 +59,7 @@ On 120 frozen questions, adding verified clause labels raised the reply rate fro
 - **Evaluation harness**: MultiHop-RAG loader, resumable indexer, retrieval and generation runs, metrics and report
   (protocol in `EXPERIMENTS/PROTOCOL.md`).
 
-All models are called through NVIDIA NIM APIs from the server; no model runs locally and no key reaches the browser.
+All models are called from the server through NVIDIA NIM APIs (any NIM-compatible endpoint via `NVIDIA_BASE_URL`); no key reaches the browser.
 
 ## Layout
 
@@ -119,5 +111,4 @@ Datasets are not included. MultiHop-RAG (ODC-BY) is downloaded separately; see `
 
 - [Academic report (English)](docs/reports/Final_Report_EN.pdf)
 - [Rapport académique (français)](docs/reports/Final_Report_FR.pdf)
-- [Side-by-side evaluation comparison and aggregate data](docs/evaluation/README.md)
 - [Engineering walkthrough: from CRAG to clause provenance](docs/reports/RAGIFY_From_CRAG_to_Clause_Provenance.pdf)
