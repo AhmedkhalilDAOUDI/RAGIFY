@@ -1,3 +1,4 @@
+import pytest
 from types import SimpleNamespace
 
 from backend.nim.client import ChatResult, NimTokenBudgetError, NimUnavailableError, RequestMetadata
@@ -149,3 +150,10 @@ def test_technical_failures_are_marked_not_left_as_plain_abstentions():
                      FakeClient([f"{INSUFFICIENT_EVIDENCE} The source does not contain a date."]), GenerationSettings())
     assert genuine.insufficient_evidence and genuine.failure is None
     assert answer("q", [], FakeClient(), GenerationSettings()).failure is None  # no sources: a real abstention
+
+
+@pytest.mark.parametrize("reply", ["INSUFFICIENT_Evidence The budget is not given.", "insufficient evidence: no budget.",
+                                   "  INSUFFICIENT_EVIDENCE The budget is not given."])
+def test_abstention_token_is_recognised_in_any_case(reply):
+    result = answer("Budget?", [candidate("a", "fact")], FakeClient([reply]), GenerationSettings())
+    assert result.insufficient_evidence and result.failure is None

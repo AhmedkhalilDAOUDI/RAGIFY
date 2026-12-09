@@ -45,9 +45,14 @@ class StreamReset:
     reason: str
 
 
+def _abstains(text: str) -> bool:
+    # models vary the token's case or replace the underscore; the abstention is the same
+    return bool(re.match(r"\s*insufficient[_ ]evidence\b", text, re.IGNORECASE))
+
+
 def _result(text: str, context: ContextResult, usage: dict, latency: float, model: str | None,
             failure: str | None = None) -> AnswerResult:
-    insufficient = text.strip().startswith(INSUFFICIENT_EVIDENCE)
+    insufficient = _abstains(text)
     citations = parse_citations(text, context.sources)
     return AnswerResult(citations.text, citations, context.sources, context.dropped, insufficient, usage, latency, PROMPT_VERSION,
                         model, failure)
@@ -68,7 +73,7 @@ def _terms(text: str) -> set[str]:
 
 def _needs_citation_retry(result: AnswerResult) -> bool:
     """Request correction for a visibly uncited sentence or a likely uncited source contribution, never add a citation."""
-    if not result.text.strip() or result.text.lstrip().casefold().startswith(INSUFFICIENT_EVIDENCE.casefold()):
+    if not result.text.strip() or _abstains(result.text):
         return False
     if any(not sentence.cited for sentence in result.citations.sentences):
         return True
