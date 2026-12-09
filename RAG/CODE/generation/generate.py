@@ -99,6 +99,17 @@ def _correction_messages(messages: list[dict[str, str]], text: str) -> list[dict
         "If a required step is unsupported, answer INSUFFICIENT_EVIDENCE. Return only the revised answer."}]
 
 
+def _correction_failed(initial: AnswerResult, context: ContextResult, usage: dict, reason: str, start: float,
+                       model: str | None) -> AnswerResult:
+    """The correction call failed. Keep the first answer only if every sentence already carried a valid citation;
+    an answer the correction was meant to repair is reported as a technical failure, never as a success."""
+    usage = {**usage, "citation_retry_error": reason}
+    if initial.citations.chunk_ids and all(sentence.cited for sentence in initial.citations.sentences):
+        return _result(initial.text, context, usage, time.monotonic() - start, model)
+    return _result(f"{INSUFFICIENT_EVIDENCE} The model response could not be completed.", context,
+                   {**usage, "error": "citation_retry_error"}, time.monotonic() - start, model, failure="citation_retry_error")
+
+
 def answer(question: str, candidates: list, client: object, settings: GenerationSettings) -> AnswerResult:
     start = time.monotonic()
     context = build_context(candidates, settings.context_token_budget)
@@ -118,11 +129,9 @@ def answer(question: str, candidates: list, client: object, settings: Generation
                 revised = client.chat(_correction_messages(messages, initial.text), model=model,
                                       max_tokens=settings.retry_max_tokens)
             except NimResponseError as exc:
-                return _result(initial.text, context, {**usage, "citation_retry_error": type(exc).__name__},
-                               time.monotonic() - start, model)
+                return _correction_failed(initial, context, usage, type(exc).__name__, start, model)
             if not revised.text.strip():
-                return _result(initial.text, context, {**usage, "citation_retry_error": "empty_response"},
-                               time.monotonic() - start, model)
+                return _correction_failed(initial, context, usage, "empty_response", start, model)
             return _result(revised.text, context, {**revised.usage, "reasoning_tokens": revised.reasoning_tokens,
                                                   "citation_retry": True}, time.monotonic() - start, model)
         except NimTokenBudgetError:
@@ -160,8 +169,7 @@ def answer_stream(question: str, candidates: list, client: object, settings: Gen
                         revised.append(delta)
                         yield delta
                     if not "".join(revised).strip():
-                        yield _result(initial.text, context, {**usage, "citation_retry_error": "empty_response"},
-                                      time.monotonic() - start, model)
+                        yield _correction_failed(initial, context, usage, "empty_response", start, model)
                         return
                     metadata = client.last_metadata
                     retry_usage = dict(metadata.usage) if metadata else {}
@@ -172,8 +180,7 @@ def answer_stream(question: str, candidates: list, client: object, settings: Gen
                 except NimResponseError as exc:
                     if revised:
                         yield StreamReset("citation_retry_error")
-                    yield _result(initial.text, context, {**usage, "citation_retry_error": type(exc).__name__},
-                                  time.monotonic() - start, model)
+                    yield _correction_failed(initial, context, usage, type(exc).__name__, start, model)
                 return
             yield initial
             return

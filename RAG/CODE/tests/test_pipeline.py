@@ -405,3 +405,8 @@ def test_full_context_is_a_demo_mode_not_an_evaluation_condition():
     assert DEMO_MODES == (*MODES, "full_context")
     with pytest.raises(ValueError):
         PipelineSettings(full_context_tokens=0)
+
+
+def test_llm_only_refusal_is_recognised_in_any_case():
+    p, _, _ = make()
+    assert p._llm_only("q", "Insufficient_Evidence no idea.", {}, 0.0).insufficient_evidence

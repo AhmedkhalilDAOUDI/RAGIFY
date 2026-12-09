@@ -22,7 +22,7 @@ from backend.nim.client import NimResponseError, NimTokenBudgetError
 
 from generation.citations import parse_citations
 from generation.context import Candidate, build_context
-from generation.generate import AnswerResult, GenerationSettings, StreamReset, answer, answer_stream
+from generation.generate import AnswerResult, GenerationSettings, StreamReset, answer, answer_stream, _abstains
 from generation.prompts import INSUFFICIENT_EVIDENCE, PROMPT_VERSION, llm_only_messages
 from pipeline.contracts import ModeUnavailable, QueryEvent, QueryResult, QuerySettings, RetrievedChunk
 from retrieval.bm25 import BM25Index
@@ -307,7 +307,7 @@ class RagPipeline:
                 for r in retrieved]
 
     def _llm_only(self, question: str, text: str, usage: dict, latency: float, failure: str | None = None) -> AnswerResult:
-        return AnswerResult(text, parse_citations(text, []), [], [], text.strip().startswith(INSUFFICIENT_EVIDENCE),
+        return AnswerResult(text, parse_citations(text, []), [], [], _abstains(text),
                             usage, latency, PROMPT_VERSION,
                             self._model(), failure)
 
