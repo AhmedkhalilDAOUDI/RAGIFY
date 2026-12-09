@@ -13,7 +13,7 @@ import pytest
 from backend.api import create_app
 from backend.api.auth import InMemoryUserStore
 from backend.api.settings import ApiSettings
-from backend.nim.client import NimAuthError, NimRateLimitError, NimUnavailableError
+from backend.nim.client import ChatResult, NimAuthError, NimRateLimitError, NimUnavailableError
 from generation.citations import parse_citations
 from generation.context import Candidate, Source
 from generation.generate import AnswerResult
@@ -364,4 +364,31 @@ def test_technical_generation_failure_is_an_error_not_a_refusal(api, monkeypatch
     response = client.post("/api/query", headers=headers, json={"question": "What?"})
     assert response.status_code == 502 and "INSUFFICIENT_EVIDENCE" not in response.text
     events = event_items(client.post("/api/query/stream", headers=headers, json={"question": "What?"}))
+    assert events[-1][0] == "error" and "final" not in [kind for kind, _ in events]
+
+
+def test_outage_during_citation_correction_reaches_client_as_error_not_success(monkeypatch):
+    pipeline, _, nim = make()
+    client = TestClient(create_app(pipeline, InMemoryUserStore(), ApiSettings(allow_registration=True)))
+    owner, alice = account(client)
+    monkeypatch.setitem(CHUNKS, owner, {"boiler": ("The boiler is serviced every 23 days.", 0.9)})
+    state = {"n": 0}
+
+    def chat(messages, model=None, max_tokens=1024):
+        state["n"] += 1
+        if state["n"] > 1:
+            raise NimUnavailableError("down", 503)
+        return ChatResult("Every 23 days.", {}, None, "stop", 0)
+
+    def chat_stream(messages, model=None, max_tokens=1024):
+        state["n"] += 1
+        if state["n"] > 1:
+            raise NimUnavailableError("down", 503)
+        yield "Every 23 days."
+
+    nim.chat, nim.chat_stream = chat, chat_stream
+    body = {"question": "How often?", "mode": "hybrid"}
+    assert client.post("/api/query", headers=alice, json=body).status_code == 502
+    state["n"] = 0
+    events = event_items(client.post("/api/query/stream", headers=alice, json=body))
     assert events[-1][0] == "error" and "final" not in [kind for kind, _ in events]
