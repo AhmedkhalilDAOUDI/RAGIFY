@@ -58,6 +58,10 @@ class Neo4jStore:
         records, _, _ = self.driver.execute_query(query, params, database_="neo4j")
         return records
 
+    def ping(self) -> bool:
+        records = self._run("RETURN 1 AS ok")
+        return bool(records) and records[0]["ok"] == 1
+
     def ensure_schema(self) -> None:
         """Create constraints and the vector index; refuse to mix embedding spaces."""
         self._run(f"CREATE CONSTRAINT {self.doc.lower()}_key IF NOT EXISTS FOR (d:{self.doc}) REQUIRE d.key IS UNIQUE")

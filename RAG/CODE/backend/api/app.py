@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from starlette.concurrency import run_in_threadpool
 
 from backend.nim.client import NimRateLimitError, NimResponseError, NimUnavailableError
+from backend.observability import RequestMiddleware, identify_user, log_exception, readiness_checks, record_result
 from ingestion.validation import IngestionError
 from pipeline.contracts import ModeUnavailable, QuerySettings, RagService
 
@@ -23,21 +24,12 @@ from .settings import ApiSettings
 
 def create_app(service: RagService, users: UserStore, settings: ApiSettings) -> FastAPI:
     app = FastAPI()
-    app.add_middleware(CORSMiddleware, allow_origins=list(settings.allowed_origins), allow_methods=["*"], allow_headers=["*"])
+    app.add_middleware(CORSMiddleware, allow_origins=list(settings.allowed_origins), allow_methods=["*"],
+                       allow_headers=["*"], expose_headers=["X-Request-ID"])
+    app.add_middleware(RequestMiddleware)
     limiter = TokenBucket(settings.rate_capacity, settings.rate_per_minute)
     login_ip_limiter = TokenBucket(settings.login_rate_capacity, settings.login_rate_per_minute)
     login_username_limiter = TokenBucket(settings.login_rate_capacity, settings.login_rate_per_minute)
-
-    @app.middleware("http")
-    async def security_headers(request: Request, call_next):
-        try:
-            response = await call_next(request)
-        except Exception:
-            response = JSONResponse(status_code=500, content={"detail": "Internal server error."})
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Referrer-Policy"] = "no-referrer"
-        response.headers["X-Frame-Options"] = "DENY"
-        return response
 
     @app.exception_handler(IngestionError)
     async def ingestion_error(_request: Request, exc: IngestionError):
@@ -60,6 +52,7 @@ def create_app(service: RagService, users: UserStore, settings: ApiSettings) -> 
         user = users.get_user_by_id(user_id) if user_id else None
         if user is None:
             raise HTTPException(401, "Authentication required.", headers={"WWW-Authenticate": "Bearer"})
+        identify_user(request.state, user.id)
         return user
 
     def limited(user: User = Depends(current_user)) -> User:
@@ -68,13 +61,15 @@ def create_app(service: RagService, users: UserStore, settings: ApiSettings) -> 
             raise HTTPException(429, "Rate limit exceeded.", headers={"Retry-After": str(retry)})
         return user
 
-    def query_input(body: QueryRequest) -> QuerySettings:
+    def query_input(body: QueryRequest, request: Request) -> QuerySettings:
         if not body.question.strip() or len(body.question) > settings.max_question_chars:
             raise HTTPException(422, "Invalid question length.")
         try:
-            return QuerySettings(mode=body.mode, top_k=body.top_k, candidates=body.candidates, research=body.research)
+            validated = QuerySettings(mode=body.mode, top_k=body.top_k, candidates=body.candidates, research=body.research)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from None
+        request.state.query = {"mode": validated.mode, "top_k": validated.top_k}
+        return validated
 
     def result_data(result, research: bool):
         answer = result.answer
@@ -90,7 +85,7 @@ def create_app(service: RagService, users: UserStore, settings: ApiSettings) -> 
         return payload
 
     @app.post("/api/auth/register", status_code=201)
-    def register(body: Credentials):
+    def register(body: Credentials, request: Request):
         if not settings.allow_registration:
             raise HTTPException(403, "Registration disabled.")
         try:
@@ -98,6 +93,7 @@ def create_app(service: RagService, users: UserStore, settings: ApiSettings) -> 
             user = users.create_user(body.username, body.password)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from None
+        identify_user(request.state, user.id)
         return {"id": user.id, "username": user.username}
 
     @app.post("/api/auth/login")
@@ -109,6 +105,7 @@ def create_app(service: RagService, users: UserStore, settings: ApiSettings) -> 
         user = authenticate(users, body.username, body.password)
         if user is None:
             raise HTTPException(401, "Invalid credentials.")
+        identify_user(request.state, user.id)
         token = secrets.token_urlsafe(32)
         users.save_session(hashlib.sha256(token.encode()).hexdigest(), user.id,
                            datetime.now(timezone.utc) + timedelta(hours=settings.session_hours))
@@ -161,21 +158,28 @@ def create_app(service: RagService, users: UserStore, settings: ApiSettings) -> 
         return entity
 
     @app.post("/api/query")
-    def query(body: QueryRequest, user: User = Depends(limited)):
-        return result_data(service.query(user.id, body.question, query_input(body)), body.research)
+    def query(body: QueryRequest, request: Request, user: User = Depends(limited)):
+        result = service.query(user.id, body.question, query_input(body, request))
+        record_result(request.state, result)
+        return result_data(result, body.research)
 
     @app.post("/api/query/stream")
-    def query_stream(body: QueryRequest, user: User = Depends(limited)):
-        query_settings = query_input(body)
+    def query_stream(body: QueryRequest, request: Request, user: User = Depends(limited)):
+        query_settings = query_input(body, request)
 
         def events():
             try:
                 for event in service.query_stream(user.id, body.question, query_settings):
                     data = result_data(event.data, body.research) if event.kind == "final" else jsonable_encoder(event.data)
+                    if event.kind == "final":
+                        record_result(request.state, event.data)
                     yield f"event: {event.kind}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
             except ModeUnavailable as exc:  # our own configuration message, safe to show
+                request.state.query["outcome"] = "error"
                 yield f"event: error\ndata: {json.dumps({'detail': str(exc)})}\n\n"
-            except Exception:
+            except Exception as exc:
+                request.state.query["outcome"] = "error"
+                log_exception(exc)
                 yield 'event: error\ndata: {"detail":"Query could not be completed."}\n\n'
 
         return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
@@ -183,5 +187,12 @@ def create_app(service: RagService, users: UserStore, settings: ApiSettings) -> 
     @app.get("/api/health")
     def health():
         return {"status": "ok", "demo_banner": settings.demo_banner, "max_upload_bytes": settings.max_upload_bytes}
+
+    @app.get("/api/ready")
+    def ready():
+        checks = readiness_checks(service)
+        if all(checks.values()):
+            return {"status": "ready"}
+        return JSONResponse({"status": "not_ready", "checks": checks}, status_code=503)
 
     return app
