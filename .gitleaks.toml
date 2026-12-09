@@ -1,0 +1,8 @@
+# Default rules, plus one exception: experiment lock files list SHA-256 fingerprints of source files,
+# and file names such as tokenize.py or test_api.py make those digests look like API keys.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Generated experiment lock manifests (file hashes only)"
+paths = ['''EXPERIMENTS/[^/]+/RUN_LOCK\.json$''']
