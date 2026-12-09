@@ -1,0 +1,79 @@
+{
+ "run": "addendum to Offline_BM25_Development_20261204, dev split, 150 answerable queries",
+ "mean_relevant_articles_per_query": 2.6,
+ "results": {
+  "k8": {
+   "overall": {
+    "recall": 0.7511,
+    "mrr": 0.8387,
+    "precision_doc": 0.2342,
+    "precision_chunk": 0.4742,
+    "ndcg": 0.7035,
+    "n": 150
+   },
+   "by_type": {
+    "comparison_query": {
+     "recall": 0.8733,
+     "mrr": 0.874,
+     "precision_doc": 0.2325,
+     "precision_chunk": 0.535,
+     "ndcg": 0.7963,
+     "n": 50
+    },
+    "inference_query": {
+     "recall": 0.61,
+     "mrr": 0.7573,
+     "precision_doc": 0.25,
+     "precision_chunk": 0.3925,
+     "ndcg": 0.5775,
+     "n": 50
+    },
+    "temporal_query": {
+     "recall": 0.77,
+     "mrr": 0.8847,
+     "precision_doc": 0.22,
+     "precision_chunk": 0.495,
+     "ndcg": 0.7368,
+     "n": 50
+    }
+   }
+  },
+  "k16": {
+   "overall": {
+    "recall": 0.8422,
+    "mrr": 0.8398,
+    "precision_doc": 0.1333,
+    "precision_chunk": 0.375,
+    "ndcg": 0.7442,
+    "n": 150
+   },
+   "by_type": {
+    "comparison_query": {
+     "recall": 0.9167,
+     "mrr": 0.874,
+     "precision_doc": 0.1225,
+     "precision_chunk": 0.4,
+     "ndcg": 0.8153,
+     "n": 50
+    },
+    "inference_query": {
+     "recall": 0.75,
+     "mrr": 0.7607,
+     "precision_doc": 0.1537,
+     "precision_chunk": 0.3362,
+     "ndcg": 0.6409,
+     "n": 50
+    },
+    "temporal_query": {
+     "recall": 0.86,
+     "mrr": 0.8847,
+     "precision_doc": 0.1237,
+     "precision_chunk": 0.3887,
+     "ndcg": 0.7763,
+     "n": 50
+    }
+   }
+  }
+ },
+ "check": "recall and MRR match ../results.json exactly"
+}
