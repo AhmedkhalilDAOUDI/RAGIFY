@@ -7,6 +7,8 @@ import os
 @dataclass(frozen=True)
 class ApiSettings:
     allow_registration: bool = False
+    # No sign-in: every visitor shares one workspace. Only for a private or throwaway demo.
+    open_workspace: bool = False
     session_hours: int = 12
     max_upload_bytes: int = 25 * 1024 * 1024
     max_documents_per_user: int = 10
@@ -27,6 +29,7 @@ class ApiSettings:
     def from_env(cls) -> "ApiSettings":
         return cls(
             allow_registration=os.getenv("RAGIFY_ALLOW_REGISTRATION", "false").lower() == "true",
+            open_workspace=os.getenv("RAGIFY_OPEN_WORKSPACE", "false").lower() == "true",
             session_hours=int(os.getenv("RAGIFY_SESSION_HOURS", "12")),
             max_upload_bytes=int(os.getenv("RAGIFY_MAX_UPLOAD_BYTES", str(25 * 1024 * 1024))),
             max_documents_per_user=int(os.getenv("RAGIFY_MAX_DOCUMENTS_PER_USER", "10")),

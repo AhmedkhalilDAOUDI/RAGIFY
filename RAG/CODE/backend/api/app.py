@@ -48,7 +48,12 @@ def create_app(service: RagService, users: UserStore, settings: ApiSettings) -> 
         status = 503 if isinstance(exc, (NimRateLimitError, NimUnavailableError)) else 502
         return JSONResponse(status_code=status, content={"detail": "Inference service unavailable."})
 
+    open_user = User("open-workspace", "guest", "")
+
     def current_user(request: Request) -> User:
+        if settings.open_workspace:
+            identify_user(request.state, open_user.id)
+            return open_user
         scheme, _, token = request.headers.get("authorization", "").partition(" ")
         if scheme.lower() != "bearer" or not token or not token.isascii():
             raise HTTPException(401, "Authentication required.", headers={"WWW-Authenticate": "Bearer"})
@@ -59,8 +64,10 @@ def create_app(service: RagService, users: UserStore, settings: ApiSettings) -> 
         identify_user(request.state, user.id)
         return user
 
-    def limited(user: User = Depends(current_user)) -> User:
-        retry = limiter.take(user.id)
+    def limited(request: Request, user: User = Depends(current_user)) -> User:
+        # one shared account in open mode, so limit each visitor by address instead
+        key = (request.client.host if request.client else "unknown") if settings.open_workspace else user.id
+        retry = limiter.take(key)
         if retry is not None:
             raise HTTPException(429, "Rate limit exceeded.", headers={"Retry-After": str(retry)})
         return user
@@ -198,7 +205,7 @@ def create_app(service: RagService, users: UserStore, settings: ApiSettings) -> 
 
     @app.get("/api/health")
     def health():
-        return {"status": "ok", "demo_banner": settings.demo_banner, "max_upload_bytes": settings.max_upload_bytes}
+        return {"status": "ok", "demo_banner": settings.demo_banner, "open_workspace": settings.open_workspace, "max_upload_bytes": settings.max_upload_bytes}
 
     @app.get("/api/ready")
     def ready():

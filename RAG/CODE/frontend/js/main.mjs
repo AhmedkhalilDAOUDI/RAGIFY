@@ -450,8 +450,18 @@ $('question').addEventListener('keydown', event => {
   }
 });
 
-if (token) apiRequest('/api/auth/me', { token }).then(showWorkspace).catch(() => { showLanding(); $('auth-dialog').showModal(); });
-else if (workspacePage) $('auth-dialog').showModal();
+function startSignedIn() {
+  if (token) apiRequest('/api/auth/me', { token }).then(showWorkspace).catch(() => { showLanding(); $('auth-dialog').showModal(); });
+  else if (workspacePage) $('auth-dialog').showModal();
+}
+// Open-workspace servers have no accounts: skip sign-in and open the shared workspace straight away.
+apiRequest('/api/health').then(health => {
+  if (health?.open_workspace !== true) return startSignedIn();
+  token = 'open-workspace';
+  sessionStorage.removeItem('ragify-token');
+  for (const id of ['nav-signin', 'hero-signin', 'footer-signin', 'signout']) $(id).hidden = true;
+  showWorkspace({ username: t('workspace.shared') });
+}).catch(startSignedIn);
 
 // Floating assistant: the same streamed, cited answers, on every page.
 const SUGGESTIONS = ['assistant.suggestion.1', 'assistant.suggestion.2', 'assistant.suggestion.3'];

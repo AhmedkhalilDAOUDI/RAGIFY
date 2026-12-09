@@ -273,8 +273,8 @@ def test_rate_limit_health_cors_and_nim_errors(api):
     assert upload_limited.post("/api/documents", headers=headers, files={"file": ("a.txt", b"a")}).status_code == 200
     assert upload_limited.post("/api/documents", headers=headers, files={"file": ("b.txt", b"b")}).status_code == 429
     health = client.get("/api/health")
-    assert health.json() == {"status": "ok", "demo_banner": False, "max_upload_bytes": 25 * 1024 * 1024} and "secret" not in health.text.lower()
-    assert TestClient(create_app(service, users, ApiSettings(demo_banner=True, max_upload_bytes=5 * 1024 * 1024))).get("/api/health").json() == {"status": "ok", "demo_banner": True, "max_upload_bytes": 5 * 1024 * 1024}
+    assert health.json() == {"status": "ok", "demo_banner": False, "open_workspace": False, "max_upload_bytes": 25 * 1024 * 1024} and "secret" not in health.text.lower()
+    assert TestClient(create_app(service, users, ApiSettings(demo_banner=True, max_upload_bytes=5 * 1024 * 1024))).get("/api/health").json() == {"status": "ok", "demo_banner": True, "open_workspace": False, "max_upload_bytes": 5 * 1024 * 1024}
     assert health.headers["X-Content-Type-Options"] == "nosniff"
     assert health.headers["Referrer-Policy"] == "no-referrer"
     assert health.headers["X-Frame-Options"] == "DENY"
@@ -392,3 +392,14 @@ def test_outage_during_citation_correction_reaches_client_as_error_not_success(m
     state["n"] = 0
     events = event_items(client.post("/api/query/stream", headers=alice, json=body))
     assert events[-1][0] == "error" and "final" not in [kind for kind, _ in events]
+
+
+def test_open_workspace_needs_no_sign_in_and_reports_itself():
+    service = FakeService()
+    client = TestClient(create_app(service, InMemoryUserStore(), ApiSettings(open_workspace=True)))
+    assert client.get("/api/health").json()["open_workspace"] is True
+    assert client.get("/api/auth/me").json()["username"] == "guest"
+    assert client.post("/api/documents", files={"file": ("memo.txt", b"fact")}).status_code == 200
+    assert client.post("/api/query", json={"question": "A question?"}).status_code == 200
+    assert TestClient(create_app(service, InMemoryUserStore(), ApiSettings())).post(
+        "/api/query", json={"question": "A question?"}).status_code == 401
