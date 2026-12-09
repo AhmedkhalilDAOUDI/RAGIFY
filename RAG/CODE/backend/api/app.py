@@ -3,6 +3,7 @@
 import hashlib
 import json
 import secrets
+import unicodedata
 from datetime import datetime, timedelta, timezone
 
 from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
@@ -126,6 +127,9 @@ def create_app(service: RagService, users: UserStore, settings: ApiSettings) -> 
 
     @app.post("/api/documents")
     async def upload(file: UploadFile = File(...), user: User = Depends(limited)):
+        filename = file.filename or ""
+        if "/" in filename or "\\" in filename or any(unicodedata.category(c) == "Cc" for c in filename):
+            raise HTTPException(400, "Invalid upload filename.")
         # shortcut: simultaneous uploads can pass this check; use an atomic store guard if strict concurrency is needed.
         if len(service.list_documents(user.id)) >= settings.max_documents_per_user:
             raise HTTPException(409, "Document limit reached.")
@@ -136,7 +140,7 @@ def create_app(service: RagService, users: UserStore, settings: ApiSettings) -> 
             if size > settings.max_upload_bytes:
                 raise HTTPException(413, "File exceeds the size limit.")
             chunks.append(block)
-        report = await run_in_threadpool(service.index, user.id, b"".join(chunks), file.filename or "")
+        report = await run_in_threadpool(service.index, user.id, b"".join(chunks), filename)
         return jsonable_encoder(report)
 
     @app.get("/api/documents")
