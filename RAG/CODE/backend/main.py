@@ -14,6 +14,7 @@ from backend.api import create_app
 from backend.api.settings import ApiSettings
 from backend.nim.client import NimClient
 from backend.nim.config import NimSettings
+from backend.observability import configure_logging
 from backend.users_neo4j import Neo4jUserStore
 from graph.extraction import extract_document
 from pipeline.service import PipelineSettings, RagPipeline
@@ -46,6 +47,7 @@ FRONTEND_DIR = Path(__file__).resolve().parents[1] / "frontend"
 
 
 def build_app():
+    configure_logging()
     service, users = build_service()
     app = create_app(service, users, ApiSettings.from_env())
     # Same origin as the API: no CORS needed. Mounted last so /api routes take precedence.
