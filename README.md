@@ -75,12 +75,21 @@ Self-registration is off by default. Set `RAGIFY_ALLOW_REGISTRATION=true` in `.e
 sign-in dialog. Other settings (session length, upload size, rate limits, allowed origins) are read from
 `RAGIFY_*` variables in `RAG/CODE/backend/api/settings.py`.
 
+## Run locally with Docker
+
+For first-time setup, copy `.env.example` to `.env` in the repository root. Fill in the NVIDIA API key and model settings, and set `NEO4J_PASSWORD` to a password of at least eight characters.
+Run `docker compose up --build -d --wait`, then open <http://127.0.0.1:8000>. Use `docker compose down` to stop the stack. Neo4j data persists in a named volume.
+
 ## Tests
 
 ```bash
 RAG/CODE/scripts/test.sh                      # Python suite; Neo4j tests run when NEO4J_* is set
 node --test RAG/CODE/frontend/tests/          # frontend logic
 ```
+
+## Continuous integration
+
+Every push and pull request runs the Python suite both offline from Neo4j and against a fresh Neo4j instance, runs the frontend tests on Node LTS, builds the Docker image, and scans the full Git history with Gitleaks.
 
 ## Data
 
