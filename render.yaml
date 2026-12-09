@@ -5,8 +5,8 @@ services:
     dockerfilePath: ./RAG/CODE/Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
-    # Free sleeps; Starter keeps the app available.
-    plan: starter
+    # Free: sleeps after inactivity, so the first request after a pause is slow. Starter keeps it awake.
+    plan: free
     envVars:
       - key: NVIDIA_API_KEY
         sync: false
