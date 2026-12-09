@@ -398,6 +398,8 @@ def test_open_workspace_needs_no_sign_in_and_reports_itself():
     service = FakeService()
     client = TestClient(create_app(service, InMemoryUserStore(), ApiSettings(open_workspace=True)))
     assert client.get("/api/health").json()["open_workspace"] is True
+    home = client.get("/", follow_redirects=False)
+    assert home.status_code == 307 and home.headers["location"] == "/workspace/"
     assert client.get("/api/auth/me").json()["username"] == "guest"
     assert client.post("/api/documents", files={"file": ("memo.txt", b"fact")}).status_code == 200
     assert client.post("/api/query", json={"question": "A question?"}).status_code == 200

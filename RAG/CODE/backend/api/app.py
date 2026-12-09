@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.encoders import jsonable_encoder
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
 from starlette.concurrency import run_in_threadpool
 
 from backend.nim.client import NimRateLimitError, NimResponseError, NimUnavailableError
@@ -202,6 +202,11 @@ def create_app(service: RagService, users: UserStore, settings: ApiSettings) -> 
                 yield 'event: error\ndata: {"detail":"Query could not be completed."}\n\n'
 
         return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+    if settings.open_workspace:
+        @app.get("/", include_in_schema=False)
+        def home():  # no accounts, so the landing page is skipped too
+            return RedirectResponse("/workspace/", status_code=307)
 
     @app.get("/api/health")
     def health():
