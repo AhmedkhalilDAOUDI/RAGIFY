@@ -27,6 +27,13 @@ class CitationResult:
     coverage: float
 
 
+def _cited_prose(line: str) -> bool:
+    """'Label: some words [1].' is a cited sentence, not a YAML field whose whole value is a list."""
+    value = line.split(":", 1)[1]
+    return bool(MARKER.search(value) or ALIAS.search(value)) and bool(
+        re.search(r"\w", ALIAS.sub("", MARKER.sub("", value))))
+
+
 def _structured(text: str) -> bool:
     value = text.lstrip()
     if value.startswith(("{", "[")):
@@ -37,7 +44,8 @@ def _structured(text: str) -> bool:
             pass
     lines = [line.strip() for line in value.splitlines() if line.strip()]
     return value.startswith("---\n") or (len(lines) >= 2 and
-        all(re.match(r"^(?:-\s*)?[A-Za-z_][\w-]*:\s", line) for line in lines)) or (
+        all(re.match(r"^(?:-\s*)?[A-Za-z_][\w-]*:\s", line) for line in lines) and
+        not any(_cited_prose(line) for line in lines)) or (
         len(lines) == 1 and bool(re.fullmatch(r"[A-Za-z_][\w-]*:\s*\[[^\]]+\]", lines[0])))
 
 
@@ -132,9 +140,9 @@ def parse_citations(text: str, sources: list) -> CitationResult:
     chunk_ids: list[str] = []
     invalid: list[int] = []
 
-    def alias(match: re.Match, part: str) -> str:
-        before = part[:match.start()].rstrip()
-        if not before or not (before[-1].isalnum() or before[-1] in ".,;:!?)]}") or \
+    def alias(match: re.Match, part: str, earlier: str) -> str:
+        before = (earlier + part[:match.start()]).rstrip()
+        if not before or not (before[-1].isalnum() or before[-1] in ".,;:!?)]}`") or \
            part[match.end():].startswith("("):
             return match.group()
         numbers = [int(value) for value in ALIAS_NUMBER.findall(match.group())]
@@ -155,15 +163,19 @@ def parse_citations(text: str, sources: list) -> CitationResult:
         return "[" + ", ".join(map(str, valid)) + "]" if valid else ""
 
     parts = []
+    structured = _structured(text)
     for part, prose in _segments(text):
         if prose:
-            part = ALIAS.sub(lambda match: alias(match, part), part)
+            earlier = "".join(parts)
+            part = ALIAS.sub(lambda match: alias(match, part, earlier), part)
             part = MARKER.sub(replace, part)
         parts.append(part)
     cleaned = "".join(parts)
     cleaned = re.sub(r" +(?=[.,!?])", "", cleaned).strip()
     parts = _sentences(cleaned)
-    sentences = [SentenceCitation(part.strip(), any(MARKER.search(span) for span, prose in _segments(part) if prose))
+    # coverage follows the same protection decision as citation binding: protected structured text cites nothing
+    sentences = [SentenceCitation(part.strip(), not structured and
+                                  any(MARKER.search(span) for span, prose in _segments(part) if prose))
                  for part in parts if part.strip()]
     coverage = sum(sentence.cited for sentence in sentences) / len(sentences) if sentences else 0.0
     return CitationResult(cleaned, chunk_ids, invalid, sentences, coverage)

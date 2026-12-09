@@ -1,7 +1,7 @@
 """Development-only fictional cases, separate from the frozen held-out suite."""
 from types import SimpleNamespace
 
-from backend.nim.client import ChatResult, RequestMetadata
+from backend.nim.client import ChatResult, NimUnavailableError, RequestMetadata
 from generation.citations import parse_citations
 from generation.context import Candidate, build_context
 from generation.generate import GenerationSettings, StreamReset, answer, answer_stream
@@ -120,3 +120,50 @@ def test_retry_never_auto_fills_a_source_the_model_still_omits():
                     bridge_sources(), client, GenerationSettings())
     assert len(client.calls) == 2 and result.citations.chunk_ids == ['b']
     assert result.usage['citation_retry'] is True
+
+
+def test_labelled_lines_with_citations_keep_their_bindings():
+    result = parse_citations('Lead: Alpha [1].\nCode: Beta [2].', context())
+    assert result.chunk_ids == ['a', 'b'] and result.coverage == 1.0
+    alias = parse_citations('Lead: Alpha [n=1].\nCode: Beta [n=2].', context())
+    assert alias.chunk_ids == ['a', 'b']
+
+
+def test_protected_structured_text_reports_no_coverage():
+    result = parse_citations('key: [1]\nother: [2]', context())
+    assert result.chunk_ids == [] and result.coverage == 0.0
+
+
+def test_alias_right_after_inline_code_is_bound():
+    result = parse_citations('Run `make` [n=1].', context())
+    assert result.chunk_ids == ['a'] and result.text == 'Run `make` [1].'
+
+
+class FailingCorrection(Client):
+    def chat(self, messages, model=None, max_tokens=None):
+        if self.calls:
+            self.calls.append((messages, max_tokens))
+            raise NimUnavailableError('down', 503)
+        return super().chat(messages, model, max_tokens)
+
+    def chat_stream(self, messages, model=None, max_tokens=None):
+        if self.calls:
+            self.calls.append((messages, max_tokens))
+            raise NimUnavailableError('down', 503)
+        return super().chat_stream(messages, model, max_tokens)
+
+
+def test_outage_while_correcting_an_uncited_answer_is_a_technical_failure():
+    sources = [source('a', 'The boiler is serviced every 23 days.')]
+    result = answer('How often?', sources, FailingCorrection(['Every 23 days.']), GenerationSettings())
+    assert result.failure == 'citation_retry_error' and result.citations.chunk_ids == []
+    events = list(answer_stream('How often?', sources, FailingCorrection(streams=[['Every 23 days.']]),
+                                GenerationSettings()))
+    assert events[-1].failure == 'citation_retry_error'
+
+
+def test_outage_while_correcting_a_fully_cited_answer_keeps_it():
+    initial = 'The chip for the Oriole plan ends support in 2040 [2].'
+    result = answer('When?', bridge_sources(), FailingCorrection([initial]), GenerationSettings())
+    assert result.failure is None and result.text == initial
+    assert result.usage['citation_retry_error'] == 'NimUnavailableError'
