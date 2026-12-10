@@ -1,8 +1,31 @@
 # Acceptance: upload to cited answer through the real API (v2)
 
 **Status.** These are self-checks by the pipeline owner. The independent review of v1
-(`INDEPENDENT_REVIEW_v1.md`) withheld sign-off. v2 addresses each of its findings, and is waiting for the
-independent recheck.
+(`INDEPENDENT_REVIEW_v1.md`) withheld sign-off. v2 addressed each of its findings. The independent recheck of v2
+(`INDEPENDENT_REVIEW_v2.md`, at 7b3bc95) also withheld sign-off, on 18 reproducible test failures. v3 below
+addresses them and is waiting for a second independent recheck.
+
+## Changes since the v2 recheck (v3)
+| Recheck finding | Change | Where |
+|---|---|---|
+| YAML comments and quoted scalars earned citations; a Markdown reference definition `[n=2]: /reference` became a citation | A trailing `# comment` or a fully quoted value no longer makes a YAML line prose. Reference-definition lines are protected like code. | `RAG/CODE/generation/citations.py` |
+| A multi-sentence fence reported 25% coverage while binding nothing | Coverage is decided once on the whole answer, by marker position in prose spans. A sentence inside a fence is never re-read as prose. | `RAG/CODE/generation/citations.py` |
+| A negated fact (`never ... 23 days`) and a decimal (`1.23 days`) passed | The fact must sit in a sentence that does not negate it, and a digit before a decimal point belongs to the number | `check_acceptance.py` |
+| `[999]` printed after `[1]` passed when metadata reported no invalid number | Every printed number must resolve to a shown source | `check_acceptance.py` |
+| Swapped markers passed | Some sentence citing each required source must state part of that source's passage | `check_acceptance.py` |
+| A refusal could assert "nine million dollars" | Magnitude and currency words count as an asserted amount | `check_acceptance.py` |
+| A document-store outage passed as a provider failure | The JSON detail and every stream error must name a model or inference failure | `check_acceptance.py` |
+| A missing decoy upload, or a missing `duplicate` field, passed | The whole corpus (`cases.json` `corpus`) must be freshly indexed, and freshness must be stated (`duplicate: false`) | `check_acceptance.py`, `cases.json` |
+| An answer to a different question, or a cited chunk that was never retrieved, passed | The response question must equal the case question; every cited chunk must be in `retrieved` | `check_acceptance.py` |
+| Page 88 of a one-page PDF, or a section `7.1 ... (see 6.2)`, passed | The cited page must lie within the document's page count; the clause label must head a section path component | `check_acceptance.py` |
+| A signature mismatch was accepted for the parse-stage `corrupt.pdf` | Each PDF rejection names its stage (`detail_must_not_contain`) | `cases.json` |
+| `31 months` failed where `thirty-one months` passed | Number words and digits compare equal | `check_acceptance.py` |
+
+The recheck's 18 failing tests (`test_check_acceptance_recheck.py`) now pass, with all earlier checker tests
+(46 in total), and two parser tests were added to `tests/test_citation_candidate.py`. Pipeline suite:
+248 passed, 21 skipped. The three saved v2 captures still score 15/15 under the v3 checker; no live rerun was
+needed: the old and new parsers give identical text, citations and per-sentence coverage on all 276 saved
+real answers (the 36 acceptance answers and 240 answers from a private local benchmark).
 
 ## Changes since the v1 review
 | Review finding | Change | Where |
@@ -32,8 +55,9 @@ Both versions pass the live cases. The two pipeline defects need inputs that the
 written as labelled lines, and an outage on the second model call. The unit tests cover them
 (`tests/test_citation_candidate.py`).
 
-Rescored with the stricter checker, the v1 files give baseline 2/14 and candidate 14/14 on the 14 original rows.
-Each also gets one new failing row, because v1 never uploaded `corrupt.pdf`.
+Rescored with the v2 checker, the v1 files give baseline 2/14 and candidate 14/14 on the 14 original rows.
+Each also gets one new failing row, because v1 never uploaded `corrupt.pdf`. Under the v3 checker the v1 files score
+2/15 and 6/15, because v1 never uploaded the decoys `tull.md` and `marrow.txt` that every answered case now requires.
 
 On the candidate code (`../release_check/candidate/`):
 - graph positive control: 2/2 PASS

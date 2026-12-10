@@ -167,3 +167,16 @@ def test_outage_while_correcting_a_fully_cited_answer_keeps_it():
     result = answer('When?', bridge_sources(), FailingCorrection([initial]), GenerationSettings())
     assert result.failure is None and result.text == initial
     assert result.usage['citation_retry_error'] == 'NimUnavailableError'
+
+
+def test_yaml_comments_quoted_scalars_reference_definitions_and_fences_earn_no_citation():
+    for text in ('ids: [1] # selected IDs\nbackup: [2]', 'ids: [1]\nmessage: "literal [n=2]"',
+                 'A fact.\n\n[n=2]: /reference', '```text\nAlpha. Beta [1]. Gamma.\n```'):
+        result = parse_citations(text, context())
+        assert (result.text, result.chunk_ids, result.coverage) == (text, [], 0.0), text
+
+
+def test_cited_prose_around_a_fence_still_counts():
+    result = parse_citations('Alpha holds [1].\n```\nx [2].\n```\nBeta holds [2].', context())
+    assert result.chunk_ids == ['a', 'b']
+    assert [s.cited for s in result.sentences] == [True, False, True]

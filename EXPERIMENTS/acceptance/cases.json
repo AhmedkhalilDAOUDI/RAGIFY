@@ -119,17 +119,29 @@
   {
    "filename": "broken.pdf",
    "expect_status": 400,
-   "detail_must_contain": "PDF"
+   "detail_must_contain": "PDF",
+   "detail_must_not_contain": "could not be read"
   },
   {
    "filename": "corrupt.pdf",
    "expect_status": 400,
-   "detail_must_contain": "PDF"
+   "detail_must_contain": "PDF",
+   "detail_must_not_contain": "does not match"
   },
   {
    "filename": "notes.exe",
    "expect_status": 400,
    "detail_must_contain": "Unsupported"
   }
+ ],
+ "corpus": [
+  "harbor.md",
+  "marsh.md",
+  "depot.md",
+  "tessaline.txt",
+  "boiler.txt",
+  "tull.md",
+  "marrow.txt",
+  "handbook.pdf"
  ]
 }
