@@ -27,6 +27,14 @@ def src(n, cid, doc, text, section=""):
 
 
 def good():
+    r = _good()
+    for run in r["runs"]:  # the API returns every retrieved candidate; shown sources are a subset
+        if "sources" in run["body"]:
+            run["body"]["retrieved"] = [s["candidate"] for s in run["body"]["sources"]]
+    return r
+
+
+def _good():
     return {"candidate": "c", "environment": "local_live", "documents": {"A": "a.md", "B": "b.md", "H": "h.pdf"},
             "uploads": [{"filename": "broken.pdf", "status_code": 400, "body": {"detail": "The file content does not match its PDF extension."}}]
                        + [{"filename": f, "status_code": 200, "body": {"doc_id": d, "chunks": 1, "duplicate": False}}

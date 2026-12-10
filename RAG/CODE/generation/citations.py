@@ -10,6 +10,8 @@ ALIAS = re.compile(r"\[\s*n\s*=?\s*\d+(?:\s*[,;]\s*n\s*=?\s*\d+)*\s*\]", re.I)
 ALIAS_NUMBER = re.compile(r"n\s*=?\s*(\d+)", re.I)
 BACKTICKS = re.compile(r"`+")
 FENCE = re.compile(r"^[ \t]*(`{3,}|~{3,})")
+# a Markdown reference definition, '[label]: destination "optional title"', is markup, not a citation
+REFERENCE_DEFINITION = re.compile(r"^[ \t]{0,3}\[[^\]\n]+\]:[ \t]*\S+(?:[ \t]+(?:\"[^\"\n]*\"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*\r?\n?$")
 
 
 @dataclass(frozen=True)
@@ -29,7 +31,9 @@ class CitationResult:
 
 def _cited_prose(line: str) -> bool:
     """'Label: some words [1].' is a cited sentence, not a YAML field whose whole value is a list."""
-    value = line.split(":", 1)[1]
+    value = re.sub(r"(?:^|\s)#.*$", "", line.split(":", 1)[1]).strip()  # a YAML comment is not prose
+    if re.fullmatch(r'"[^"]*"|\'[^\']*\'', value):  # nor is a quoted scalar
+        return False
     return bool(MARKER.search(value) or ALIAS.search(value)) and bool(
         re.search(r"\w", ALIAS.sub("", MARKER.sub("", value))))
 
@@ -65,7 +69,7 @@ def _segments(text: str):
                 fence_char, fence_width = "", 0
             yield line, False
             continue
-        if fence_char:
+        if fence_char or REFERENCE_DEFINITION.match(line):
             yield line, False
             continue
         marks = list(BACKTICKS.finditer(line))
@@ -172,10 +176,18 @@ def parse_citations(text: str, sources: list) -> CitationResult:
         parts.append(part)
     cleaned = "".join(parts)
     cleaned = re.sub(r" +(?=[.,!?])", "", cleaned).strip()
-    parts = _sentences(cleaned)
-    # coverage follows the same protection decision as citation binding: protected structured text cites nothing
-    sentences = [SentenceCitation(part.strip(), not structured and
-                                  any(MARKER.search(span) for span, prose in _segments(part) if prose))
-                 for part in parts if part.strip()]
+    # coverage follows the same protection decision as citation binding, made once on the whole answer so a
+    # sentence inside a fence or other protected span is never re-read as prose
+    marks, offset = [], 0
+    for span, prose in _segments(cleaned):
+        if prose and not structured:
+            marks.extend(offset + match.start() for match in MARKER.finditer(span))
+        offset += len(span)
+    sentences, cursor = [], 0
+    for part in _sentences(cleaned):
+        start = cleaned.find(part, cursor)
+        end = start + len(part)
+        cursor = end
+        sentences.append(SentenceCitation(part, any(start <= mark < end for mark in marks)))
     coverage = sum(sentence.cited for sentence in sentences) / len(sentences) if sentences else 0.0
     return CitationResult(cleaned, chunk_ids, invalid, sentences, coverage)
