@@ -42,6 +42,24 @@ A chunk counts as relevant if it comes from one of the question's evidence artic
 
 On 120 frozen questions, adding verified clause labels raised the reply rate from **28% to 82%** on the 100 answerable cases. This measures response behavior, not answer accuracy. [See the protocol, all counts, and limitations](docs/evaluation/clause-metadata.md).
 
+### ISO 9001 benchmark: synchronized run (10 Dec)
+
+![RAGIFY ISO 9001 benchmark: 6 Dec vs. 10 Dec response categories, and the 10 Dec run by stage](docs/evaluation/iso-synchronized-run.svg)
+
+One run on the corrected answer key covered retrieval, the evidence check and the saved answers, using the deployed code and a local Qwen2.5 14B model. It had 100 answerable and 20 unsupported questions.
+
+| Stage | Result | Precision | Recall | Accuracy |
+| --- | --- | ---: | ---: | ---: |
+| Retrieval (top 8) | all reference evidence for 95/100; 94/100 after context packing | 13.8% of chunks* | 95% of questions, 95.7% of passages | n/a |
+| Evidence check | passed 91/100 answerable, 0/20 unsupported | 100% | 91% | 92.5% (111/120) |
+| Answered correctly, provisional | 19 correct, 61 partial, 15 wrong, 5 refused | 20.0% strict, 84.2% lenient | 19% strict, 80% lenient | 32.5% strict, 83.3% lenient |
+
+\* Each question has about 1.15 reference passages, so chunk precision at 8 cannot exceed about 14%. MRR at 8 is 0.857.
+
+**Compared with the clause-metadata chart above**, replies rose from 82 to 95 per 100 answerable questions, clear refusals fell from 16 to 5, and review flags from 2 to 0. All 20 unsupported questions were refused in both. The two runs differ in more than one way: the 6 Dec comparison used the prior answer key and fixed evidence, while the 10 Dec run used the corrected key and the current parser and generator. The gap is a before-and-after record, not the effect of a single change.
+
+The answered-correctly figures come from a local automated judge that has not been calibrated against human grades. They are provisional until human grading. "Strict" counts only correct answers; "lenient" also counts partial ones. These are development questions, and the clause-heading parser behind the evidence-check result was developed on the same document.
+
 ## What it does
 
 - **Ingestion**: PDF, DOCX, MD and TXT up to 25 MB; scanned pages go through hosted OCR. Documents are split into
