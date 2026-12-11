@@ -120,6 +120,9 @@ def _sentences(text: str) -> list[str]:
         if text[pos] == ".":
             if pos and pos + 1 < len(text) and text[pos - 1].isdigit() and text[pos + 1].isdigit():
                 continue
+            # "1." opening a numbered list item is a marker, not a sentence
+            if re.fullmatch(r"\s*\d{1,3}", text[text.rfind("\n", 0, pos) + 1:pos]):
+                continue
             prefix = text[start:pos + 1].lower()
             if any(prefix.endswith(abbreviation) for abbreviation in abbreviations):
                 continue

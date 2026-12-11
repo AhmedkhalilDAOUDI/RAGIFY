@@ -81,6 +81,18 @@ def test_citation_coverage_preserves_decimals_and_abbreviations():
     assert len(other.sentences) == 2 and other.coverage == 1.0
 
 
+def test_citation_coverage_ignores_numbered_list_markers():
+    sources = build_context([candidate("a", "pumps"), candidate("b", "valves")], 10000).sources
+    listed = parse_citations("Checks:\n1. Pumps are checked monthly [1].\n  2. Valves are checked yearly [2].", sources)
+    assert [s.text for s in listed.sentences] == [
+        "Checks:\n1. Pumps are checked monthly [1].", "2. Valves are checked yearly [2]."]
+    assert listed.coverage == 1.0
+    partly = parse_citations("1. Pumps are checked monthly [1].\n2. Valves are checked yearly.", sources)
+    assert [s.cited for s in partly.sentences] == [True, False]
+    # a number ending a sentence is still a sentence end
+    assert len(parse_citations("The limit is 12. It applies yearly [1].", sources).sentences) == 2
+
+
 def test_citation_range_is_bounded_by_sources():
     sources = build_context([candidate("a", "alpha"), candidate("b", "beta")], 10000).sources
     result = parse_citations("Fact [1-1000000000].", sources)
