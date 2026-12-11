@@ -48,7 +48,7 @@ One run on the corrected answer key covered retrieval, the evidence check and th
 
 | Stage | Result | Precision | Recall | F1 | Accuracy |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Retrieval (top 8) | all reference evidence for 95/100; 94/100 after context packing | 13.8% of chunks* | 95% of questions, 95.7% of passages | 24.1%* | n/a |
+| Retrieval (top 8) | all reference evidence for 95/100; 94/100 after context packing | 13.8% of chunks* | 95% of questions, 95.7% of passages | 24.0%* | n/a |
 | Evidence check | passed 91/100 answerable, 0/20 unsupported | 100% | 91% | 95.3% | 92.5% (111/120) |
 | Answered correctly, provisional | 19 correct, 61 partial, 15 wrong, 5 refused | 20.0% strict, 84.2% lenient | 19% strict, 80% lenient | 19.5% strict, 82.1% lenient | 32.5% strict, 83.3% lenient |
 
