@@ -48,17 +48,23 @@ On 120 frozen questions, adding verified clause labels raised the reply rate fro
 
 One run on the corrected answer key covered retrieval, the evidence check and the saved answers, using the deployed code and a local Qwen2.5 14B model. It had 100 answerable and 20 unsupported questions.
 
-| Stage | Result | Precision | Recall | Accuracy |
-| --- | --- | ---: | ---: | ---: |
-| Retrieval (top 8) | all reference evidence for 95/100; 94/100 after context packing | 13.8% of chunks* | 95% of questions, 95.7% of passages | n/a |
-| Evidence check | passed 91/100 answerable, 0/20 unsupported | 100% | 91% | 92.5% (111/120) |
-| Answered correctly, provisional | 19 correct, 61 partial, 15 wrong, 5 refused | 20.0% strict, 84.2% lenient | 19% strict, 80% lenient | 32.5% strict, 83.3% lenient |
+| Stage | Result | Precision | Recall | F1 | Accuracy |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Retrieval (top 8) | all reference evidence for 95/100; 94/100 after context packing | 13.8% of chunks* | 95% of questions, 95.7% of passages | 24.1%* | n/a |
+| Evidence check | passed 91/100 answerable, 0/20 unsupported | 100% | 91% | 95.3% | 92.5% (111/120) |
+| Answered correctly, provisional | 19 correct, 61 partial, 15 wrong, 5 refused | 20.0% strict, 84.2% lenient | 19% strict, 80% lenient | 19.5% strict, 82.1% lenient | 32.5% strict, 83.3% lenient |
 
-\* Each question has about 1.15 reference passages, so chunk precision at 8 cannot exceed about 14%. MRR at 8 is 0.857.
+\* Each question has about 1.15 reference passages, so chunk precision at 8 cannot exceed about 14%, and retrieval F1 (from chunk precision and passage recall) is held down by that ceiling, not by missed evidence. MRR at 8 is 0.857.
 
 **Compared with the clause-metadata chart above**, replies rose from 82 to 95 per 100 answerable questions, clear refusals fell from 16 to 5, and review flags from 2 to 0. All 20 unsupported questions were refused in both. The two runs differ in more than one way: the 6 Dec comparison used the prior answer key and fixed evidence, while the 10 Dec run used the corrected key and the current parser and generator. The gap is a before-and-after record, not the effect of a single change.
 
 The answered-correctly figures come from a local automated judge that has not been calibrated against human grades. They are provisional until human grading. "Strict" counts only correct answers; "lenient" also counts partial ones. These are development questions, and the clause-heading parser behind the evidence-check result was developed on the same document.
+
+### ISO 9001 work from 4 to 10 Dec
+
+![Every measured ISO 9001 result from 4 to 10 Dec, coloured by question set](docs/evaluation/iso-progress-dec4-10.svg)
+
+Every measured run from 4 to 10 Dec, coloured by question set. Only the teal line is one benchmark tracked over time: the 120-question set (100 answerable), first scored with the earlier answer key (hollow dots) and then with the corrected one. The other colours are separate, smaller sets with different questions, labels and methods, so their points cannot be compared with each other or with the teal line. The 19 correct answers on 10 Dec come from an uncalibrated local judge and are provisional.
 
 ## What it does
 
