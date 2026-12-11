@@ -38,8 +38,6 @@ A chunk counts as relevant if it comes from one of the question's evidence artic
 
 ### Clause metadata: fixed-evidence comparison
 
-![RAGIFY clause-label comparison: 28 to 82 replies per 100 answerable questions](docs/evaluation/clause-metadata-comparison.svg)
-
 On 120 frozen questions, adding verified clause labels raised the reply rate from **28% to 82%** on the 100 answerable cases. This measures response behavior, not answer accuracy. [See the protocol, all counts, and limitations](docs/evaluation/clause-metadata.md).
 
 ### ISO 9001 benchmark: synchronized run (10 Dec)
@@ -56,7 +54,7 @@ One run on the corrected answer key covered retrieval, the evidence check and th
 
 \* Each question has about 1.15 reference passages, so chunk precision at 8 cannot exceed about 14%, and retrieval F1 (from chunk precision and passage recall) is held down by that ceiling, not by missed evidence. MRR at 8 is 0.857.
 
-**Compared with the clause-metadata chart above**, replies rose from 82 to 95 per 100 answerable questions, clear refusals fell from 16 to 5, and review flags from 2 to 0. All 20 unsupported questions were refused in both. The two runs differ in more than one way: the 6 Dec comparison used the prior answer key and fixed evidence, while the 10 Dec run used the corrected key and the current parser and generator. The gap is a before-and-after record, not the effect of a single change.
+**Compared with the 6 Dec clause-metadata comparison above**, replies rose from 82 to 95 per 100 answerable questions, clear refusals fell from 16 to 5, and review flags from 2 to 0. All 20 unsupported questions were refused in both. The two runs differ in more than one way: the 6 Dec comparison used the prior answer key and fixed evidence, while the 10 Dec run used the corrected key and the current parser and generator. The gap is a before-and-after record, not the effect of a single change.
 
 The answered-correctly figures come from a local automated judge that has not been calibrated against human grades. They are provisional until human grading. "Strict" counts only correct answers; "lenient" also counts partial ones. These are development questions, and the clause-heading parser behind the evidence-check result was developed on the same document.
 
