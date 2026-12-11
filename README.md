@@ -11,7 +11,7 @@ they mention, and compares six retrieval strategies, from keyword search to Grap
 
 ### Held-out benchmark: Regular RAG vs. GraphRAG
 
-Both systems answered the same **48 questions** over **80 fictional documents**. The **96 responses** were graded blind. Regular RAG used hybrid retrieval with reranking; GraphRAG added graph-based expansion.
+Both systems answered the same **48 questions** over **80 fictional documents**. The set was frozen before the run, and neither system was tuned on it before this run; it has been used for development since, so later changes cannot be scored on it. The **96 responses** were graded by an automated reviewer that did not know which system wrote each response; no human grading was done. Regular RAG used hybrid retrieval with reranking; GraphRAG added graph-based expansion. Both used the same local Qwen2.5 14B model and passed only the top 2 passages (from 4 candidates) to it, a tighter setting than the product's default of 8.
 
 | Result | Regular RAG | GraphRAG |
 | --- | ---: | ---: |
@@ -23,7 +23,7 @@ Both systems answered the same **48 questions** over **80 fictional documents**.
 
 Both systems declined all **10 unsupported questions**. Of those refusals, **3/10** for Regular RAG and **5/10** for GraphRAG were confirmed as proper under the grading rubric; the remainder were unresolved.
 
-GraphRAG led on this set, but the paired result for fully correct multi-hop answers was inconclusive (exact McNemar test, **p = 0.180**). This is a synthetic, controlled benchmark using local deterministic embedding and reranking, not a measure of production accuracy.
+GraphRAG led on this set, but the difference is not statistically significant: on the 30 paired multi-hop questions, GraphRAG alone was right on 7 and Regular RAG alone on 2 (exact McNemar test, **p = 0.180**). At this effect size, about 91 paired multi-hop questions would be needed for 80% power. This is a synthetic, controlled benchmark using local deterministic embedding and reranking, not a measure of production accuracy.
 
 ### Retrieval metrics: keyword search on MultiHop-RAG (development split)
 
