@@ -64,24 +64,12 @@ if (globalThis.document) {
   mountOrbs(document);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Hero: the orb runs through the answering steps.
+  // Hero: the living orb.
   const heroCanvas = document.querySelector('.hero-orb');
-  const hero = createLivingOrb(heroCanvas, { dots: Math.min(innerWidth, innerHeight) < 700 ? 600 : 900 });
-  const heroLine = document.querySelector('.hero-step');
-  // Every step in the order MORE plays them, from upload to the written answer.
-  const heroSteps = [['upload', 'listening'], ...STEPS, ['done', 'done']];
-  let h = 0;
-  const showHero = () => {
-    const [key, state] = heroSteps[h];
-    hero.setState(state);
-    heroLine.textContent = key === 'done' ? t('app.done') : t(`home.step.${key}`);
-  };
-  showHero();
-  if (!reduced) setInterval(() => { h = (h + 1) % heroSteps.length; showHero(); }, 2600);
+  createLivingOrb(heroCanvas, { dots: Math.min(innerWidth, innerHeight) < 700 ? 600 : 900 });
 
   if (!reduced) mountHeroWords(document.querySelector('.hero'), heroCanvas);
   initMore({ from: heroCanvas });
-  document.addEventListener('langchange', showHero);
 
   // Ask: dive into the orb and travel through its particles to the workspace (js/warp.mjs).
   for (const link of document.querySelectorAll('[data-start]')) {

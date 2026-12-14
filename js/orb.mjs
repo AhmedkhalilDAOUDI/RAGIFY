@@ -278,7 +278,7 @@ export function createOrb(canvas, options = {}) {
 export function mountOrbs(root = document) {
   return [...root.querySelectorAll('canvas[data-orb]')].map(canvas => {
     const dots = Number(canvas.dataset.dots) || undefined;
-    canvas.orb ??= 'interactive' in canvas.dataset ? createLivingOrb(canvas, { dots })
+    canvas.orb ??= 'interactive' in canvas.dataset ? createLivingOrb(canvas, { dots, state: canvas.dataset.orb })
       : createOrb(canvas, { state: canvas.dataset.orb, dots });
     return canvas.orb;
   });
