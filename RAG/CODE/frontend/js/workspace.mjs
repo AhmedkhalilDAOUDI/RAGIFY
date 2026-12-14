@@ -8,6 +8,7 @@ import { createSSEParser } from './sse.mjs';
 import { tokenizeCitations } from './citations.mjs';
 import { buildResearchView, passageText } from './research.mjs';
 import { createOrb, mountOrbs } from './orb.mjs';
+import { createLivingOrb } from './living-orb.mjs';
 import { prefetch, warpIn, warpOut } from './warp.mjs';
 import { play, setSound, soundOn } from './sound.mjs';
 import { cleanAnswer, exampleQuestions, historyEntry, pushHistory, readHistory, replaySteps, writeHistory } from './workspace-logic.mjs';
@@ -70,7 +71,7 @@ function renderEmpty() {
   }
   if (documents.length) box.append(list);
   $('thread').replaceChildren(box);
-  emptyOrb = createOrb(canvas, { state: 'idle', dots: 360, interactive: true });
+  emptyOrb = createLivingOrb(canvas, { dots: 500 });
   markHistory(null);
 }
 const listen = () => {

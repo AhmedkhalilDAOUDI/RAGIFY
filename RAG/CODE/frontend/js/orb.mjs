@@ -1,3 +1,4 @@
+import { createLivingOrb } from './living-orb.mjs';
 // Particle orbs: a sphere of dots whose motion shows which pipeline step is running.
 // One requestAnimationFrame loop drives every orb on the page; orbs off screen or in a hidden tab do no work.
 
@@ -179,22 +180,6 @@ export function createOrb(canvas, options = {}) {
   let scale = 1;
   let ripple = -1;
   let lastT = 0;
-  /* options.interactive: the orb breathes, turns to look at the pointer anywhere on the page and leans toward it,
-     gets agitated by fast movements, dents and swirls in a small spot under the pointer, and sends out a
-     shock ring when clicked or tapped. */
-  const touch = { x: 0, y: 0, in: false, heat: 0, spin: 0, gx: 0, gy: 0, energy: 0, pulse: -9 };
-  if (options.interactive) {
-    const at = event => {
-      const r = canvas.getBoundingClientRect();
-      const x = event.clientX - r.left; const y = event.clientY - r.top;
-      if (touch.in) touch.energy = Math.min(1.5, touch.energy + Math.hypot(x - touch.x, y - touch.y) / 260);
-      touch.x = x; touch.y = y; touch.in = true;
-    };
-    addEventListener('pointermove', at, { passive: true });
-    document.addEventListener('pointerleave', () => { touch.in = false; });
-    canvas.addEventListener('pointerdown', event => { at(event); touch.pulse = lastT; touch.energy = 1.5; });
-  }
-
   function resize() {
     // Layout size, not getBoundingClientRect: a transform (the fly-through zoom) must not resize the drawing.
     scale = Math.min(2, window.devicePixelRatio || 1);
@@ -208,72 +193,32 @@ export function createOrb(canvas, options = {}) {
   const orb = {
     visible: true,
     draw(t, still = false) {
-      const dt = Math.min(0.05, Math.max(0, t - lastT));
       lastT = t;
       const ease = still ? 1 : 0.085;
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
       ctx.clearRect(0, 0, width, height);
-      const live = options.interactive && !still;
-      // gaze: where the pointer is, relative to the orb, eased; the orb turns and drifts toward it
-      const aim = (v, span) => Math.max(-1, Math.min(1, v / span));
-      const k = 1 - Math.exp(-dt * 3);
-      touch.gx += ((touch.in && live ? aim(touch.x - width / 2, width * 1.4) : 0) - touch.gx) * k;
-      touch.gy += ((touch.in && live ? aim(touch.y - height / 2, height * 1.4) : 0) - touch.gy) * k;
-      touch.energy *= Math.exp(-dt * 1.8);
-      const radius = Math.min(width, height) * 0.38 * (live ? 1 + 0.025 * Math.sin(t * 1.3) + touch.energy * 0.03 : 1);
-      const cx = width / 2 + touch.gx * radius * 0.1;
-      const cy = height / 2 + touch.gy * radius * 0.1;
-      const yaw = touch.gx * 0.7; const pitch = touch.gy * 0.5;
-      const cyaw = Math.cos(yaw); const syaw = Math.sin(yaw); const cpit = Math.cos(pitch); const spit = Math.sin(pitch);
+      const radius = Math.min(width, height) * 0.38;
+      const cx = width / 2;
+      const cy = height / 2;
       const base = options.dotSize ?? Math.min(1.9, Math.max(0.8, radius / 52));
       const tiltX = 0.35;
       const cos = Math.cos(tiltX);
       const sin = Math.sin(tiltX);
       const projected = [];
-      // small orbs (the logo) get a reach of at least 24px, so they are easy to touch
-      const near = live && touch.in && Math.hypot(touch.x - cx, touch.y - cy) < Math.max(radius * 1.15, 24);
-      const shape = near && STATES.includes(options.hoverState) ? options.hoverState : state;
-      const goal = TINT[shape];
+      const goal = TINT[state];
       for (let c = 0; c < 3; c += 1) tint[c] += (goal[c] - tint[c]) * (still ? 1 : 0.06);
-      touch.heat += ((near ? 1 : 0) - touch.heat) * (still ? 1 : 1 - Math.exp(-dt * (near ? 9 : 2.5)));
-      touch.spin += dt * (touch.heat * 1.6 + touch.energy * 2.2);
-      const heat = options.interactive ? touch.heat : 0;
-      const age = t - touch.pulse; const ring = age < 1.3 ? age * radius * 1.5 : -1;
       for (let i = 0; i < dots.length; i += 1) {
-        const [x, y, z, b] = target(shape, dots[i], i, t + touch.spin);
+        const [x, y, z, b] = target(state, dots[i], i, t);
         const p = shown[i];
         p[0] += (x - p[0]) * ease; p[1] += (y - p[1]) * ease; p[2] += (z - p[2]) * ease; p[3] += (b - p[3]) * ease;
-        let qx = p[0]; let qy = p[1]; let qz = p[2];
-        if (yaw || pitch) { // turn toward the pointer
-          const x1 = qx * cyaw + qz * syaw; const z1 = -qx * syaw + qz * cyaw;
-          const y1 = qy * cpit - z1 * spit; qz = qy * spit + z1 * cpit; qx = x1; qy = y1;
-        }
+        const qx = p[0]; const qy = p[1]; const qz = p[2];
         const yy = qy * cos - qz * sin;
         const zz = qy * sin + qz * cos;
         const depth = (zz + 1.4) / 2.4; // 0 back .. 1 front
-        let px = cx + qx * radius; let py = cy + yy * radius; let warm = 0;
-        if (live) {
-          const jit = touch.energy * 2.4; // fast pointer movements shake every dot
-          px += Math.sin(t * 19 + i) * jit; py += Math.cos(t * 23 + i * 1.3) * jit;
-        }
-        if (heat > 0.002) { // gravity: a small well under the pointer pulls nearby dots in and whirls them
-          const dx = px - touch.x; const dy = py - touch.y; const d = Math.hypot(dx, dy) || 1;
-          const fall = Math.exp(-((d / (radius * 0.16)) ** 2));
-          const pull = heat * fall * d * 0.55; const swirl = heat * fall * radius * 0.05;
-          px += -(dx / d) * pull - (dy / d) * swirl;
-          py += -(dy / d) * pull + (dx / d) * swirl;
-          warm = Math.min(1, fall * 1.4) * heat;
-        }
-        if (ring >= 0) { // the shock ring after a click
-          const dx = px - cx; const dy = py - cy; const d = Math.hypot(dx, dy) || 1;
-          const bump = Math.exp(-(((d - ring) / (radius * 0.14)) ** 2)) * (1 - age / 1.3);
-          px += (dx / d) * bump * radius * 0.16; py += (dy / d) * bump * radius * 0.16;
-          warm = Math.max(warm, bump);
-        }
-        projected.push([px, py, depth, p[3], warm]);
+        projected.push([cx + qx * radius, cy + yy * radius, depth, p[3]]);
       }
       const [r, g, bl] = tint.map(Math.round);
-      if (shape === 'linking' || options.links) {
+      if (state === 'linking' || options.links) {
         ctx.lineWidth = 0.6;
         for (let i = 0; i < projected.length; i += 3) {
           const a = projected[i];
@@ -289,15 +234,9 @@ export function createOrb(canvas, options = {}) {
         }
       }
       projected.sort((a, b) => a[2] - b[2]);
-      // Under the pointer the colour drifts to violet, and to rose where the dots are pushed hardest.
-      const cool = heat * 0.35;
-      for (const [x, y, depth, bright, warm = 0] of projected) {
-        const alpha = Math.min(1, (0.12 + depth * 0.88) * bright + warm * 0.4);
-        if (heat > 0.002 || warm > 0.002) {
-          const c0 = r + (150 - r) * cool; const c1 = g + (112 - g) * cool; const c2 = bl + (255 - bl) * cool;
-          ctx.fillStyle = `rgba(${Math.round(c0 + (255 - c0) * warm)},${Math.round(c1 + (96 - c1) * warm)},${Math.round(c2 + (140 - c2) * warm)},${alpha})`;
-        } else ctx.fillStyle = `rgba(${r},${g},${bl},${alpha})`;
-        const s = base * (0.55 + depth * 0.9) * (1 + warm * 0.9);
+      for (const [x, y, depth, bright] of projected) {
+        ctx.fillStyle = `rgba(${r},${g},${bl},${(0.12 + depth * 0.88) * bright})`;
+        const s = base * (0.55 + depth * 0.9);
         ctx.beginPath(); ctx.arc(x, y, s, 0, Math.PI * 2); ctx.fill();
       }
       if (ripple >= 0) { // one expanding shell when a step finishes
@@ -338,8 +277,9 @@ export function createOrb(canvas, options = {}) {
 /** Mount an orb on every <canvas data-orb="state"> inside root; returns the created orbs. */
 export function mountOrbs(root = document) {
   return [...root.querySelectorAll('canvas[data-orb]')].map(canvas => {
-    canvas.orb ??= createOrb(canvas, { state: canvas.dataset.orb, dots: Number(canvas.dataset.dots) || undefined,
-      interactive: 'interactive' in canvas.dataset, hoverState: canvas.dataset.hoverState });
+    const dots = Number(canvas.dataset.dots) || undefined;
+    canvas.orb ??= 'interactive' in canvas.dataset ? createLivingOrb(canvas, { dots })
+      : createOrb(canvas, { state: canvas.dataset.orb, dots });
     return canvas.orb;
   });
 }

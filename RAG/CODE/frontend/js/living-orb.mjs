@@ -35,6 +35,8 @@ export function createLivingOrb(canvas, { dots = 900 } = {}) {
   let stress = 0; // rises when hurt, eases off over a few seconds: faster breathing, a flinch, a redder glow
   let phase = 0; // breathing phase, advanced at a rate that depends on stress
   let glow = 0;
+  // What the app is doing, for the workspace: busy steps make it turn and ripple faster, listening draws it in.
+  let busy = 0; let busyGoal = 0; let listen = 0; let listenGoal = 0;
 
   function resize() {
     dpr = Math.min(2, devicePixelRatio || 1);
@@ -90,10 +92,11 @@ export function createLivingOrb(canvas, { dots = 900 } = {}) {
     t += dt;
     stress *= Math.exp(-dt / 3.5);
     glow *= Math.exp(-dt * 1.6);
+    busy += (busyGoal - busy) * (1 - Math.exp(-dt * 2)); listen += (listenGoal - listen) * (1 - Math.exp(-dt * 3));
     phase += dt * TAU * (0.2 + stress * 0.35); // calm: a breath every 5 s; hurt: nearly three times faster
     const breath = Math.sin(phase);
     // it flinches (shrinks a little) when hurt, and swells gently with each breath
-    R = Math.min(W, H) * 0.36 * (1 + (0.045 + stress * 0.02) * breath - stress * 0.05);
+    R = Math.min(W, H) * 0.36 * (1 + (0.045 + stress * 0.02) * breath - stress * 0.05 + listen * 0.04);
     const near = P.in && Math.hypot(P.x - W / 2, P.y - H / 2) < R * 1.3;
     P.heat += ((near ? 1 : 0) - P.heat) * (1 - Math.exp(-dt * (near ? 5 : 2)));
     P.vx *= Math.exp(-dt * 5); P.vy *= Math.exp(-dt * 5);
@@ -103,10 +106,10 @@ export function createLivingOrb(canvas, { dots = 900 } = {}) {
     P.gx += ((P.in ? Math.max(-1, Math.min(1, (P.x - W / 2) / (W * 1.2))) * lean : 0) - P.gx) * k;
     P.gy += ((P.in ? Math.max(-1, Math.min(1, (P.y - H / 2) / (H * 1.2))) * lean : 0) - P.gy) * k;
     cx = W / 2 + P.gx * R * 0.1; cy = H / 2 + P.gy * R * 0.1;
-    yaw += dt * (0.12 + P.heat * 0.08) * (1 - stress * 0.7); // it holds still while it heals
+    yaw += dt * (0.12 + P.heat * 0.08 + busy * 0.9) * (1 - stress * 0.7); // it holds still while it heals
     const ya = yaw + P.gx * 0.6; const pa = 0.32 + P.gy * 0.45;
     const cya = Math.cos(ya); const sya = Math.sin(ya); const cpa = Math.cos(pa); const spa = Math.sin(pa);
-    const heat = P.heat; const reach = R * 0.22;
+    const heat = P.heat; const reach = Math.max(10, R * 0.22); // small orbs (the logo) still get a touchable reach
     const heal = dt / HEAL_SECONDS;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -122,7 +125,7 @@ export function createLivingOrb(canvas, { dots = 900 } = {}) {
     // a slow heartbeat of light that runs over the surface; quicker when hurt
     const beat = (Math.sin(t * (1.6 + stress * 3)) + 1) / 2;
     for (let i = 0; i < n; i += 1) {
-      const wave = 0.03 * Math.sin(3.1 * hx[i] + 2.3 * hy[i] + t * 1.2) + 0.02 * Math.sin(4.2 * hz[i] - t * 0.9 + seed[i] * 6);
+      const wave = (0.03 + busy * 0.03) * Math.sin(3.1 * hx[i] + 2.3 * hy[i] + t * (1.2 + busy * 2.5)) + 0.02 * Math.sin(4.2 * hz[i] - t * 0.9 + seed[i] * 6);
       const s = 1 + wave + 0.015 * breath * seed[i];
       const x1 = hx[i] * cya + hz[i] * sya; const z1 = -hx[i] * sya + hz[i] * cya;
       const y2 = hy[i] * cpa - z1 * spa; const z2 = hy[i] * spa + z1 * cpa;
@@ -148,7 +151,7 @@ export function createLivingOrb(canvas, { dots = 900 } = {}) {
       sx[i] = X; sy[i] = Y;
       const depth = (z2 + 1) / 2; // 0 back .. 1 front
       // colour: pale ice at rest, a little violet under the cursor, rose along a wound fading back as it heals
-      const cool = touch * 0.6 + heat * 0.15;
+      const cool = Math.min(1, touch * 0.6 + heat * 0.15 + busy * 0.35 + listen * 0.2);
       let r = 196 + (150 - 196) * cool; let g = 222 + (112 - 222) * cool; let b = 246 + (255 - 246) * cool;
       const wound = Math.min(1, c * 1.3);
       r += (255 - r) * wound; g += (92 - g) * wound; b += (128 - b) * wound;
@@ -169,19 +172,39 @@ export function createLivingOrb(canvas, { dots = 900 } = {}) {
   }
   const wake = () => { if (!raf && visible && !document.hidden && !reduced) { last = 0; raf = requestAnimationFrame(loop); } };
 
+  const leave = () => { P.in = false; };
+  const sized = new ResizeObserver(resize);
+  const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); });
   resize();
-  new ResizeObserver(resize).observe(canvas);
+  sized.observe(canvas);
   if (!reduced) {
     addEventListener('pointermove', move, { passive: true });
-    document.addEventListener('pointerleave', () => { P.in = false; });
+    document.addEventListener('pointerleave', leave);
     canvas.addEventListener('pointerdown', prod);
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); }).observe(canvas);
+    seen.observe(canvas);
     document.addEventListener('visibilitychange', wake);
     wake();
   }
+  let state = 'idle';
   return {
-    /** The landing page names each answering step; the orb answers the last one with a soft swell of light. */
-    setState(state) { if (state === 'done') glow = Math.max(glow, 0.6); },
-    destroy() { cancelAnimationFrame(raf); visible = false; },
+    get state() { return state; },
+    /** App steps change its mood: busy steps quicken it, listening draws it in, done glows, failed hurts. */
+    setState(next) {
+      if (next === state) return;
+      state = next;
+      busyGoal = ['idle', 'brand', 'listening', 'done', 'failed'].includes(next) ? 0 : 1;
+      listenGoal = next === 'listening' ? 1 : 0;
+      if (next === 'done') glow = Math.max(glow, 0.6);
+      if (next === 'failed') { stress = Math.min(1, stress + 0.6); glow = 1; }
+      if (reduced) draw(0);
+    },
+    destroy() {
+      cancelAnimationFrame(raf); raf = 0; visible = false;
+      removeEventListener('pointermove', move);
+      document.removeEventListener('pointerleave', leave);
+      canvas.removeEventListener('pointerdown', prod);
+      document.removeEventListener('visibilitychange', wake);
+      sized.disconnect(); seen.disconnect();
+    },
   };
 }
