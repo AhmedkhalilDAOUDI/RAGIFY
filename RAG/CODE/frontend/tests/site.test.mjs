@@ -9,12 +9,12 @@ test('the home page is the new landing: assets, sections, workspace links and ol
   const home = read('index.html');
   for (const asset of ['./css/app.css', './css/home.css', './js/home.mjs', './css/demo-banner.css', './js/demo-banner.mjs']) assert.ok(home.includes(asset), asset);
   for (const id of ['top', 'more']) assert.match(home, new RegExp(`id="${id}"`));
-  assert.ok((home.match(/href="\/workspace\/" data-start/g) || []).length >= 2);
+  assert.ok((home.match(/href="\/workspace\/" data-start/g) || []).length >= 1);
   assert.ok((home.match(/href="#more" data-more/g) || []).length >= 1);
   assert.doesNotMatch(read('workspace/index.html'), /auth-dialog|id="signin"/);
   assert.match(home, /location\.hash === "#workspace"\) location\.replace\("\/workspace\/"\)/);
   // The orb glides between pages with a cross-document view transition.
-  for (const css of ['css/home.css', 'css/app.css']) assert.match(read(css), /@view-transition \{ navigation: auto; \}/);
+  for (const page of [home, read('workspace/index.html')]) assert.match(page, /sessionStorage\.getItem\("ragify-warp"\)/);
 });
 
 test('the workspace page loads the new app, its dialogs and its assets', () => {

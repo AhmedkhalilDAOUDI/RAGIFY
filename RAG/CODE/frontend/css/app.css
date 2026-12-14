@@ -1,7 +1,5 @@
 /* RAGIFY interface: silver palette, rounded interface type, book serif for answers.
    Decisions behind every choice: mockups/DECISIONS.md. */
-@view-transition { navigation: auto; }
-::view-transition-group(orb) { animation-duration: 0.9s; animation-timing-function: cubic-bezier(.6, 0, .2, 1); }
 @property --beam-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 
 :root {
@@ -242,3 +240,9 @@ dialog::backdrop { background: rgba(4, 5, 8, 0.6); backdrop-filter: blur(4px); }
   .beam::before { animation: none; }
   .docs, .popover, .toast, .suggestions button { transition: none; animation: none; }
 }
+
+/* Fly-through between the landing page and the workspace (js/warp.mjs). The page stays hidden until the
+   arrival animation covers it; the delayed reveal is a fallback if the script never runs. */
+.warp { position: fixed; inset: 0; z-index: 1000; width: 100vw; height: 100vh; pointer-events: none; }
+.warp-in body { opacity: 0; animation: warp-reveal 0s 1.5s forwards; }
+@keyframes warp-reveal { to { opacity: 1; } }

@@ -95,6 +95,6 @@ test('landing: every translated key on the page exists in English and French', a
   const all = lang => Object.assign({}, ...dicts.flatMap(m => Object.values(m).filter(v => v && v.en && v.fr).map(v => v[lang])));
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const keys = [...html.matchAll(/data-i18n(?:-attr="[\w-]+:|=")([\w.]+)"/g)].map(m => m[1]);
-  assert.ok(keys.includes('more.link'));
+  assert.ok(keys.includes('home.title.more'));
   for (const lang of ['en', 'fr']) { const dict = all(lang); for (const key of keys) assert.ok(dict[key], `${lang} ${key}`); }
 });

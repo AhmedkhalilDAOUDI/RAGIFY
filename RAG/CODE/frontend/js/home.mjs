@@ -5,6 +5,7 @@ import './i18n-app.mjs';
 import { createOrb, mountOrbs } from './orb.mjs';
 import { initMore } from './more.mjs';
 import { mountHeroWords } from './hero-words.mjs';
+import { warpIn, warpOut } from './warp.mjs';
 
 // Pipeline step -> orb state. Steps 1–5 index a document once, 6–10 run for every question.
 export const STEPS = [
@@ -72,7 +73,7 @@ if (globalThis.document) {
 
   // Hero: the orb runs through the answering steps.
   const heroCanvas = document.querySelector('.hero-orb');
-  const hero = createOrb(heroCanvas, { state: 'searching', dots: 420 });
+  const hero = createOrb(heroCanvas, { state: 'searching', dots: 420, interactive: true });
   const heroLine = document.querySelector('.hero-step');
   // Every step in the order MORE plays them, from upload to the written answer.
   const heroSteps = [['upload', 'listening'], ...STEPS, ['done', 'done']];
@@ -80,20 +81,22 @@ if (globalThis.document) {
   const showHero = () => {
     const [key, state] = heroSteps[h];
     hero.setState(state);
-    heroLine.textContent = key === 'done' ? t('app.done') : `${String(h + 1).padStart(2, '0')}  ${t(`home.step.${key}`)}`;
+    heroLine.textContent = key === 'done' ? t('app.done') : t(`home.step.${key}`);
   };
   showHero();
   if (!reduced) setInterval(() => { h = (h + 1) % heroSteps.length; showHero(); }, 2600);
 
   if (!reduced) mountHeroWords(document.querySelector('.hero'), heroCanvas);
-  initMore();
+  initMore({ from: heroCanvas });
   document.addEventListener('langchange', showHero);
 
-  // Start asking: the hero orb, when in view, glides into the workspace (cross-document view transition).
+  // Ask: dive into the orb and travel through its particles to the workspace (js/warp.mjs).
   for (const link of document.querySelectorAll('[data-start]')) {
-    link.addEventListener('click', () => {
-      for (const c of document.querySelectorAll('canvas')) c.style.viewTransitionName = '';
-      if (!link.closest('.more') && heroCanvas.getBoundingClientRect().bottom > 0) heroCanvas.style.viewTransitionName = 'orb';
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
+      event.preventDefault();
+      warpOut(link.closest('.more') ? null : heroCanvas, link.href);
     });
   }
+  warpIn(heroCanvas);
 }

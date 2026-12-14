@@ -179,12 +179,21 @@ export function createOrb(canvas, options = {}) {
   let scale = 1;
   let ripple = -1;
   let lastT = 0;
+  // options.interactive: a pointer on the orb dents it, swirls the dots around it, spins it faster and warms its colour.
+  const touch = { x: 0, y: 0, over: false, heat: 0, spin: 0 };
+  if (options.interactive) {
+    canvas.addEventListener('pointermove', event => {
+      const r = canvas.getBoundingClientRect();
+      touch.x = event.clientX - r.left; touch.y = event.clientY - r.top; touch.over = true;
+    });
+    canvas.addEventListener('pointerleave', () => { touch.over = false; });
+  }
 
   function resize() {
-    const r = canvas.getBoundingClientRect();
+    // Layout size, not getBoundingClientRect: a transform (the fly-through zoom) must not resize the drawing.
     scale = Math.min(2, window.devicePixelRatio || 1);
-    width = Math.max(1, Math.round(r.width));
-    height = Math.max(1, Math.round(r.height));
+    width = Math.max(1, canvas.clientWidth);
+    height = Math.max(1, canvas.clientHeight);
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     if (reduced()) orb.draw(lastT, true);
@@ -193,6 +202,7 @@ export function createOrb(canvas, options = {}) {
   const orb = {
     visible: true,
     draw(t, still = false) {
+      const dt = Math.min(0.05, Math.max(0, t - lastT));
       lastT = t;
       const ease = still ? 1 : 0.085;
       const goal = TINT[state];
@@ -207,14 +217,29 @@ export function createOrb(canvas, options = {}) {
       const cos = Math.cos(tiltX);
       const sin = Math.sin(tiltX);
       const projected = [];
+      const near = touch.over && Math.hypot(touch.x - cx, touch.y - cy) < radius * 1.2;
+      touch.heat += ((near ? 1 : 0) - touch.heat) * (still ? 1 : 1 - Math.exp(-dt * (near ? 4 : 1.5)));
+      touch.spin += dt * touch.heat * 1.8;
+      const heat = options.interactive ? touch.heat : 0;
       for (let i = 0; i < dots.length; i += 1) {
-        const [x, y, z, b] = target(state, dots[i], i, t);
+        const [x, y, z, b] = target(state, dots[i], i, t + touch.spin);
         const p = shown[i];
         p[0] += (x - p[0]) * ease; p[1] += (y - p[1]) * ease; p[2] += (z - p[2]) * ease; p[3] += (b - p[3]) * ease;
         const yy = p[1] * cos - p[2] * sin;
         const zz = p[1] * sin + p[2] * cos;
         const depth = (zz + 1.4) / 2.4; // 0 back .. 1 front
-        projected.push([cx + p[0] * radius, cy + yy * radius, depth, p[3]]);
+        let px = cx + p[0] * radius; let py = cy + yy * radius; let warm = 0;
+        if (heat > 0.002) {
+          const dx = px - touch.x; const dy = py - touch.y; const d = Math.hypot(dx, dy) || 1;
+          const fall = Math.exp(-((d / (radius * 0.5)) ** 2));
+          const push = heat * fall * radius * 0.42; const swirl = heat * fall * radius * 0.3;
+          px += (dx / d) * push - (dy / d) * swirl + Math.sin(t * 21 + i) * heat * 1.4;
+          py += (dy / d) * push + (dx / d) * swirl + Math.cos(t * 17 + i * 1.7) * heat * 1.4;
+          // the whole orb leans away from the pointer and breathes
+          px += (cx - touch.x) * heat * 0.06 * depth; py += (cy - touch.y) * heat * 0.06 * depth;
+          warm = Math.min(1, fall * 1.6) * heat;
+        }
+        projected.push([px, py, depth, p[3], warm]);
       }
       const [r, g, bl] = tint.map(Math.round);
       if (state === 'linking' || options.links) {
@@ -233,10 +258,15 @@ export function createOrb(canvas, options = {}) {
         }
       }
       projected.sort((a, b) => a[2] - b[2]);
-      for (const [x, y, depth, bright] of projected) {
-        const alpha = Math.min(1, (0.12 + depth * 0.88) * bright);
-        ctx.fillStyle = `rgba(${r},${g},${bl},${alpha})`;
-        const s = base * (0.55 + depth * 0.9);
+      // Under the pointer the colour drifts to violet, and to rose where the dots are pushed hardest.
+      const cool = heat * 0.55;
+      for (const [x, y, depth, bright, warm = 0] of projected) {
+        const alpha = Math.min(1, (0.12 + depth * 0.88) * bright + warm * 0.4);
+        if (heat > 0.002) {
+          const c0 = r + (150 - r) * cool; const c1 = g + (112 - g) * cool; const c2 = bl + (255 - bl) * cool;
+          ctx.fillStyle = `rgba(${Math.round(c0 + (255 - c0) * warm)},${Math.round(c1 + (96 - c1) * warm)},${Math.round(c2 + (140 - c2) * warm)},${alpha})`;
+        } else ctx.fillStyle = `rgba(${r},${g},${bl},${alpha})`;
+        const s = base * (0.55 + depth * 0.9) * (1 + warm * 0.9);
         ctx.beginPath(); ctx.arc(x, y, s, 0, Math.PI * 2); ctx.fill();
       }
       if (ripple >= 0) { // one expanding shell when a step finishes
