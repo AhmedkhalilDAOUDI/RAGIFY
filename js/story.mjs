@@ -27,8 +27,8 @@ const POS = [[190, 260], [250, 300], [215, 345], [330, 215], [400, 400], [455, 3
 const PAGES = [1, 2, 2, 3, 1, 2, 4, 6, 1, 2, 3, 5];
 const DOC_X = [50, 370, 690];
 const DOC_W = 260;
-const TOPIC = ['#f0643f', '#7b5cff', '#0f9f94'];
-const TOPIC_TINT = ['rgba(240,100,63,.09)', 'rgba(123,92,255,.09)', 'rgba(15,159,148,.09)'];
+const TOPIC = ['#ff6a45', '#7d7aff', '#3cc8d8'];
+const TOPIC_TINT = ['rgba(255,106,69,.16)', 'rgba(125,122,255,.16)', 'rgba(60,200,216,.16)'];
 const ENTITY_GEO = [
   { type: 'LOCATION', x: 690, y: 215, from: [1, 11] },
   { type: 'ORGANIZATION', x: 800, y: 320, from: [1, 4] },
@@ -194,9 +194,9 @@ const vector = (seed, n) => Array.from({ length: n }, (_, j) => Math.sin(seed * 
   + Math.sin(seed * 3.1 + j * 1.7) * .5);
 
 const COLORS = {
-  paper: '#f5f7fb', surface: '#ffffff', ink: '#111a36', slate: '#4e5a72', faint: '#7f8aa1',
-  rule: '#dce2ec', soft: '#eaeef5', blue: '#2f5bea', amber: '#e29a00', marker: '#ffd84d',
-  markerSoft: '#fff3bf', green: '#1f9e57',
+  paper: '#000000', surface: '#1c1c1e', ink: '#f5f5f7', slate: '#a1a1a6', faint: '#8e8e93',
+  rule: 'rgba(255,255,255,.14)', soft: '#2c2c2e', blue: '#2997ff', amber: '#ffb02e', marker: '#ffd60a',
+  markerSoft: 'rgba(255,214,10,.24)', green: '#30d158',
 };
 const SANS = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
 const BODY = 13;
@@ -304,7 +304,7 @@ function painter(ctx, scale) {
       dot(tx, ty, 3.2, { fill: COLORS.ink });
     }
     box(x, y, w, h, h / 2, { fill: COLORS.ink });
-    text(value, x + 11, y + h / 2 + size * .36, { size: 13, weight: 650, color: '#fff', min: 10.5 });
+    text(value, x + 11, y + h / 2 + size * .36, { size: 13, weight: 650, color: COLORS.paper, min: 10.5 });
   });
   return { font, fit, wrap, text, body, box, line, dot, bars, alpha, note, ctx };
 }
@@ -371,7 +371,7 @@ export function drawStory(ctx, view, p, now = 0, lang = 'en') {
       ctx.translate(x + layout.w / 2, y + layout.h / 2);
       ctx.rotate(rot);
       ctx.translate(-layout.w / 2, -layout.h / 2);
-      ctx.shadowColor = 'rgba(17,26,54,.08)';
+      ctx.shadowColor = 'rgba(0,0,0,.55)';
       ctx.shadowBlur = 18;
       ctx.shadowOffsetY = 6;
       g.box(0, 0, layout.w, layout.h, 10, { fill: COLORS.surface });
@@ -406,7 +406,7 @@ export function drawStory(ctx, view, p, now = 0, lang = 'en') {
         });
       });
       if (scan > 0 && scan < 1) {
-        g.box(2, scanY - 10, layout.w - 4, 10, 2, { fill: 'rgba(47,91,234,.12)' });
+        g.box(2, scanY - 10, layout.w - 4, 10, 2, { fill: 'rgba(41,151,255,.12)' });
         g.line(2, scanY, layout.w - 2, scanY, { color: COLORS.blue, width: 2.5 });
       }
       ctx.restore();
@@ -488,7 +488,7 @@ export function drawStory(ctx, view, p, now = 0, lang = 'en') {
     g.text(l.vectorIndex, 110, 168.5, { size: 12, weight: 750, color: COLORS.slate, align: 'center', min: 8 });
   });
   INDEX_EDGES.forEach(([a, b], e) => g.alpha(backdrop * .9, () => g.line(chunks[a].x, chunks[a].y, chunks[b].x, chunks[b].y,
-    { color: '#c9d1e0', width: 1.5, progress: seg(t[4], .05 + e * .012, .35 + e * .012) })));
+    { color: 'rgba(255,255,255,.22)', width: 1.5, progress: seg(t[4], .05 + e * .012, .35 + e * .012) })));
   g.note(ex.text.notes[4], 60, 640, (chunks[10].x + chunks[11].x) / 2, (chunks[10].y + chunks[11].y) / 2 + 2, noteIn(4));
   const panel = seg(t[4], .2, .35) * (1 - seg(t[5], 0, .2));
   g.alpha(panel, () => {
@@ -544,7 +544,7 @@ export function drawStory(ctx, view, p, now = 0, lang = 'en') {
   hops.forEach(([a, b, k]) => g.alpha(backdrop * (1 - seg(t[9], 0, .2)), () => {
     g.line(a.x, a.y, b.x, b.y, { color: COLORS.green, width: 3.5, progress: k });
     if (k > 0 && k < 1) {
-      g.dot(lerp(a.x, b.x, k), lerp(a.y, b.y, k), 9, { fill: 'rgba(31,158,87,.2)' });
+      g.dot(lerp(a.x, b.x, k), lerp(a.y, b.y, k), 9, { fill: 'rgba(48,209,88,.2)' });
       g.dot(lerp(a.x, b.x, k), lerp(a.y, b.y, k), 5.5, { fill: COLORS.green });
     }
   }));
@@ -561,14 +561,14 @@ export function drawStory(ctx, view, p, now = 0, lang = 'en') {
     const y = c.y + float(c.i);
     const reading = entities.some((entity, e) => entity.from.includes(c.i) && entityShow(e) > 0 && entityShow(e) < 1);
     g.alpha(backdrop, () => {
-      if (reading) g.dot(c.x, y, 15, { fill: 'rgba(47,91,234,.14)' });
-      if (ex.dense.includes(c.i) && dense > 0) g.dot(c.x, y, 15 * dense, { fill: 'rgba(47,91,234,.18)' });
+      if (reading) g.dot(c.x, y, 15, { fill: 'rgba(41,151,255,.14)' });
+      if (ex.dense.includes(c.i) && dense > 0) g.dot(c.x, y, 15 * dense, { fill: 'rgba(41,151,255,.18)' });
       g.dot(c.x, y, 9, { fill: TOPIC[c.doc], stroke: COLORS.surface, width: 2 });
       if (ex.dense.includes(c.i) && dense > 0) g.dot(c.x, y, 12, { stroke: COLORS.blue, width: 2.6 * dense });
       if (ex.sparseRank.includes(c.i) && sparse > 0) g.dot(c.x, y, ex.dense.includes(c.i) ? 15.5 : 12, { stroke: COLORS.amber, width: 2.6 * sparse });
       if (candidate && candidateRing > 0) g.dot(c.x, y, 19.5, { stroke: COLORS.ink, width: 1.4 * candidateRing });
       if (GRAPH.includes(c.i) && graphHit > 0) {
-        g.dot(c.x, y, 15 * graphHit, { fill: 'rgba(31,158,87,.18)' });
+        g.dot(c.x, y, 15 * graphHit, { fill: 'rgba(48,209,88,.18)' });
         g.dot(c.x, y, 12, { stroke: COLORS.green, width: 2.6 * graphHit });
       }
     });
@@ -629,7 +629,7 @@ export function drawStory(ctx, view, p, now = 0, lang = 'en') {
     const qx = lerp(320, QUERY.x, fly);
     const qy = lerp(134, QUERY.y, fly) - Math.sin(fly * Math.PI) * 40;
     g.alpha(backdrop, () => {
-      g.dot(qx, qy, 18, { fill: 'rgba(47,91,234,.15)' });
+      g.dot(qx, qy, 18, { fill: 'rgba(41,151,255,.15)' });
       g.dot(qx, qy, 10, { fill: COLORS.blue, stroke: COLORS.surface, width: 3 });
       g.alpha(seg(t[6], .8, .9), () => g.text(l.question, qx + 16, qy + 5, { size: 14, weight: 750, color: COLORS.blue, min: 9 }));
     });
@@ -642,7 +642,7 @@ export function drawStory(ctx, view, p, now = 0, lang = 'en') {
   g.alpha(ring * backdrop, () => {
     ctx.beginPath();
     ctx.arc(QUERY.x, QUERY.y, RADIUS * ring, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(47,91,234,.07)';
+    ctx.fillStyle = 'rgba(41,151,255,.07)';
     ctx.fill();
     g.dot(QUERY.x, QUERY.y, RADIUS * ring, { stroke: COLORS.blue, width: 1.6 });
     g.alpha(seg(t[7], .3, .45), () => g.text(l.nearest, QUERY.x + RADIUS * .7, QUERY.y + RADIUS * .86,
@@ -755,7 +755,7 @@ export function drawStory(ctx, view, p, now = 0, lang = 'en') {
       cx += cw + 3;
     });
     const shown = Math.round(offset * seg(t[10], .35, .85));
-    ctx.shadowColor = 'rgba(17,26,54,.08)';
+    ctx.shadowColor = 'rgba(0,0,0,.55)';
     ctx.shadowBlur = 24;
     ctx.shadowOffsetY = 8;
     g.box(x, y, w, Math.max(250, cy - y + 30), 16, { fill: COLORS.surface });
