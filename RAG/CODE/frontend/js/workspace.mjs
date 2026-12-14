@@ -586,6 +586,7 @@ renderHistory();
 renderEmpty();
 
 /* ---------- Fly-through to and from the landing page (js/warp.mjs) ---------- */
+document.documentElement.classList.remove('booting');
 warpIn(document.querySelector('.empty canvas'));
 prefetch(['/', '/css/home.css', '/js/home.mjs', '/js/more.mjs', '/js/hero-words.mjs']);
 document.querySelector('.bar .brand').addEventListener('click', event => {

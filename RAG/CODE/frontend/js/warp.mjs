@@ -73,6 +73,7 @@ export function prefetch(urls) {
     for (const href of urls) {
       const link = document.createElement('link');
       link.rel = 'prefetch'; link.href = href;
+      if (href.endsWith('.mjs')) link.crossOrigin = 'anonymous'; // module scripts are fetched in CORS mode
       document.head.append(link);
     }
   };
@@ -83,10 +84,11 @@ export function prefetch(urls) {
 export function warpIn(orb) {
   if (!sessionStorage.getItem(KEY)) return;
   sessionStorage.removeItem(KEY);
-  if (reduced()) { document.documentElement.classList.remove('warp-in'); return; }
+  if (reduced()) { globalThis.__warpBoot?.(); document.documentElement.classList.remove('warp-in'); return; }
   const [cx, cy] = centerOf(orb);
   const f = field(cx, cy);
   f.draw(3.3, 1, 1, 0);
+  globalThis.__warpBoot?.(); // the page's inline animation has bridged the load; this one takes over
   document.documentElement.classList.remove('warp-in');
   orb?.animate([{ transform: 'scale(9)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 1100, easing: 'cubic-bezier(.2,.7,.25,1)' });
   run(1100, (p, dt) => f.draw(0.12 + 3.2 * (1 - p) ** 2, 1 - smooth(0.2, 0.85, p), 1 - smooth(0.5, 1, p), dt), () => f.canvas.remove());
