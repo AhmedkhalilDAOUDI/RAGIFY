@@ -212,10 +212,11 @@ test('stageProgress runs 0..1 inside each stage and stays clamped', async () => 
   assert.equal(stageProgress(1, 0), 1);
 });
 
-test('orb pointer sprite: points trace an arrow from its tip', async () => {
-  const { arrowPoints } = await import('../js/orb.mjs');
-  const pts = arrowPoints(30);
-  assert.equal(pts.length, 30);
-  assert.deepEqual(pts[0], [0, 0]);
-  for (const [x, y] of pts) assert.ok(x >= 0 && x <= 12.4 && y >= 0 && y <= 19.5);
+test('living orb: a slash finds the dots along the stroke and which side they are on', async () => {
+  const { segmentDistance } = await import('../js/living-orb.mjs');
+  const above = segmentDistance(5, -3, 0, 0, 10, 0);
+  const below = segmentDistance(5, 4, 0, 0, 10, 0);
+  assert.equal(above.d, 3); assert.equal(below.d, 4);
+  assert.notEqual(above.side, below.side);
+  assert.equal(segmentDistance(15, 0, 0, 0, 10, 0).d, 5); // past the end of the stroke
 });
