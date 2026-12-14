@@ -66,7 +66,7 @@ if (globalThis.document) {
 
   // Hero: the living orb.
   const heroCanvas = document.querySelector('.hero-orb');
-  createLivingOrb(heroCanvas, { dots: Math.min(innerWidth, innerHeight) < 700 ? 600 : 900 });
+  createLivingOrb(heroCanvas, { dots: Math.min(innerWidth, innerHeight) < 700 ? 600 : 900, aura: document.querySelector('.hero-aura') });
 
   if (!reduced) mountHeroWords(document.querySelector('.hero'), heroCanvas);
   initMore({ from: heroCanvas });

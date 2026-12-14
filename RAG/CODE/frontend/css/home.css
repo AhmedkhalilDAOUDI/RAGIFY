@@ -25,6 +25,9 @@ html { scroll-behavior: smooth; }
 .pw-link:focus-visible { outline: 1px solid var(--ice); outline-offset: 6px; }
 /* Once the particles run they draw these words; the text stays in the page for screen readers and selection. */
 .hero.words-live .pw { color: transparent; }
+.hero-aura { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.hero-orb, .hero h1 { position: relative; } /* painted above the aura */
+.more-open .hero-aura { visibility: hidden; }
 .hero-words { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 
