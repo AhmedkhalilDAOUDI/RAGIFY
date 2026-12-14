@@ -980,7 +980,8 @@ export function mountMore(root) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(raf); else if (!root.hidden) { last = 0; raf = requestAnimationFrame(frame); } });
 
   return {
-    start() {
+    /** from: a canvas whose orb the particles should start as (they then flow into the first scene). */
+    start(from = null) {
       resize();
       prev = -1; prevFade = 0; clock = 0; playing = !reduced;
       go(0, { instant: true });
@@ -989,6 +990,18 @@ export function mountMore(root) {
         S[SCENES[0]].target(i, reduced ? 30 : 0);
         P.x[i] = o.x; P.y[i] = o.y; P.z[i] = o.z; P.f[i] = o.f; P.h[i] = o.h; P.s[i] = o.s; P.b[i] = o.b;
         P.cr[i] = o.c[0]; P.cg[i] = o.c[1]; P.cb[i] = o.c[2];
+      }
+      const r = from?.getBoundingClientRect();
+      if (r?.width && !reduced) { // place every particle on the landing orb, in this canvas's world units
+        const box = root.getBoundingClientRect();
+        const s = (Math.min(r.width, r.height) * 0.38) / R;
+        const ox = (r.left + r.width / 2 - box.left - cx) / R; const oy = -(r.top + r.height / 2 - box.top - cy) / R / Math.cos(tilt);
+        for (let i = 0; i < N; i += 1) {
+          sphere(i, s);
+          P.x[i] = o.x + ox; P.y[i] = o.y + oy; P.z[i] = o.z; P.f[i] = 0; P.h[i] = 0; P.s[i] = 1; P.b[i] = 0.8;
+          P.cr[i] = ICE[0]; P.cg[i] = ICE[1]; P.cb[i] = ICE[2];
+        }
+        lt = 1.9; // the pages have landed, so the orb's dots flow straight into them instead of leaving the screen
       }
       draw(0.016);
       last = 0;
@@ -1003,22 +1016,24 @@ export function mountMore(root) {
 }
 
 /** Wires the landing page's MORE links, the #more address, Esc and Close. */
-export function initMore() {
+export function initMore({ from = null } = {}) {
   const root = document.getElementById('more');
   if (!root) return;
   const engine = mountMore(root);
   root.engine = engine;
   let pushed = false;
-  const show = () => {
+  let first = true; // only the first opening grows out of the landing orb
+  const show = (fromOrb = false) => {
     root.hidden = false;
     document.documentElement.classList.add('more-open');
-    engine.start();
+    engine.start(fromOrb && first ? from : null);
+    first = false;
     root.focus({ preventScroll: true });
   };
   const open = () => {
     if (!root.hidden) return;
     if (location.hash !== '#more') { history.pushState(null, '', '#more'); pushed = true; }
-    show();
+    show(true);
   };
   const close = (fromHistory = false) => {
     if (root.hidden) return;

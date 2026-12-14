@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#0a0b0e">
   <meta name="description" data-i18n-attr="content:home.meta" content="RAGIFY answers questions about your documents and cites the exact passages it used.">
   <title>RAGIFY</title>
+  <script>if (sessionStorage.getItem("ragify-warp")) document.documentElement.classList.add("warp-in");</script>
   <link rel="stylesheet" href="./css/app.css">
   <link rel="stylesheet" href="./css/home.css">
   <!-- Older links to /#workspace (gallery variants, bookmarks) open the workspace page. -->
@@ -17,10 +18,6 @@
     <a class="brand" href="#top" aria-label="RAGIFY home" data-i18n-attr="aria-label:app.home">
       <canvas data-orb="brand" data-dots="70" aria-hidden="true"></canvas><span>RAGIFY</span>
     </a>
-    <nav class="home-nav" aria-label="Sections" data-i18n-attr="aria-label:home.sections">
-      <a href="https://lets-ragify.vercel.app/workspace/" data-start data-i18n="home.start">Start asking</a>
-      <a href="#more" data-more data-i18n="more.link">MORE</a>
-    </nav>
     <div class="bar-end">
       <div class="lang" role="group" aria-label="Language" data-i18n-attr="aria-label:app.language">
         <button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="fr" lang="fr">FR</button>
@@ -32,7 +29,7 @@
     <section class="hero" aria-labelledby="hero-title">
       <canvas class="hero-orb" data-orb-target data-dots="420" aria-hidden="true"></canvas>
       <p class="hero-step" aria-hidden="true"></p>
-      <h1 id="hero-title"><span class="pw" data-particle-word data-i18n="home.title.ask">Ask</span><span data-i18n="home.title.mid"> once, see </span><span class="pw" data-particle-word data-i18n="home.title.more">more</span></h1>
+      <h1 id="hero-title"><a class="pw-link" href="https://lets-ragify.vercel.app/workspace/" data-start><span class="pw" data-particle-word data-i18n="home.title.ask">Ask</span></a><span data-i18n="home.title.mid"> once, see </span><a class="pw-link" href="#more" data-more><span class="pw" data-particle-word data-i18n="home.title.more">more</span></a></h1>
     </section>
 
   </main>

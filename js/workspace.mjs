@@ -8,6 +8,7 @@ import { createSSEParser } from './sse.mjs';
 import { tokenizeCitations } from './citations.mjs';
 import { buildResearchView, passageText } from './research.mjs';
 import { createOrb, mountOrbs } from './orb.mjs';
+import { warpIn, warpOut } from './warp.mjs';
 import { play, setSound, soundOn } from './sound.mjs';
 import { cleanAnswer, exampleQuestions, historyEntry, pushHistory, readHistory, replaySteps, writeHistory } from './workspace-logic.mjs';
 
@@ -59,7 +60,6 @@ function renderEmpty() {
   emptyOrb?.destroy?.();
   const box = el('div', 'empty');
   const canvas = orbCanvas('', 360);
-  canvas.style.viewTransitionName = 'orb'; // the landing page's orb glides into this one
   box.append(canvas, el('h1', '', t('app.emptyTitle')), el('p', '', documents.length ? t('app.emptyText') : t('app.noDocsText')));
   const list = el('div', 'suggestions');
   for (const q of exampleQuestions(documents, graphNodes, t)) {
@@ -584,6 +584,14 @@ document.addEventListener('langchange', () => {
 
 renderHistory();
 renderEmpty();
+
+/* ---------- Fly-through to and from the landing page (js/warp.mjs) ---------- */
+warpIn(document.querySelector('.empty canvas'));
+document.querySelector('.bar .brand').addEventListener('click', event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
+  event.preventDefault();
+  warpOut(document.querySelector('.empty canvas') ?? $('brand-orb'), event.currentTarget.href);
+});
 apiRequest('/api/health').then(health => {
   if (Number.isInteger(health?.max_upload_bytes) && health.max_upload_bytes > 0) maxBytes = health.max_upload_bytes;
   renderDocs();
