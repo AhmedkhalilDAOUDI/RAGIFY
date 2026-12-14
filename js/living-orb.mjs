@@ -1,12 +1,21 @@
-/* The landing orb: a soft body of dots on a breathing sphere. Each dot is tied to its place by a spring, so the
-   cursor can pull, stir and drag the surface, and it settles back with a wobble. Over the orb the mouse pointer is
-   redrawn in dots that come out of the sphere. */
-import { arrowPoints } from './orb.mjs';
+/* The landing orb, treated as a small living thing: a body of dots on a sphere that breathes, with slow ripples
+   over its skin. A slow cursor parts the dots gently, like a hand through water. A fast stroke across it is a
+   slash: the dots along the stroke are cut apart and the wound stays open, glowing, while the orb flinches,
+   breathes faster, and then slowly knits itself back together. The real cursor is never hidden or redrawn. */
 
 const TAU = Math.PI * 2;
-const SPRING = 52; // how hard a dot is pulled back to its place
-const DAMP = 6.5; // low enough that the surface wobbles before it settles
-const POINTER_SCALE = 2.2; // the dotted pointer, relative to a normal arrow cursor
+const SPRING = 24; // how firmly a dot is held to its place
+const DAMP = 8.5; // close to critical: dots ease back without bouncing around
+const SLASH_SPEED = 650; // px/s: a stroke faster than this across the orb cuts it
+const HEAL_SECONDS = 7; // how long a cut takes to close
+
+/** Distance from point (px, py) to segment (ax, ay)-(bx, by), and which side of it the point lies on. */
+export function segmentDistance(px, py, ax, ay, bx, by) {
+  const dx = bx - ax; const dy = by - ay; const len2 = dx * dx + dy * dy || 1;
+  const u = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2));
+  const cx = ax + u * dx; const cy = ay + u * dy;
+  return { d: Math.hypot(px - cx, py - cy), side: Math.sign(dx * (py - ay) - dy * (px - ax)) || 1, u };
+}
 
 export function createLivingOrb(canvas, { dots = 900 } = {}) {
   const ctx = canvas.getContext('2d');
@@ -19,11 +28,13 @@ export function createLivingOrb(canvas, { dots = 900 } = {}) {
   }
   const ox = new Float32Array(n); const oy = new Float32Array(n); const vx = new Float32Array(n); const vy = new Float32Array(n);
   const sx = new Float32Array(n); const sy = new Float32Array(n);
-  const ARROW = arrowPoints(46).map(([x, y]) => [x * POINTER_SCALE, y * POINTER_SCALE]);
-  const arrow = ARROW.map(() => ({ x: 0, y: 0, vx: 0, vy: 0, from: 0 }));
-  const P = { x: -1e4, y: -1e4, in: false, mouse: true, vx: 0, vy: 0, at: 0, heat: 0, gx: 0, gy: 0 };
-  let W = 1; let H = 1; let dpr = 1; let t = 0; let yaw = 0; let last = 0; let raf = 0; let visible = true; let glow = 0;
+  const cut = new Float32Array(n); // 1 just cut, falls to 0 as the dot heals
+  const P = { x: -1e4, y: -1e4, in: false, vx: 0, vy: 0, at: 0, heat: 0, gx: 0, gy: 0 };
+  let W = 1; let H = 1; let dpr = 1; let t = 0; let yaw = 0; let last = 0; let raf = 0; let visible = true;
   let R = 1; let cx = 0; let cy = 0;
+  let stress = 0; // rises when hurt, eases off over a few seconds: faster breathing, a flinch, a redder glow
+  let phase = 0; // breathing phase, advanced at a rate that depends on stress
+  let glow = 0;
 
   function resize() {
     dpr = Math.min(2, devicePixelRatio || 1);
@@ -32,104 +43,121 @@ export function createLivingOrb(canvas, { dots = 900 } = {}) {
     if (reduced) draw(0);
   }
 
+  function slash(ax, ay, bx, by) {
+    const width = Math.max(7, R * 0.07);
+    let hits = 0;
+    const len = Math.hypot(bx - ax, by - ay) || 1;
+    const nx = -(by - ay) / len; const ny = (bx - ax) / len; // normal to the stroke
+    for (let i = 0; i < n; i += 1) {
+      const { d, side, u } = segmentDistance(sx[i], sy[i], ax, ay, bx, by);
+      if (d > width * 2.2 || u <= 0 || u >= 1) continue;
+      const depth = 1 - d / (width * 2.2);
+      cut[i] = Math.max(cut[i], 0.35 + 0.65 * depth);
+      // the edges part: dots move out to either side of the cut, a little along the stroke too
+      const open = R * (0.9 + 0.9 * depth) * (0.8 + seed[i] * 0.4);
+      vx[i] += nx * side * open + (bx - ax) / len * open * 0.15;
+      vy[i] += ny * side * open + (by - ay) / len * open * 0.15;
+      hits += 1;
+    }
+    if (hits) { stress = Math.min(1, stress + 0.25 + hits / n); glow = 1; }
+  }
+
   function move(event) {
     const r = canvas.getBoundingClientRect();
     const x = event.clientX - r.left; const y = event.clientY - r.top;
     const dt = Math.max(0.008, (event.timeStamp - P.at) / 1000);
-    if (P.in && dt < 0.2) { P.vx += ((x - P.x) / dt - P.vx) * 0.5; P.vy += ((y - P.y) / dt - P.vy) * 0.5; }
-    P.x = x; P.y = y; P.at = event.timeStamp; P.in = true; P.mouse = event.pointerType === 'mouse';
+    if (P.in && dt < 0.2) {
+      const speed = Math.hypot(x - P.x, y - P.y) / dt;
+      if (speed > SLASH_SPEED && !reduced) slash(P.x, P.y, x, y);
+      // remembered velocity, capped so a flick never throws dots across the page
+      const cap = (v) => Math.max(-900, Math.min(900, v));
+      P.vx += (cap((x - P.x) / dt) - P.vx) * 0.35; P.vy += (cap((y - P.y) / dt) - P.vy) * 0.35;
+    }
+    P.x = x; P.y = y; P.at = event.timeStamp; P.in = true;
   }
-  // A click or tap knocks the dots away from that spot; the springs make the whole orb ring like jelly.
-  function knock(event) {
+  // A tap is a small prod: nearby dots shy away and the orb flinches a little.
+  function prod(event) {
     move(event);
-    glow = 1;
     for (let i = 0; i < n; i += 1) {
       const dx = sx[i] - P.x; const dy = sy[i] - P.y; const d = Math.hypot(dx, dy) || 1;
-      const k = Math.exp(-((d / (R * 0.7)) ** 2)) * R * 3;
+      const k = Math.exp(-((d / (R * 0.35)) ** 2)) * R * 1.1;
       vx[i] += (dx / d) * k; vy[i] += (dy / d) * k;
     }
+    stress = Math.min(1, stress + 0.2); glow = Math.max(glow, 0.5);
   }
 
   function draw(dt) {
     t += dt;
-    const breath = Math.sin((t * TAU) / 5); // one breath every five seconds
-    R = Math.min(W, H) * 0.36 * (1 + 0.05 * breath);
-    const near = P.in && Math.hypot(P.x - W / 2, P.y - H / 2) < R * 1.35;
-    P.heat += ((near ? 1 : 0) - P.heat) * (1 - Math.exp(-dt * (near ? 10 : 2.5)));
-    P.vx *= Math.exp(-dt * 6); P.vy *= Math.exp(-dt * 6);
-    // The orb turns to look at the pointer and drifts a little toward it.
-    const k = 1 - Math.exp(-dt * 3);
-    P.gx += ((P.in ? Math.max(-1, Math.min(1, (P.x - W / 2) / (W * 1.2))) : 0) - P.gx) * k;
-    P.gy += ((P.in ? Math.max(-1, Math.min(1, (P.y - H / 2) / (H * 1.2))) : 0) - P.gy) * k;
-    cx = W / 2 + P.gx * R * 0.12; cy = H / 2 + P.gy * R * 0.12;
-    yaw += dt * (0.16 + P.heat * 0.45);
-    const ya = yaw + P.gx * 0.8; const pa = 0.32 + P.gy * 0.6;
+    stress *= Math.exp(-dt / 3.5);
+    glow *= Math.exp(-dt * 1.6);
+    phase += dt * TAU * (0.2 + stress * 0.35); // calm: a breath every 5 s; hurt: nearly three times faster
+    const breath = Math.sin(phase);
+    // it flinches (shrinks a little) when hurt, and swells gently with each breath
+    R = Math.min(W, H) * 0.36 * (1 + (0.045 + stress * 0.02) * breath - stress * 0.05);
+    const near = P.in && Math.hypot(P.x - W / 2, P.y - H / 2) < R * 1.3;
+    P.heat += ((near ? 1 : 0) - P.heat) * (1 - Math.exp(-dt * (near ? 5 : 2)));
+    P.vx *= Math.exp(-dt * 5); P.vy *= Math.exp(-dt * 5);
+    // It watches the pointer: turns slowly toward it and leans a little its way (and away, when hurt).
+    const k = 1 - Math.exp(-dt * 1.6);
+    const lean = P.in ? 1 - stress * 1.8 : 0;
+    P.gx += ((P.in ? Math.max(-1, Math.min(1, (P.x - W / 2) / (W * 1.2))) * lean : 0) - P.gx) * k;
+    P.gy += ((P.in ? Math.max(-1, Math.min(1, (P.y - H / 2) / (H * 1.2))) * lean : 0) - P.gy) * k;
+    cx = W / 2 + P.gx * R * 0.1; cy = H / 2 + P.gy * R * 0.1;
+    yaw += dt * (0.12 + P.heat * 0.08) * (1 - stress * 0.7); // it holds still while it heals
+    const ya = yaw + P.gx * 0.6; const pa = 0.32 + P.gy * 0.45;
     const cya = Math.cos(ya); const sya = Math.sin(ya); const cpa = Math.cos(pa); const spa = Math.sin(pa);
-    const heat = P.heat; const well = R * 0.2;
-    glow *= Math.exp(-dt * 2.5);
+    const heat = P.heat; const reach = R * 0.22;
+    const heal = dt / HEAL_SECONDS;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    // a soft light inside the orb that swells with each breath
+    // a soft light inside that swells with each breath and warms while it is hurt
     const inner = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.15);
-    const a0 = 0.07 + 0.04 * breath + heat * 0.05 + glow * 0.12;
-    inner.addColorStop(0, `rgba(120,170,255,${a0})`); inner.addColorStop(0.55, `rgba(110,120,255,${a0 * 0.35})`); inner.addColorStop(1, 'rgba(0,0,0,0)');
+    const a0 = 0.06 + 0.035 * breath + glow * 0.08;
+    const lr = 120 + 110 * stress; const lg = 170 - 80 * stress; const lb = 255 - 90 * stress;
+    inner.addColorStop(0, `rgba(${lr | 0},${lg | 0},${lb | 0},${a0})`); inner.addColorStop(0.6, `rgba(110,120,255,${a0 * 0.3})`); inner.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = inner; ctx.fillRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
     const base = Math.max(0.9, R / 105);
+    // a slow heartbeat of light that runs over the surface; quicker when hurt
+    const beat = (Math.sin(t * (1.6 + stress * 3)) + 1) / 2;
     for (let i = 0; i < n; i += 1) {
-      // slow waves travel over the surface, so it never sits perfectly still
-      const wave = 0.035 * Math.sin(3.1 * hx[i] + 2.3 * hy[i] + t * 1.6) + 0.025 * Math.sin(4.2 * hz[i] - t * 1.25 + seed[i] * 6);
+      const wave = 0.03 * Math.sin(3.1 * hx[i] + 2.3 * hy[i] + t * 1.2) + 0.02 * Math.sin(4.2 * hz[i] - t * 0.9 + seed[i] * 6);
       const s = 1 + wave + 0.015 * breath * seed[i];
       const x1 = hx[i] * cya + hz[i] * sya; const z1 = -hx[i] * sya + hz[i] * cya;
       const y2 = hy[i] * cpa - z1 * spa; const z2 = hy[i] * spa + z1 * cpa;
       const persp = 3.2 / (3.2 - z2);
       const rx = cx + x1 * R * s * persp; const ry = cy - y2 * R * s * persp;
-      let ax = -SPRING * ox[i] - DAMP * vx[i]; let ay = -SPRING * oy[i] - DAMP * vy[i];
-      let pull = 0;
-      if (heat > 0.002) { // gravity: a small well under the pointer pulls dots in, whirls them, and drags them along
+      // A cut dot is barely held at first, so the wound stays open; the hold comes back as it heals.
+      const c = cut[i];
+      const hold = SPRING * (1 - c) ** 3 + 0.4;
+      let ax = -hold * ox[i] - DAMP * vx[i]; let ay = -hold * oy[i] - DAMP * vy[i];
+      let touch = 0;
+      if (heat > 0.002) { // a slow cursor parts the dots softly and carries them a little with it
         const px = rx + ox[i]; const py = ry + oy[i];
-        const dx = P.x - px; const dy = P.y - py; const d = Math.hypot(dx, dy) || 1;
-        pull = Math.exp(-((d / well) ** 2)) * heat;
-        if (pull > 0.002) {
-          const g = pull * R * 40 * Math.min(1, d / 10);
-          ax += (dx / d) * g - (dy / d) * pull * R * 14; ay += (dy / d) * g + (dx / d) * pull * R * 14;
-          ax += P.vx * pull * 7; ay += P.vy * pull * 7;
+        const dx = px - P.x; const dy = py - P.y; const d = Math.hypot(dx, dy) || 1;
+        touch = Math.exp(-((d / reach) ** 2)) * heat;
+        if (touch > 0.003) {
+          ax += (dx / d) * touch * R * 3.2 + P.vx * touch * 1.2;
+          ay += (dy / d) * touch * R * 3.2 + P.vy * touch * 1.2;
         }
       }
       vx[i] += ax * dt; vy[i] += ay * dt; ox[i] += vx[i] * dt; oy[i] += vy[i] * dt;
+      if (c > 0) cut[i] = Math.max(0, c - heal * (0.6 + seed[i] * 0.8)); // each dot heals at its own pace
       const X = rx + ox[i]; const Y = ry + oy[i];
       sx[i] = X; sy[i] = Y;
       const depth = (z2 + 1) / 2; // 0 back .. 1 front
-      const energy = Math.min(1, Math.hypot(vx[i], vy[i]) / (R * 2.2));
-      const warm = Math.max(energy, pull);
-      const cool = heat * 0.4;
+      // colour: pale ice at rest, a little violet under the cursor, rose along a wound fading back as it heals
+      const cool = touch * 0.6 + heat * 0.15;
       let r = 196 + (150 - 196) * cool; let g = 222 + (112 - 222) * cool; let b = 246 + (255 - 246) * cool;
-      r += (255 - r) * warm; g += (96 - g) * warm; b += (140 - b) * warm;
-      const alpha = Math.min(1, (0.16 + 0.84 * depth) * (0.82 + 0.18 * breath) + warm * 0.3);
+      const wound = Math.min(1, c * 1.3);
+      r += (255 - r) * wound; g += (92 - g) * wound; b += (128 - b) * wound;
+      const alpha = Math.min(1, (0.16 + 0.84 * depth) * (0.8 + 0.12 * breath + 0.08 * beat) * (1 - c * 0.35) + wound * 0.25);
       ctx.fillStyle = `rgba(${r | 0},${g | 0},${b | 0},${alpha})`;
-      const size = base * (0.55 + 0.85 * depth) * (1 + warm * 0.7);
+      const size = base * (0.55 + 0.85 * depth) * (1 + wound * 0.35);
       ctx.beginPath(); ctx.arc(X, Y, size, 0, TAU); ctx.fill();
     }
     ctx.globalCompositeOperation = 'source-over';
-    drawPointer(dt, near);
-  }
-
-  // The dotted pointer: its dots spring out of the sphere to the arrow's outline, trailing the mouse slightly.
-  function drawPointer(dt, near) {
-    const on = P.mouse ? P.heat : 0;
-    canvas.style.cursor = near && P.mouse ? 'none' : '';
-    if (on < 0.01) { for (const a of arrow) a.from = 0; return; }
-    const base = Math.max(1.1, R / 110);
-    arrow.forEach((a, j) => {
-      if (!a.from) { const i = (j * 37) % n; a.x = sx[i]; a.y = sy[i]; a.vx = 0; a.vy = 0; a.from = 1; }
-      const tx = P.x + ARROW[j][0]; const ty = P.y + ARROW[j][1];
-      const stiff = 380 + j * 4; // the tip leads, the tail lags a touch
-      a.vx += ((tx - a.x) * stiff - a.vx * 30) * dt; a.vy += ((ty - a.y) * stiff - a.vy * 30) * dt;
-      a.x += a.vx * dt; a.y += a.vy * dt;
-      ctx.fillStyle = `rgba(242,246,250,${0.3 + 0.7 * on})`;
-      ctx.beginPath(); ctx.arc(a.x, a.y, base, 0, TAU); ctx.fill();
-    });
   }
 
   function loop(now) {
@@ -146,14 +174,14 @@ export function createLivingOrb(canvas, { dots = 900 } = {}) {
   if (!reduced) {
     addEventListener('pointermove', move, { passive: true });
     document.addEventListener('pointerleave', () => { P.in = false; });
-    canvas.addEventListener('pointerdown', knock);
+    canvas.addEventListener('pointerdown', prod);
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); }).observe(canvas);
     document.addEventListener('visibilitychange', wake);
     wake();
   }
   return {
-    /** The landing page names each answering step; the orb answers the last one with a soft pulse of light. */
-    setState(state) { if (state === 'done') glow = 1; },
+    /** The landing page names each answering step; the orb answers the last one with a soft swell of light. */
+    setState(state) { if (state === 'done') glow = Math.max(glow, 0.6); },
     destroy() { cancelAnimationFrame(raf); visible = false; },
   };
 }

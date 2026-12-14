@@ -166,23 +166,6 @@ if (typeof document !== 'undefined') document.addEventListener('visibilitychange
  * Turn a <canvas> into an orb. Size follows the canvas's CSS box.
  * options: { state, dots, dotSize, links } ; returns { setState, state, destroy }.
  */
-/** Points along the outline of an arrow pointer, tip at (0, 0), in CSS pixels. */
-export function arrowPoints(n) {
-  const poly = [[0, 0], [0, 17], [4.2, 13.2], [7, 19.5], [9.8, 18.3], [7.1, 12.1], [12.4, 12.1]];
-  const edges = poly.map((a, k) => [a, poly[(k + 1) % poly.length]]);
-  const total = edges.reduce((sum, [a, b]) => sum + Math.hypot(b[0] - a[0], b[1] - a[1]), 0);
-  const out = [];
-  for (let j = 0; j < n; j += 1) {
-    let at = (j / n) * total;
-    for (const [a, b] of edges) {
-      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      if (at <= len) { out.push([a[0] + ((b[0] - a[0]) * at) / len, a[1] + ((b[1] - a[1]) * at) / len]); break; }
-      at -= len;
-    }
-  }
-  return out;
-}
-
 export function createOrb(canvas, options = {}) {
   const ctx = canvas.getContext('2d');
   let state = STATES.includes(options.state) ? options.state : 'idle';
@@ -199,15 +182,13 @@ export function createOrb(canvas, options = {}) {
   /* options.interactive: the orb breathes, turns to look at the pointer anywhere on the page and leans toward it,
      gets agitated by fast movements, dents and swirls in a small spot under the pointer, and sends out a
      shock ring when clicked or tapped. */
-  const touch = { x: 0, y: 0, in: false, mouse: true, heat: 0, spin: 0, gx: 0, gy: 0, energy: 0, pulse: -9 };
-  // Over the orb a mouse pointer is redrawn in dots taken from the sphere (the real cursor is hidden there).
-  const SPRITE = arrowPoints(30);
+  const touch = { x: 0, y: 0, in: false, heat: 0, spin: 0, gx: 0, gy: 0, energy: 0, pulse: -9 };
   if (options.interactive) {
     const at = event => {
       const r = canvas.getBoundingClientRect();
       const x = event.clientX - r.left; const y = event.clientY - r.top;
       if (touch.in) touch.energy = Math.min(1.5, touch.energy + Math.hypot(x - touch.x, y - touch.y) / 260);
-      touch.x = x; touch.y = y; touch.in = true; touch.mouse = event.pointerType === 'mouse';
+      touch.x = x; touch.y = y; touch.in = true;
     };
     addEventListener('pointermove', at, { passive: true });
     document.addEventListener('pointerleave', () => { touch.in = false; });
@@ -258,8 +239,6 @@ export function createOrb(canvas, options = {}) {
       touch.spin += dt * (touch.heat * 1.6 + touch.energy * 2.2);
       const heat = options.interactive ? touch.heat : 0;
       const age = t - touch.pulse; const ring = age < 1.3 ? age * radius * 1.5 : -1;
-      const sprite = touch.mouse && radius >= 40 ? heat : 0; // too small an orb has no room to draw a pointer
-      if (options.interactive) canvas.style.cursor = near && touch.mouse ? 'none' : '';
       for (let i = 0; i < dots.length; i += 1) {
         const [x, y, z, b] = target(shape, dots[i], i, t + touch.spin);
         const p = shown[i];
@@ -284,11 +263,6 @@ export function createOrb(canvas, options = {}) {
           px += -(dx / d) * pull - (dy / d) * swirl;
           py += -(dy / d) * pull + (dx / d) * swirl;
           warm = Math.min(1, fall * 1.4) * heat;
-        }
-        if (sprite > 0.002 && i < SPRITE.length) { // this dot leaves the sphere to draw the pointer
-          px += (touch.x + SPRITE[i][0] - px) * sprite; py += (touch.y + SPRITE[i][1] - py) * sprite;
-          projected.push([px, py, 1 + sprite, 1, 0, sprite]);
-          continue;
         }
         if (ring >= 0) { // the shock ring after a click
           const dx = px - cx; const dy = py - cy; const d = Math.hypot(dx, dy) || 1;
@@ -317,13 +291,7 @@ export function createOrb(canvas, options = {}) {
       projected.sort((a, b) => a[2] - b[2]);
       // Under the pointer the colour drifts to violet, and to rose where the dots are pushed hardest.
       const cool = heat * 0.35;
-      for (const [x, y, depth0, bright, warm = 0, cursor = 0] of projected) {
-        const depth = Math.min(1, depth0);
-        if (cursor) { // the pointer's dots: small and near white
-          ctx.fillStyle = `rgba(242,244,247,${0.35 + 0.65 * cursor})`;
-          ctx.beginPath(); ctx.arc(x, y, base * 0.85, 0, Math.PI * 2); ctx.fill();
-          continue;
-        }
+      for (const [x, y, depth, bright, warm = 0] of projected) {
         const alpha = Math.min(1, (0.12 + depth * 0.88) * bright + warm * 0.4);
         if (heat > 0.002 || warm > 0.002) {
           const c0 = r + (150 - r) * cool; const c1 = g + (112 - g) * cool; const c2 = bl + (255 - bl) * cool;
