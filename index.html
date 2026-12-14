@@ -6,7 +6,35 @@
   <meta name="theme-color" content="#0a0b0e">
   <meta name="description" data-i18n-attr="content:home.meta" content="RAGIFY answers questions about your documents and cites the exact passages it used.">
   <title>RAGIFY</title>
-  <script>if (sessionStorage.getItem("ragify-warp")) document.documentElement.classList.add("warp-in");</script>
+  <script>
+  /* Arriving through the fly-through (js/warp.mjs): keep the particles moving from the first byte of this page
+     until the page's scripts load and take over, so the trip never pauses on a frozen frame. */
+  (function () {
+    if (!sessionStorage.getItem("ragify-warp")) return;
+    var root = document.documentElement, c = document.createElement("canvas"), r = Math.min(2, devicePixelRatio || 1);
+    var W = innerWidth, H = innerHeight, F = Math.max(W, H) * 0.32, S = [], on = true, last = performance.now(), i;
+    root.classList.add("warp-in");
+    c.className = "warp"; c.setAttribute("aria-hidden", "true");
+    c.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:1001;pointer-events:none";
+    c.width = W * r; c.height = H * r; root.appendChild(c);
+    var g = c.getContext("2d");
+    for (i = 0; i < 700; i++) S.push([(Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3, Math.random() * 0.98 + 0.02]);
+    function frame(now) {
+      if (!on) return;
+      var dt = Math.min(0.05, (now - last) / 1000); last = now;
+      g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = "#0a0b0e"; g.fillRect(0, 0, W, H); g.lineCap = "round";
+      for (i = 0; i < S.length; i++) {
+        var s = S[i], z0 = s[2]; s[2] -= 3.3 * dt;
+        if (s[2] <= 0.02) { s[2] += 0.98; continue; }
+        g.strokeStyle = "rgba(127,214,255," + (1 - s[2]) + ")"; g.lineWidth = 0.6 + (1 - s[2]) * 2.2;
+        g.beginPath(); g.moveTo(W / 2 + s[0] / z0 * F, H / 2 + s[1] / z0 * F); g.lineTo(W / 2 + s[0] / s[2] * F, H / 2 + s[1] / s[2] * F); g.stroke();
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    window.__warpBoot = function () { on = false; c.remove(); };
+  })();
+  </script>
   <link rel="stylesheet" href="./css/app.css">
   <link rel="stylesheet" href="./css/home.css">
   <!-- Older links to /#workspace (gallery variants, bookmarks) open the workspace page. -->
@@ -29,7 +57,7 @@
     <section class="hero" aria-labelledby="hero-title">
       <canvas class="hero-orb" data-orb-target data-dots="420" aria-hidden="true"></canvas>
       <p class="hero-step" aria-hidden="true"></p>
-      <h1 id="hero-title"><a class="pw-link" href="https://lets-ragify.vercel.app/workspace/" data-start><span class="pw" data-particle-word data-i18n="home.title.ask">Ask</span></a><span data-i18n="home.title.mid"> once, see </span><a class="pw-link" href="#more" data-more><span class="pw" data-particle-word data-i18n="home.title.more">more</span></a></h1>
+      <h1 id="hero-title"><a class="pw-link" href="https://lets-ragify.vercel.app/workspace/" data-start><span class="pw" data-particle-word data-i18n="home.title.ask">Ask</span></a><span data-i18n="home.title.mid"> once, see </span><a class="pw-link" href="#more" data-more><span class="pw" data-particle-word data-i18n="home.title.more">more</span></a><span data-i18n="home.title.end">.</span></h1>
     </section>
 
   </main>
@@ -47,6 +75,5 @@
     <ol class="more-ticks"></ol>
   </section>
 
-  <footer class="credits"><p data-i18n="home.footer">Ask once, see more.</p></footer>
 </body>
 </html>

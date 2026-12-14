@@ -2,9 +2,10 @@
 import { addStrings, applyI18n, getLang, mountLangSwitch, t } from './i18n.mjs';
 import './i18n-workspace.mjs';
 import './i18n-app.mjs';
-import { createOrb, mountOrbs } from './orb.mjs';
+import { mountOrbs } from './orb.mjs';
 import { initMore } from './more.mjs';
 import { mountHeroWords } from './hero-words.mjs';
+import { createLivingOrb } from './living-orb.mjs';
 import { prefetch, warpIn, warpOut } from './warp.mjs';
 
 // Pipeline step -> orb state. Steps 1–5 index a document once, 6–10 run for every question.
@@ -19,7 +20,7 @@ export const homeStrings = {
     'home.meta': 'RAGIFY answers questions about your documents and cites the exact passages it used.',
     'home.sections': 'Sections',
     'home.start': 'Start asking',
-    'home.title.ask': 'Ask', 'home.title.mid': ' once, see ', 'home.title.more': 'more',
+    'home.title.ask': 'Ask', 'home.title.mid': ' once, see ', 'home.title.more': 'more', 'home.title.end': '.',
     'home.step.read': 'Read', 'home.step.read.text': 'Opens PDF, Word, Markdown and text files and extracts their text.',
     'home.step.split': 'Split', 'home.step.split.text': 'Cuts each file into passages that keep their document, section and page.',
     'home.step.embed': 'Embed', 'home.step.embed.text': 'Turns every passage into a vector, so passages about the same thing sit close together.',
@@ -33,13 +34,12 @@ export const homeStrings = {
     
     
     
-    'home.footer': 'Ask once, see more.',
   },
   fr: {
     'home.meta': 'RAGIFY répond aux questions sur vos documents et cite les passages exacts qu’il a utilisés.',
     'home.sections': 'Sections',
     'home.start': 'Poser une question',
-    'home.title.ask': 'Demandez', 'home.title.mid': ' une fois, voyez ', 'home.title.more': 'plus',
+    'home.title.ask': 'Demandez', 'home.title.mid': ' une fois, voyez ', 'home.title.more': 'plus', 'home.title.end': '.',
     'home.step.read': 'Lire', 'home.step.read.text': 'Ouvre les fichiers PDF, Word, Markdown et texte et en extrait le texte.',
     'home.step.split': 'Découper', 'home.step.split.text': 'Découpe chaque fichier en passages qui gardent leur document, leur section et leur page.',
     'home.step.embed': 'Vectoriser', 'home.step.embed.text': 'Transforme chaque passage en vecteur : les passages qui parlent de la même chose se retrouvent proches.',
@@ -53,7 +53,6 @@ export const homeStrings = {
     
     
     
-    'home.footer': 'Demandez une fois, voyez plus.',
   },
 };
 addStrings(homeStrings);
@@ -67,7 +66,7 @@ if (globalThis.document) {
 
   // Hero: the orb runs through the answering steps.
   const heroCanvas = document.querySelector('.hero-orb');
-  const hero = createOrb(heroCanvas, { state: 'searching', dots: 420, interactive: true });
+  const hero = createLivingOrb(heroCanvas, { dots: Math.min(innerWidth, innerHeight) < 700 ? 600 : 900 });
   const heroLine = document.querySelector('.hero-step');
   // Every step in the order MORE plays them, from upload to the written answer.
   const heroSteps = [['upload', 'listening'], ...STEPS, ['done', 'done']];
