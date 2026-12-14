@@ -22,10 +22,10 @@ export function segmentDistance(px, py, ax, ay, bx, by) {
 const WORDS = ['clause', 'supplier', 'audit', 'policy', 'record', 'invoice', 'review', 'process', 'risk', 'scope',
   'owner', 'report', 'contract', 'deadline', 'evidence', 'source', 'passage', 'answer'];
 const QUERIES = ['late delivery?', 'who approves?', 'what changed?', 'when is it due?', 'q: refund terms', 'q: owner of step 4'];
-export const AURA_KINDS = ['index', 'matrix', 'vector', 'document', 'number', 'embedding', 'graph', 'query', 'word', 'score'];
+export const AURA_KINDS = ['index', 'vector', 'number', 'embedding', 'query', 'word', 'score'];
 const pick = list => list[Math.floor(Math.random() * list.length)];
 const num = () => `${Math.random() < 0.3 ? '−' : ''}0.${String(Math.floor(Math.random() * 100)).padStart(2, '0')}`;
-/** The text an aura item shows; matrix, document and graph items are drawn as small figures instead (null). */
+/** The text an aura piece shows. */
 export function auraText(kind) {
   switch (kind) {
     case 'index': return Math.random() < 0.5 ? `idx ${String(Math.floor(Math.random() * 9999)).padStart(4, '0')}` : `#${Math.floor(Math.random() * 900 + 100)}`;
@@ -39,26 +39,6 @@ export function auraText(kind) {
   }
 }
 
-function drawFigure(g, kind, seed) {
-  g.beginPath();
-  if (kind === 'matrix') { // a 3×3 grid of entries between brackets
-    for (let r = 0; r < 3; r += 1) for (let c = 0; c < 3; c += 1) g.rect(-5 + c * 4.2, -5 + r * 4.2, 1.6, 1.6);
-    g.fill(); g.beginPath();
-    g.moveTo(-6, -7); g.lineTo(-8, -7); g.lineTo(-8, 7); g.lineTo(-6, 7);
-    g.moveTo(8, -7); g.lineTo(10, -7); g.lineTo(10, 7); g.lineTo(8, 7);
-    g.stroke();
-  } else if (kind === 'document') { // a page with a folded corner and a few lines of text
-    g.moveTo(-5, -7); g.lineTo(2, -7); g.lineTo(5, -4); g.lineTo(5, 7); g.lineTo(-5, 7); g.closePath();
-    g.moveTo(-3, -2); g.lineTo(3, -2); g.moveTo(-3, 1); g.lineTo(3, 1); g.moveTo(-3, 4); g.lineTo(1, 4);
-    g.stroke();
-  } else { // graph: four nodes and the links between them
-    const pts = [[-7, -4], [0, -7 + seed * 3], [6, -2], [-1, 5]];
-    g.moveTo(...pts[0]); g.lineTo(...pts[1]); g.lineTo(...pts[2]); g.lineTo(...pts[3]); g.lineTo(...pts[0]); g.moveTo(...pts[1]); g.lineTo(...pts[3]);
-    g.stroke(); g.beginPath();
-    for (const [x, y] of pts) { g.moveTo(x + 1.6, y); g.arc(x, y, 1.6, 0, TAU); }
-    g.fill();
-  }
-}
 
 export function createLivingOrb(canvas, { dots = 900, state: first = 'idle', aura = null } = {}) {
   const ctx = canvas.getContext('2d');
@@ -90,37 +70,29 @@ export function createLivingOrb(canvas, { dots = 900, state: first = 'idle', aur
   const items = [];
   let AW = 1; let AH = 1;
 
-  // A piece is drawn once, large, on a hidden canvas and read back as dot positions (like the hero words). The
-  // whole piece is also kept as a sharp bitmap of those dots, so an intact piece costs one drawImage per frame.
+  // A piece is drawn once, large, on a hidden canvas and read back as dot positions, like the hero words.
+  // Loose dots in the orb's own colour, in the headline's serif.
   const shapes = new Map();
   const SAMPLE = 4; // sampled at four times its drawn size
-  const STEP = 3; // one dot every 0.75 px of the drawn piece
-  function shape(kind, text, seed) {
-    const key = text ?? `${kind}${Math.round(seed * 2)}`;
-    let sh = shapes.get(key);
-    if (sh) return sh;
+  const STEP = 5; // one dot every 1.25 px of the drawn piece
+  const DOT = 1.1;
+  const INK = 'rgb(196,222,246)'; // the orb's dots at rest
+  function shape(text) {
+    let pts = shapes.get(text);
+    if (pts) return pts;
     if (shapes.size > 300) shapes.clear();
-    const font = `500 ${12 * SAMPLE}px ui-monospace, "SF Mono", Menlo, monospace`;
+    const font = `500 ${13 * SAMPLE}px "Iowan Old Style", Charter, "Bitstream Charter", Georgia, serif`;
     sampler.font = font;
-    const w = Math.ceil(text ? sampler.measureText(text).width + 12 : 34 * SAMPLE); const h = 22 * SAMPLE;
+    const w = Math.ceil(sampler.measureText(text).width + 12); const h = 22 * SAMPLE;
     sampler.canvas.width = w; sampler.canvas.height = h;
-    sampler.fillStyle = '#fff'; sampler.strokeStyle = '#fff'; sampler.lineWidth = SAMPLE * 1.1;
-    sampler.font = font; sampler.textAlign = 'center'; sampler.textBaseline = 'middle';
-    if (text) sampler.fillText(text, w / 2, h / 2);
-    else { sampler.save(); sampler.translate(w / 2, h / 2); sampler.scale(SAMPLE * 1.2, SAMPLE * 1.2); drawFigure(sampler, kind, seed); sampler.restore(); }
+    sampler.fillStyle = '#fff'; sampler.font = font; sampler.textAlign = 'center'; sampler.textBaseline = 'middle';
+    sampler.fillText(text, w / 2, h / 2);
     const data = sampler.getImageData(0, 0, w, h).data;
-    const pts = [];
+    pts = [];
     for (let y = 0; y < h; y += STEP) for (let x = 0; x < w; x += STEP) if (data[(y * w + x) * 4 + 3] > 100) pts.push([(x - w / 2) / SAMPLE, (y - h / 2) / SAMPLE]);
-    // the bitmap: the same dots, drawn at screen resolution
-    const bw = Math.ceil((w / SAMPLE + 2) * dpr); const bh = Math.ceil((h / SAMPLE + 2) * dpr);
-    const img = document.createElement('canvas'); img.width = bw; img.height = bh;
-    const ig = img.getContext('2d'); ig.fillStyle = 'rgb(206,228,248)';
-    for (const [x, y] of pts) ig.fillRect((x + w / SAMPLE / 2 + 1 - DOT / 2) * dpr, (y + h / SAMPLE / 2 + 1 - DOT / 2) * dpr, DOT * dpr, DOT * dpr);
-    sh = { pts, img, hw: bw / dpr / 2, hh: bh / dpr / 2 };
-    shapes.set(key, sh);
-    return sh;
+    shapes.set(text, pts);
+    return pts;
   }
-  const DOT = 0.8;
 
   // Pieces appear anywhere on screen, now and then right beside the logo or the language switch, and travel in.
   function spawnPoint(oX, oY, r, keep) {
@@ -140,12 +112,14 @@ export function createLivingOrb(canvas, { dots = 900, state: first = 'idle', aur
 
   function spawn(oX, oY, r, keep, fresh) {
     const [x, y] = spawnPoint(oX, oY, r, keep);
-    const kind = pick(AURA_KINDS); const seed = Math.random();
-    const sh = shape(kind, auraText(kind), seed);
-    items.push({ sh, ang: Math.atan2(y - oY, x - oX), d: Math.hypot(x - oX, y - oY) / r, age: fresh ? 1.5 : 0, seed,
+    const pts = shape(auraText(pick(AURA_KINDS)));
+    items.push({ pts, x, y, d: Math.hypot(x - oX, y - oY) / r, age: fresh ? 3 : 0,
       turn: (Math.random() < 0.5 ? -1 : 1) * (0.04 + Math.random() * 0.07), rel: null,
       // each dot: when it lets go, how long its fall takes, where in the orb it lands, how its path bends
-      fall: sh.pts.map(() => [Math.random() * 1.1, 0.9 + Math.random() * 0.8, Math.random() * TAU, Math.sqrt(Math.random()) * 0.8, (Math.random() - 0.5) * 0.9]) });
+      // each dot: when it lets go, how long its fall takes, where in the orb it lands, how its path bends, whether it
+      // has landed, its shimmer phase, and where it starts when the piece gathers in
+      fall: pts.map(() => { const a = Math.random() * TAU; const g = 14 + Math.random() * 36;
+        return [Math.random() * 1.1, 0.9 + Math.random() * 0.8, Math.random() * TAU, Math.sqrt(Math.random()) * 0.8, (Math.random() - 0.5) * 0.9, 0, Math.random() * TAU, Math.cos(a) * g, Math.sin(a) * g]; }) });
   }
 
   function drawAura(dt) {
@@ -163,43 +137,47 @@ export function createLivingOrb(canvas, { dots = 900, state: first = 'idle', aur
     for (let i = items.length - 1; i >= 0; i -= 1) {
       const it = items[i];
       it.age += dt;
-      if (it.rel === null) { // travelling in on a slow spiral; faster from far away, so a piece from a corner still arrives
-        it.d -= dt * (0.045 * it.d + 0.12) * pull;
-        it.ang += dt * it.turn / Math.max(1, it.d * 0.6);
+      if (it.rel === null) { // travelling in on its own, in screen space: only the orb's pull steers it, so it never sways with the orb
+        const dx = oX - it.x; const dy = oY - it.y; const dist = Math.hypot(dx, dy) || 1;
+        it.d = dist / r;
+        const v = (0.045 * it.d + 0.12) * r * pull; // faster from far away, so a piece from a corner still arrives
+        const sw = it.turn * r * 0.9; // a slow spiral
+        it.x += ((dx / dist) * v - (dy / dist) * sw) * dt; it.y += ((dy / dist) * v + (dx / dist) * sw) * dt;
         if (it.d < 1.5 + 0.25 * (pull - 1) / 6) it.rel = 0; // close enough (sooner when hurt): the orb starts pulling it apart
       } else it.rel += dt * Math.sqrt(pull);
-      const cX = Math.cos(it.ang) * it.d; const cY = Math.sin(it.ang) * it.d; // piece centre, in orb radii
-      const px = oX + cX * r; const py = oY + cY * r;
-      let base = Math.min(1, it.age / 1.5) * (0.4 + 0.25 * Math.min(1, (it.d - 1.5) / 1.5));
+      const px = it.x; const py = it.y; // once the orb starts pulling it apart, the piece stays where it was caught
+      // it appears by gathering: its dots fly in from around and assemble
+      const born = Math.min(1, it.age / 1.4);
+      const gather = 1 - (1 - born) ** 3;
+      let base = born * (0.4 + 0.25 * Math.min(1, (it.d - 1.5) / 1.5));
       if (keep && px > keep.left && px < keep.right && py > keep.top && py < keep.bottom) base *= 0.15; // stays out of the headline's way
-      const { sh } = it;
-      if (it.rel === null) { // intact: one sharp bitmap
-        actx.globalAlpha = base;
-        actx.drawImage(sh.img, px - sh.hw, py - sh.hh, sh.hw * 2, sh.hh * 2);
-        continue;
-      }
+      const wob = 0.6; // while it travels its dots shimmer gently in place
+      const T = it.age;
+      const { pts } = it;
       let left = 0;
-      for (let j = 0; j < sh.pts.length; j += 1) {
-        const [lx, ly] = sh.pts[j]; const [delay, dur, qa, qd, bend] = it.fall[j];
+      for (let j = 0; j < pts.length; j += 1) {
+        const f = it.fall[j]; const [delay, dur, qa, qd, bend] = f;
+        const lx = pts[j][0] + Math.cos(T * 1.3 + f[6]) * wob + f[7] * (1 - gather);
+        const ly = pts[j][1] + Math.sin(T * 1.1 + f[6] * 1.7) * wob + f[8] * (1 - gather);
         let x = px + lx; let y = py + ly; let alpha = base; let cool = 0;
-        if (it.rel > delay) { // this dot has let go: it is sucked in along a curve
+        if (it.rel !== null && it.rel > delay) { // this dot has let go: it is sucked in along a curve
           const u = Math.min(1, (it.rel - delay) / dur);
           if (u >= 1) {
-            if (!it.fall[j][5]) { it.fall[j][5] = 1; mend = Math.min(1.5, mend + 0.006); stress = Math.max(0, stress - 0.0003); } // taken in: it heals
+            if (!f[5]) { f[5] = 1; mend = Math.min(1.5, mend + 0.006); stress = Math.max(0, stress - 0.0003); } // taken in: it heals
             continue;
           }
           const e = u * u * (3 - 2 * u) * 0.35 + u * u * 0.65; // slow to leave, fast at the end
-          const sx = cX + lx / r; const sy = cY + ly / r; const qx = Math.cos(qa) * qd; const qy = Math.sin(qa) * qd;
+          const sx = px + lx; const sy = py + ly; // where the dot let go, on screen
+          const qx = oX + Math.cos(qa) * qd * r; const qy = oY + Math.sin(qa) * qd * r; // where it lands, inside the orb
           const nx = -(qy - sy); const ny = qx - sx; const arc = Math.sin(u * Math.PI) * bend;
-          const wx = sx + (qx - sx) * e + nx * arc * 0.35; const wy = sy + (qy - sy) * e + ny * arc * 0.35;
-          x = oX + wx * r; y = oY + wy * r;
-          alpha = Math.max(base, 0.5) * Math.min(1, Math.max(0, (Math.hypot(wx, wy) - 0.5) / 0.4));
+          x = sx + (qx - sx) * e + nx * arc * 0.35; y = sy + (qy - sy) * e + ny * arc * 0.35;
+          alpha = Math.max(base, 0.5) * Math.min(1, Math.max(0, (Math.hypot(x - oX, y - oY) / r - 0.5) / 0.4));
           cool = Math.min(1, u * 1.4);
         }
         left += 1;
         if (alpha < 0.01) continue;
-        actx.globalAlpha = alpha;
-        actx.fillStyle = cool ? `rgb(${(206 - 56 * cool) | 0},${(228 - 116 * cool) | 0},${(248 + 7 * cool) | 0})` : 'rgb(206,228,248)';
+        actx.globalAlpha = Math.min(1, alpha);
+        actx.fillStyle = cool ? `rgb(${(196 - 46 * cool) | 0},${(222 - 110 * cool) | 0},${(246 + 9 * cool) | 0})` : INK;
         actx.fillRect(x - DOT / 2, y - DOT / 2, DOT, DOT);
       }
       if (!left) { items.splice(i, 1); glow = Math.min(0.35, glow + 0.02); } // swallowed whole
