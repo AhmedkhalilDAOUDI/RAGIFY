@@ -78,6 +78,10 @@ export function createLivingOrb(canvas, { dots = 900, state: first = 'idle', aur
   let stress = 0; // rises when hurt, eases off over a few seconds: faster breathing, a flinch, a redder glow
   let phase = 0; // breathing phase, advanced at a rate that depends on stress
   let glow = 0;
+  // How hurt it is (0..1), and how hard it pulls the aura in because of it: a little hurt pulls a little faster,
+  // badly hurt faster still, very badly hurt fastest. Every dot it takes in speeds up its healing.
+  let hurt = 0; let pull = 1; let mend = 0;
+  const pullFor = h => (h < 0.05 ? 1 : h < 0.3 ? 2.2 : h < 0.65 ? 4 : 7);
   // What the app is doing, for the workspace: busy steps make it turn and ripple faster, listening draws it in.
   let busy = 0; let busyGoal = 0; let listen = 0; let listenGoal = 0;
 
@@ -152,17 +156,18 @@ export function createLivingOrb(canvas, { dots = 900, state: first = 'idle', aur
     const keep = hr && { left: hr.left - 20, right: hr.right + 20, top: hr.top - 14, bottom: hr.bottom + 14 };
     const want = Math.round(Math.min(40, Math.max(20, (AW * AH) / 24000)));
     if (!items.length) for (let i = 0; i < want; i += 1) spawn(oX, oY, r, keep, true);
-    else if (items.length < want && Math.random() < dt * 10) spawn(oX, oY, r, keep, false);
+    else if (items.length < want && Math.random() < dt * 10 * pull) spawn(oX, oY, r, keep, false);
+    pull += (pullFor(hurt) - pull) * (1 - Math.exp(-dt * 3));
     actx.setTransform(dpr, 0, 0, dpr, 0, 0);
     actx.clearRect(0, 0, AW, AH);
     for (let i = items.length - 1; i >= 0; i -= 1) {
       const it = items[i];
       it.age += dt;
       if (it.rel === null) { // travelling in on a slow spiral; faster from far away, so a piece from a corner still arrives
-        it.d -= dt * (0.045 * it.d + 0.12);
+        it.d -= dt * (0.045 * it.d + 0.12) * pull;
         it.ang += dt * it.turn / Math.max(1, it.d * 0.6);
-        if (it.d < 1.5) it.rel = 0; // close enough: the orb starts pulling it apart
-      } else it.rel += dt;
+        if (it.d < 1.5 + 0.25 * (pull - 1) / 6) it.rel = 0; // close enough (sooner when hurt): the orb starts pulling it apart
+      } else it.rel += dt * Math.sqrt(pull);
       const cX = Math.cos(it.ang) * it.d; const cY = Math.sin(it.ang) * it.d; // piece centre, in orb radii
       const px = oX + cX * r; const py = oY + cY * r;
       let base = Math.min(1, it.age / 1.5) * (0.4 + 0.25 * Math.min(1, (it.d - 1.5) / 1.5));
@@ -179,7 +184,10 @@ export function createLivingOrb(canvas, { dots = 900, state: first = 'idle', aur
         let x = px + lx; let y = py + ly; let alpha = base; let cool = 0;
         if (it.rel > delay) { // this dot has let go: it is sucked in along a curve
           const u = Math.min(1, (it.rel - delay) / dur);
-          if (u >= 1) continue;
+          if (u >= 1) {
+            if (!it.fall[j][5]) { it.fall[j][5] = 1; mend = Math.min(1.5, mend + 0.006); stress = Math.max(0, stress - 0.0003); } // taken in: it heals
+            continue;
+          }
           const e = u * u * (3 - 2 * u) * 0.35 + u * u * 0.65; // slow to leave, fast at the end
           const sx = cX + lx / r; const sy = cY + ly / r; const qx = Math.cos(qa) * qd; const qy = Math.sin(qa) * qd;
           const nx = -(qy - sy); const ny = qx - sx; const arc = Math.sin(u * Math.PI) * bend;
@@ -253,6 +261,7 @@ export function createLivingOrb(canvas, { dots = 900, state: first = 'idle', aur
   function draw(dt) {
     t += dt;
     stress *= Math.exp(-dt / 3.5);
+    mend *= Math.exp(-dt * 1.2);
     glow *= Math.exp(-dt * 1.6);
     busy += (busyGoal - busy) * (1 - Math.exp(-dt * 2)); listen += (listenGoal - listen) * (1 - Math.exp(-dt * 3));
     phase += dt * TAU * (0.2 + stress * 0.35); // calm: a breath every 5 s; hurt: nearly three times faster
@@ -272,7 +281,8 @@ export function createLivingOrb(canvas, { dots = 900, state: first = 'idle', aur
     const ya = yaw + P.gx * 0.6; const pa = 0.32 + P.gy * 0.45;
     const cya = Math.cos(ya); const sya = Math.sin(ya); const cpa = Math.cos(pa); const spa = Math.sin(pa);
     const heat = P.heat; const reach = Math.max(10, R * 0.22); // small orbs (the logo) still get a touchable reach
-    const heal = dt / HEAL_SECONDS;
+    const heal = (dt / HEAL_SECONDS) * (1 + mend);
+    let wounded = 0;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
@@ -308,7 +318,7 @@ export function createLivingOrb(canvas, { dots = 900, state: first = 'idle', aur
         }
       }
       vx[i] += ax * dt; vy[i] += ay * dt; ox[i] += vx[i] * dt; oy[i] += vy[i] * dt;
-      if (c > 0) cut[i] = Math.max(0, c - heal * (0.6 + seed[i] * 0.8)); // each dot heals at its own pace
+      if (c > 0) { cut[i] = Math.max(0, c - heal * (0.6 + seed[i] * 0.8)); wounded += cut[i]; } // each dot heals at its own pace
       const X = rx + ox[i]; const Y = ry + oy[i];
       sx[i] = X; sy[i] = Y;
       const depth = (z2 + 1) / 2; // 0 back .. 1 front
@@ -327,6 +337,7 @@ export function createLivingOrb(canvas, { dots = 900, state: first = 'idle', aur
       ctx.beginPath(); ctx.arc(X, Y, size, 0, TAU); ctx.fill();
     }
     ctx.globalCompositeOperation = 'source-over';
+    hurt = Math.max(stress, Math.min(1, (wounded / n) * 5)); // how much is cut open, or how shaken it is
     if (aura) drawAura(dt);
   }
 
