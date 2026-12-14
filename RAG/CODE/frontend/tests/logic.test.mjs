@@ -211,3 +211,11 @@ test('stageProgress runs 0..1 inside each stage and stays clamped', async () => 
   assert.equal(stageProgress(0, 0), 0);
   assert.equal(stageProgress(1, 0), 1);
 });
+
+test('orb pointer sprite: points trace an arrow from its tip', async () => {
+  const { arrowPoints } = await import('../js/orb.mjs');
+  const pts = arrowPoints(30);
+  assert.equal(pts.length, 30);
+  assert.deepEqual(pts[0], [0, 0]);
+  for (const [x, y] of pts) assert.ok(x >= 0 && x <= 12.4 && y >= 0 && y <= 19.5);
+});
