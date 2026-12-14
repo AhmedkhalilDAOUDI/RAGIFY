@@ -1,6 +1,8 @@
 # RAGIFY
 
-[Open the live RAGIFY demo](https://daoudiahmedkhalil.com/RAGIFY/) · Walkthrough, design gallery, and evaluation. Live uploads and chat are not enabled on this deployment.
+[Try RAGIFY](https://lets-ragify.vercel.app/) · [Project page, evaluation and reports](https://daoudiahmedkhalil.com/RAGIFY/)
+
+The live demo is a prototype that runs from the author's machine, so it is online only part of the time. It has no accounts: visitors share one workspace, limited to 10 documents of up to 5 MB.
 
 Question answering over your own documents, with every answer linked to the passages it was written from.
 RAGIFY indexes PDF, Word, Markdown and text files, builds a Neo4j knowledge graph of the entities and relations
@@ -76,8 +78,9 @@ Every measured run from 4 to 10 Dec, coloured by question set. Only the teal lin
 - **Grounded answers**: the model sees only the selected passages and cites them; citations are validated and the
   answer streams over server-sent events. When the passages do not support an answer, it says so.
 - **Research mode**: every ranking, score, dropped passage and timing behind an answer.
-- **Web app**: accounts, document library, chat with clickable citations, an interactive knowledge-graph explorer,
-  and a floating assistant on every page.
+- **Web app**: a landing page with MORE, an animated walkthrough of the eleven steps from upload to written
+  answer; a workspace with a document drawer, chat with clickable citations and a knowledge-graph view; English
+  and French. There are no accounts.
 - **Evaluation harness**: MultiHop-RAG loader, resumable indexer, retrieval and generation runs, metrics and report
   (protocol in `EXPERIMENTS/PROTOCOL.md`).
 
@@ -87,7 +90,7 @@ All models are called from the server through NVIDIA NIM APIs (any NIM-compatibl
 
 ```
 RAG/CODE/
-  backend/        FastAPI app, accounts, rate limits, NIM client
+  backend/        FastAPI app, rate limits, NIM client
   ingestion/      validation and parsing (PDF, DOCX, MD, TXT, OCR)
   preprocessing/  normalisation and chunking strategies
   retrieval/      Neo4j store, BM25, fusion, knowledge-graph store
@@ -146,4 +149,4 @@ Datasets are not included. MultiHop-RAG (ODC-BY) is downloaded separately; see `
 
 ## Deploy
 
-Build with `docker build -f RAG/CODE/Dockerfile .` and deploy the `render.yaml` web service on Render. Set the listed unsynced environment variables in Render, using an AuraDB `neo4j+s://` URI. Registration stays disabled; create an account with `python -m backend.manage create-user` from `/app` in the running service. The web app and `/api` share one origin. This live prototype is separate from the PFE evaluation.
+Build with `docker build -f RAG/CODE/Dockerfile .` and deploy the `render.yaml` web service on Render. Set the listed unsynced environment variables in Render, using an AuraDB `neo4j+s://` URI. The web app and `/api` share one origin. Anyone who can reach the service shares its one workspace, so put it behind your own access control if the documents are private. This live prototype is separate from the PFE evaluation.
