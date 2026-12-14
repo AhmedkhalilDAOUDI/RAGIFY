@@ -4,6 +4,7 @@ import './i18n-workspace.mjs';
 import './i18n-app.mjs';
 import { createOrb, mountOrbs } from './orb.mjs';
 import { initMore } from './more.mjs';
+import { mountHeroWords } from './hero-words.mjs';
 
 // Pipeline step -> orb state. Steps 1–5 index a document once, 6–10 run for every question.
 export const STEPS = [
@@ -17,8 +18,7 @@ export const homeStrings = {
     'home.meta': 'RAGIFY answers questions about your documents and cites the exact passages it used.',
     'home.sections': 'Sections',
     'home.start': 'Start asking',
-    'home.title': 'Ask your documents. See where every answer comes from.',
-    'home.lede': 'RAGIFY reads your PDFs, Word files and notes, answers in plain language, and cites the exact passages it used.',
+    'home.title.ask': 'Ask', 'home.title.mid': ' once, see ', 'home.title.more': 'more',
     'home.step.read': 'Read', 'home.step.read.text': 'Opens PDF, Word, Markdown and text files and extracts their text.',
     'home.step.split': 'Split', 'home.step.split.text': 'Cuts each file into passages that keep their document, section and page.',
     'home.step.embed': 'Embed', 'home.step.embed.text': 'Turns every passage into a vector, so passages about the same thing sit close together.',
@@ -41,8 +41,7 @@ export const homeStrings = {
     'home.meta': 'RAGIFY répond aux questions sur vos documents et cite les passages exacts qu’il a utilisés.',
     'home.sections': 'Sections',
     'home.start': 'Poser une question',
-    'home.title': 'Interrogez vos documents. Voyez d’où vient chaque réponse.',
-    'home.lede': 'RAGIFY lit vos PDF, fichiers Word et notes, répond en langage clair et cite les passages exacts qu’il a utilisés.',
+    'home.title.ask': 'Demandez', 'home.title.mid': ' une fois, voyez ', 'home.title.more': 'plus',
     'home.step.read': 'Lire', 'home.step.read.text': 'Ouvre les fichiers PDF, Word, Markdown et texte et en extrait le texte.',
     'home.step.split': 'Découper', 'home.step.split.text': 'Découpe chaque fichier en passages qui gardent leur document, leur section et leur page.',
     'home.step.embed': 'Vectoriser', 'home.step.embed.text': 'Transforme chaque passage en vecteur : les passages qui parlent de la même chose se retrouvent proches.',
@@ -86,6 +85,7 @@ if (globalThis.document) {
   showHero();
   if (!reduced) setInterval(() => { h = (h + 1) % heroSteps.length; showHero(); }, 2600);
 
+  if (!reduced) mountHeroWords(document.querySelector('.hero'), heroCanvas);
   initMore();
   document.addEventListener('langchange', showHero);
 

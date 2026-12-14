@@ -25,7 +25,12 @@ html { scroll-behavior: smooth; }
 .hero-orb { width: min(440px, 64vw, 52vh); height: min(440px, 64vw, 52vh); }
 .hero-step { min-height: 1.5em; margin-top: 4px; color: var(--ice); font-family: var(--serif); font-size: 17px; white-space: pre; }
 .hero h1 { max-width: 18ch; margin: 18px 0 0; font-family: var(--serif); font-size: clamp(38px, 5.6vw, 68px); line-height: 1.06; letter-spacing: -0.015em; font-weight: 500; }
-.hero .lede { max-width: 46ch; margin-top: 18px; color: var(--muted); font-family: var(--serif); font-size: 19px; line-height: 1.5; }
+.hero { position: relative; }
+.hero h1 { max-width: none; }
+.hero .pw { color: var(--ice); }
+/* Once the particles run they draw these words; the text stays in the page for screen readers and selection. */
+.hero.words-live .pw { color: transparent; }
+.hero-words { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 
 .credits { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 28px; width: min(1100px, calc(100% - 48px)); margin: 0 auto; padding: 32px 0 44px; border-top: 1px solid var(--rule); font-size: 13.5px; }
