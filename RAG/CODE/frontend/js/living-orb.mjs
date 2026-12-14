@@ -38,7 +38,6 @@ export function auraText(kind) {
     default: return null;
   }
 }
-const AURA_FONT = '10px ui-monospace, "SF Mono", Menlo, monospace';
 
 function drawFigure(g, kind, seed) {
   g.beginPath();
@@ -83,59 +82,128 @@ export function createLivingOrb(canvas, { dots = 900, state: first = 'idle', aur
   let busy = 0; let busyGoal = 0; let listen = 0; let listenGoal = 0;
 
   const actx = aura?.getContext('2d');
+  const sampler = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   const items = [];
   let AW = 1; let AH = 1;
 
-  function spawn(oX, oY, r, fresh) {
-    const ang = Math.random() * TAU;
-    // start somewhere in a wide ring, but still on screen in that direction
-    const room = Math.min(Math.abs(Math.cos(ang)) > 1e-3 ? ((Math.cos(ang) > 0 ? AW - oX : oX) - 14) / Math.abs(Math.cos(ang)) : 1e9,
-      Math.abs(Math.sin(ang)) > 1e-3 ? ((Math.sin(ang) > 0 ? AH - oY : oY) - 10) / Math.abs(Math.sin(ang)) : 1e9);
-    const far = Math.max(r * 1.5, Math.min(room, r * 2.5));
-    const d = fresh ? r * 1.3 + Math.random() * (far - r * 1.3) : r * 1.6 + Math.random() * (far - r * 1.6);
-    const kind = pick(AURA_KINDS);
-    items.push({ kind, text: auraText(kind), ang, d: d / r, age: 0, seed: Math.random(), turn: (Math.random() < 0.5 ? -1 : 1) * (0.05 + Math.random() * 0.08) });
+  // A piece is drawn once, large, on a hidden canvas and read back as dot positions (like the hero words). The
+  // whole piece is also kept as a sharp bitmap of those dots, so an intact piece costs one drawImage per frame.
+  const shapes = new Map();
+  const SAMPLE = 4; // sampled at four times its drawn size
+  const STEP = 3; // one dot every 0.75 px of the drawn piece
+  function shape(kind, text, seed) {
+    const key = text ?? `${kind}${Math.round(seed * 2)}`;
+    let sh = shapes.get(key);
+    if (sh) return sh;
+    if (shapes.size > 300) shapes.clear();
+    const font = `500 ${12 * SAMPLE}px ui-monospace, "SF Mono", Menlo, monospace`;
+    sampler.font = font;
+    const w = Math.ceil(text ? sampler.measureText(text).width + 12 : 34 * SAMPLE); const h = 22 * SAMPLE;
+    sampler.canvas.width = w; sampler.canvas.height = h;
+    sampler.fillStyle = '#fff'; sampler.strokeStyle = '#fff'; sampler.lineWidth = SAMPLE * 1.1;
+    sampler.font = font; sampler.textAlign = 'center'; sampler.textBaseline = 'middle';
+    if (text) sampler.fillText(text, w / 2, h / 2);
+    else { sampler.save(); sampler.translate(w / 2, h / 2); sampler.scale(SAMPLE * 1.2, SAMPLE * 1.2); drawFigure(sampler, kind, seed); sampler.restore(); }
+    const data = sampler.getImageData(0, 0, w, h).data;
+    const pts = [];
+    for (let y = 0; y < h; y += STEP) for (let x = 0; x < w; x += STEP) if (data[(y * w + x) * 4 + 3] > 100) pts.push([(x - w / 2) / SAMPLE, (y - h / 2) / SAMPLE]);
+    // the bitmap: the same dots, drawn at screen resolution
+    const bw = Math.ceil((w / SAMPLE + 2) * dpr); const bh = Math.ceil((h / SAMPLE + 2) * dpr);
+    const img = document.createElement('canvas'); img.width = bw; img.height = bh;
+    const ig = img.getContext('2d'); ig.fillStyle = 'rgb(206,228,248)';
+    for (const [x, y] of pts) ig.fillRect((x + w / SAMPLE / 2 + 1 - DOT / 2) * dpr, (y + h / SAMPLE / 2 + 1 - DOT / 2) * dpr, DOT * dpr, DOT * dpr);
+    sh = { pts, img, hw: bw / dpr / 2, hh: bh / dpr / 2 };
+    shapes.set(key, sh);
+    return sh;
+  }
+  const DOT = 0.8;
+
+  // Pieces appear anywhere on screen, now and then right beside the logo or the language switch, and travel in.
+  function spawnPoint(oX, oY, r, keep) {
+    for (let tries = 0; tries < 20; tries += 1) {
+      let x; let y;
+      const roll = Math.random();
+      const near = roll < 0.12 ? document.querySelector('.brand') : roll < 0.24 ? document.querySelector('.lang') : null;
+      if (near) { const b = near.getBoundingClientRect(); x = b.left + Math.random() * b.width + (Math.random() - 0.5) * 120; y = b.bottom + 6 + Math.random() * 40; }
+      else { x = 30 + Math.random() * (AW - 60); y = 14 + Math.random() * (AH - 28); }
+      x = Math.min(AW - 30, Math.max(30, x)); y = Math.min(AH - 12, Math.max(12, y));
+      if (Math.hypot(x - oX, y - oY) < r * 1.75) continue;
+      if (keep && x > keep.left && x < keep.right && y > keep.top && y < keep.bottom) continue;
+      return [x, y];
+    }
+    return [oX + r * 2.2, oY];
+  }
+
+  function spawn(oX, oY, r, keep, fresh) {
+    const [x, y] = spawnPoint(oX, oY, r, keep);
+    const kind = pick(AURA_KINDS); const seed = Math.random();
+    const sh = shape(kind, auraText(kind), seed);
+    items.push({ sh, ang: Math.atan2(y - oY, x - oX), d: Math.hypot(x - oX, y - oY) / r, age: fresh ? 1.5 : 0, seed,
+      turn: (Math.random() < 0.5 ? -1 : 1) * (0.04 + Math.random() * 0.07), rel: null,
+      // each dot: when it lets go, how long its fall takes, where in the orb it lands, how its path bends
+      fall: sh.pts.map(() => [Math.random() * 1.1, 0.9 + Math.random() * 0.8, Math.random() * TAU, Math.sqrt(Math.random()) * 0.8, (Math.random() - 0.5) * 0.9]) });
   }
 
   function drawAura(dt) {
-    const a = aura.getBoundingClientRect(); const o = canvas.getBoundingClientRect();
+    const o = canvas.getBoundingClientRect(); // the aura covers the viewport, so page and aura coordinates agree
     const k = o.width / W || 1; // the orb may be scaled (the fly-through)
-    const oX = o.left - a.left + cx * k; const oY = o.top - a.top + cy * k; const r = R * k;
-    const hr = aura.parentElement.querySelector('h1')?.getBoundingClientRect();
-    const keep = hr && { left: hr.left - a.left - 20, right: hr.right - a.left + 20, top: hr.top - a.top - 14, bottom: hr.bottom - a.top + 14 };
-    const want = Math.round(Math.min(48, Math.max(24, (AW * AH) / 16000)));
-    if (!items.length) for (let i = 0; i < want; i += 1) spawn(oX, oY, r, true);
-    else if (items.length < want && Math.random() < dt * 14) spawn(oX, oY, r, false);
+    const oX = o.left + cx * k; const oY = o.top + cy * k; const r = R * k;
+    const hr = document.querySelector('.hero h1')?.getBoundingClientRect();
+    const keep = hr && { left: hr.left - 20, right: hr.right + 20, top: hr.top - 14, bottom: hr.bottom + 14 };
+    const want = Math.round(Math.min(40, Math.max(20, (AW * AH) / 24000)));
+    if (!items.length) for (let i = 0; i < want; i += 1) spawn(oX, oY, r, keep, true);
+    else if (items.length < want && Math.random() < dt * 10) spawn(oX, oY, r, keep, false);
     actx.setTransform(dpr, 0, 0, dpr, 0, 0);
     actx.clearRect(0, 0, AW, AH);
-    actx.font = AURA_FONT; actx.textAlign = 'center'; actx.textBaseline = 'middle'; actx.lineWidth = 0.9;
     for (let i = items.length - 1; i >= 0; i -= 1) {
       const it = items[i];
       it.age += dt;
-      // pulled in more strongly the closer it gets, and carried round on a slow spiral
-      it.d -= dt * 0.07 * (1 + 1.6 / it.d);
-      it.ang += dt * it.turn / it.d;
-      if (it.d < 1.0) { items.splice(i, 1); glow = Math.min(0.35, glow + 0.02); continue; } // swallowed
-      const near = Math.min(1, Math.max(0, (it.d - 1) / 0.45)); // 1 out in the aura, 0 at the orb's surface
-      let alpha = Math.min(1, it.age / 1.5) * (0.14 + 0.26 * near) * near ** 0.6;
-      const x = oX + Math.cos(it.ang) * it.d * r; const y = oY + Math.sin(it.ang) * it.d * r;
-      if (keep && x > keep.left && x < keep.right && y > keep.top && y < keep.bottom) alpha *= 0.15; // stays out of the headline's way
-      if (alpha < 0.01) continue;
-      const cool = 1 - near; // tinted violet as it falls in
-      const col = `rgba(${(196 - 46 * cool) | 0},${(222 - 110 * cool) | 0},${(246 + 9 * cool) | 0},${alpha})`;
-      actx.fillStyle = col; actx.strokeStyle = col;
-      const sc = 0.45 + 0.55 * near;
-      actx.save(); actx.translate(x, y); actx.scale(sc, sc);
-      if (it.text) actx.fillText(it.text, 0, 0); else drawFigure(actx, it.kind, it.seed);
-      actx.restore();
+      if (it.rel === null) { // travelling in on a slow spiral; faster from far away, so a piece from a corner still arrives
+        it.d -= dt * (0.045 * it.d + 0.12);
+        it.ang += dt * it.turn / Math.max(1, it.d * 0.6);
+        if (it.d < 1.5) it.rel = 0; // close enough: the orb starts pulling it apart
+      } else it.rel += dt;
+      const cX = Math.cos(it.ang) * it.d; const cY = Math.sin(it.ang) * it.d; // piece centre, in orb radii
+      const px = oX + cX * r; const py = oY + cY * r;
+      let base = Math.min(1, it.age / 1.5) * (0.4 + 0.25 * Math.min(1, (it.d - 1.5) / 1.5));
+      if (keep && px > keep.left && px < keep.right && py > keep.top && py < keep.bottom) base *= 0.15; // stays out of the headline's way
+      const { sh } = it;
+      if (it.rel === null) { // intact: one sharp bitmap
+        actx.globalAlpha = base;
+        actx.drawImage(sh.img, px - sh.hw, py - sh.hh, sh.hw * 2, sh.hh * 2);
+        continue;
+      }
+      let left = 0;
+      for (let j = 0; j < sh.pts.length; j += 1) {
+        const [lx, ly] = sh.pts[j]; const [delay, dur, qa, qd, bend] = it.fall[j];
+        let x = px + lx; let y = py + ly; let alpha = base; let cool = 0;
+        if (it.rel > delay) { // this dot has let go: it is sucked in along a curve
+          const u = Math.min(1, (it.rel - delay) / dur);
+          if (u >= 1) continue;
+          const e = u * u * (3 - 2 * u) * 0.35 + u * u * 0.65; // slow to leave, fast at the end
+          const sx = cX + lx / r; const sy = cY + ly / r; const qx = Math.cos(qa) * qd; const qy = Math.sin(qa) * qd;
+          const nx = -(qy - sy); const ny = qx - sx; const arc = Math.sin(u * Math.PI) * bend;
+          const wx = sx + (qx - sx) * e + nx * arc * 0.35; const wy = sy + (qy - sy) * e + ny * arc * 0.35;
+          x = oX + wx * r; y = oY + wy * r;
+          alpha = Math.max(base, 0.5) * Math.min(1, Math.max(0, (Math.hypot(wx, wy) - 0.5) / 0.4));
+          cool = Math.min(1, u * 1.4);
+        }
+        left += 1;
+        if (alpha < 0.01) continue;
+        actx.globalAlpha = alpha;
+        actx.fillStyle = cool ? `rgb(${(206 - 56 * cool) | 0},${(228 - 116 * cool) | 0},${(248 + 7 * cool) | 0})` : 'rgb(206,228,248)';
+        actx.fillRect(x - DOT / 2, y - DOT / 2, DOT, DOT);
+      }
+      if (!left) { items.splice(i, 1); glow = Math.min(0.35, glow + 0.02); } // swallowed whole
     }
+    actx.globalAlpha = 1;
   }
 
   function resize() {
     dpr = Math.min(2, devicePixelRatio || 1);
     W = Math.max(1, canvas.clientWidth); H = Math.max(1, canvas.clientHeight); // layout size: transforms must not resize it
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    if (aura) { AW = Math.max(1, aura.clientWidth); AH = Math.max(1, aura.clientHeight); aura.width = Math.round(AW * dpr); aura.height = Math.round(AH * dpr); items.length = 0; }
+    if (aura) { AW = Math.max(1, aura.clientWidth); AH = Math.max(1, aura.clientHeight); aura.width = Math.round(AW * dpr); aura.height = Math.round(AH * dpr); items.length = 0; shapes.clear(); }
     if (reduced) draw(0);
   }
 
