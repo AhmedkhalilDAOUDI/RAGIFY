@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research mode: two options</title>
+  <link rel="stylesheet" href="./mock.css">
+  <style>
+    body { padding: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    figure { margin: 0; } figcaption { margin-bottom: 10px; font-weight: 750; } figcaption span { color: var(--muted); font-weight: 500; }
+    .screen { padding: 22px; border: 1px solid var(--rule); border-radius: 20px; background: var(--ground); min-height: 560px; }
+    .a { font-size: 16px; }
+    .rail { display: flex; align-items: center; margin: 22px 0 14px; }
+    .rail button { display: grid; justify-items: center; gap: 4px; padding: 6px; border: 0; background: none; color: var(--muted); font: 600 12px system-ui; border-radius: 14px; }
+    .rail button canvas { width: 54px; height: 54px; }
+    .rail button.on { color: var(--ink); background: rgba(142, 176, 255, .1); }
+    .rail i { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(142,176,255,.4), rgba(104,220,200,.4)); }
+    .card { padding: 14px; border: 1px solid var(--rule); border-radius: 16px; background: rgba(16, 21, 43, .7); }
+    .card h4 { margin: 0 0 10px; font-size: 14px; } .card h4 small { color: var(--muted); font-weight: 500; }
+    .row { display: grid; grid-template-columns: 22px 1fr 110px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--rule); font-size: 13px; }
+    .row b { color: var(--muted); } .row span small { display: block; color: var(--muted); }
+    .bar2 { height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); position: relative; } .bar2 em { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: linear-gradient(90deg, #8eb0ff, #68dcc8); }
+    details { border: 1px solid var(--rule); border-radius: 14px; margin-top: 10px; background: rgba(16, 21, 43, .55); }
+    summary { padding: 12px 14px; cursor: pointer; font-weight: 650; font-size: 14px; } summary small { color: var(--muted); font-weight: 500; margin-left: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; } th, td { padding: 7px 14px; text-align: left; border-top: 1px solid var(--rule); } th { color: var(--muted); font-weight: 600; }
+    td.n { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <div class="grid">
+    <figure><figcaption>1. Pipeline replay <span>· click a step orb</span></figcaption>
+      <div class="screen">
+        <p class="q" style="margin-top:0">Which supplier shipped late in Q3, and why?</p>
+        <p class="a">Supplier B shipped late in Q3 after a strike at the Antwerp port held two shipments for nine days <span class="cite">2</span>.</p>
+        <div class="rail">
+          <button><canvas data-orb="searching" data-dots="90"></canvas>Search · 40</button><i></i>
+          <button><canvas data-orb="linking" data-dots="90"></canvas>Graph · 6</button><i></i>
+          <button class="on"><canvas data-orb="ranking" data-dots="90"></canvas>Rerank · 8</button><i></i>
+          <button><canvas data-orb="composing" data-dots="90"></canvas>Write · 3 cited</button>
+        </div>
+        <div class="card"><h4>Rerank <small>kept the 8 passages that best answer the question</small></h4>
+          <div class="row"><b>1</b><span>Q3 operations report, p. 4<small>Shipments from Supplier B were held for nine days…</small></span><div class="bar2"><em style="width:95%"></em></div></div>
+          <div class="row"><b>2</b><span>Supplier contract, p. 2<small>Clause 7: late shipments get a 5-day grace period…</small></span><div class="bar2"><em style="width:87%"></em></div></div>
+          <div class="row"><b>3</b><span>Q3 operations report, p. 1<small>On-time delivery fell to 81% in September…</small></span><div class="bar2"><em style="width:74%"></em></div></div>
+          <div class="row"><b>4</b><span>Team handbook, p. 3<small>Escalate delays over a week to procurement…</small></span><div class="bar2"><em style="width:58%"></em></div></div>
+        </div>
+      </div></figure>
+    <figure><figcaption>2. Tables <span>· one collapsible table per step</span></figcaption>
+      <div class="screen">
+        <p class="q" style="margin-top:0">Which supplier shipped late in Q3, and why?</p>
+        <p class="a">Supplier B shipped late in Q3 after a strike at the Antwerp port held two shipments for nine days <span class="cite">2</span>.</p>
+        <details><summary>Search<small>40 passages, by meaning and keyword</small></summary></details>
+        <details><summary>Graph expansion<small>6 passages reached through entities</small></summary></details>
+        <details open><summary>Rerank<small>8 passages kept</small></summary>
+          <table><thead><tr><th>#</th><th>Source</th><th>Score</th></tr></thead><tbody>
+            <tr><td>1</td><td>Q3 operations report, p. 4</td><td class="n">0.95</td></tr>
+            <tr><td>2</td><td>Supplier contract, p. 2</td><td class="n">0.87</td></tr>
+            <tr><td>3</td><td>Q3 operations report, p. 1</td><td class="n">0.74</td></tr>
+            <tr><td>4</td><td>Team handbook, p. 3</td><td class="n">0.58</td></tr>
+          </tbody></table></details>
+        <details><summary>Answer<small>3 passages cited</small></summary></details>
+      </div></figure>
+  </div>
+  <p class="label" style="position:static;display:inline-block;margin-top:16px">Sample data</p>
+  <script type="module">import { mountOrbs } from '../js/orb.mjs'; mountOrbs(document);</script>
+</body>
+</html>

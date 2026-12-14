@@ -127,6 +127,7 @@ def test_overview_ranking_truncation_edge_weight_and_owner_isolation(graph):
     assert full["stats"] == {"entities": 4, "relations": 3, "truncated": False}
     assert [n["id"] for n in full["nodes"]] == [NEO.key, ALICE.key, HUB.key, LG.key]
     assert full["nodes"][0]["mentions"] == 2 and full["nodes"][0]["degree"] == 5
+    assert all(n["docs"] == ["d"] for n in full["nodes"])  # the documents each entity appears in
     assert {tuple(e[k] for k in ("source", "target", "type", "weight")) for e in full["edges"]} == {
         (ALICE.key, NEO.key, "EXPERT_IN", 2), (LG.key, NEO.key, "USES", 1)}
     small = graph.overview(a, 2)

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Empty workspace: three options</title>
+  <link rel="stylesheet" href="./mock.css">
+  <style>
+    body { padding: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    figure { margin: 0; }
+    figcaption { margin-bottom: 10px; font-weight: 750; } figcaption span { color: var(--muted); font-weight: 500; }
+    .screen { position: relative; height: 560px; border: 1px solid var(--rule); border-radius: 20px; overflow: hidden;
+      background: radial-gradient(700px 400px at 50% -10%, #17204a 0%, transparent 60%), var(--ground);
+      display: flex; flex-direction: column; align-items: center; padding: 30px 22px 0; }
+    .screen canvas.big { width: 230px; height: 230px; }
+    .screen h2 { margin: 4px 0 6px; font-size: 21px; letter-spacing: -.01em; text-align: center; }
+    .screen .sub { color: var(--muted); font-size: 14px; text-align: center; max-width: 34ch; }
+    .sugg { display: grid; gap: 8px; margin-top: 16px; width: 100%; }
+    .sugg span { padding: 9px 14px; border: 1px solid var(--rule); border-radius: 14px; background: rgba(16, 21, 43, .7); font-size: 13.5px; color: #d9deea; }
+    .stats { display: flex; gap: 18px; margin-top: 14px; }
+    .stats div { text-align: center; } .stats b { display: block; font-size: 22px; letter-spacing: -.02em; } .stats small { color: var(--muted); font-size: 12px; }
+    .topics { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 14px; }
+    .topics span { padding: 4px 10px; border-radius: 999px; font-size: 12.5px; background: rgba(170, 150, 255, .14); color: #cbbfff; }
+    .mini { position: absolute; left: 16px; right: 16px; bottom: 16px; }
+    .mini .field { padding: 7px 7px 7px 14px; border-radius: 16px; } .mini .field span { font-size: 14px; }
+    .mini .send { width: 32px; height: 32px; }
+    .note { margin-top: 18px; color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="grid">
+    <figure>
+      <figcaption>1. Big orb + suggestions <span>· one click to a first question</span></figcaption>
+      <div class="screen">
+        <canvas class="big" data-orb="idle" data-dots="300"></canvas>
+        <h2>Ask anything about your documents</h2>
+        <p class="sub">Answers cite the passages they use.</p>
+        <div class="sugg"><span>Which suppliers delivered late in Q3?</span><span>What penalties does the supplier contract allow?</span><span>Summarise the risks in the board minutes.</span></div>
+        <div class="mini"><div class="field"><span>Ask about your documents</span><button class="send" type="button"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div></div>
+      </div>
+    </figure>
+    <figure>
+      <figcaption>2. Big orb only <span>· maximum calm</span></figcaption>
+      <div class="screen" style="justify-content:center;padding-bottom:90px">
+        <canvas class="big" data-orb="idle" data-dots="300" style="width:300px;height:300px"></canvas>
+        <div class="mini"><div class="field"><span>Ask about your documents</span><button class="send" type="button"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div></div>
+      </div>
+    </figure>
+    <figure>
+      <figcaption>3. Orb + document overview <span>· what RAGIFY knows</span></figcaption>
+      <div class="screen">
+        <canvas class="big" data-orb="linking" data-dots="300" style="width:200px;height:200px"></canvas>
+        <h2>3 documents ready</h2>
+        <div class="stats"><div><b>214</b><small>passages</small></div><div><b>1,180</b><small>entities</small></div><div><b>2,406</b><small>relations</small></div></div>
+        <div class="topics"><span>Logistics</span><span>Supplier B</span><span>Antwerp port</span><span>Penalties</span><span>Q3 finance</span><span>Board decisions</span></div>
+        <div class="mini"><div class="field"><span>Ask about your documents</span><button class="send" type="button"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div></div>
+      </div>
+    </figure>
+  </div>
+  <p class="note">Sample data. In every option you can drop files anywhere on the page; the orb switches to "reading".</p>
+  <script type="module">import { mountOrbs } from '../js/orb.mjs'; mountOrbs(document);</script>
+</body>
+</html>

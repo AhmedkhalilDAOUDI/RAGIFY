@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Landing ending: three options</title><link rel="stylesheet" href="./mock.css"><link rel="stylesheet" href="../css/fx.css">
+<style>:root { --ground:#0a0b0e; --ink:#f2f4f7; --muted:#9aa3ab; background:#0a0b0e; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
+body { padding:24px; } .g { display:grid; gap:26px; max-width:1050px; margin:0 auto; } figure { margin:0; } figcaption { font-weight:750; margin-bottom:8px; }
+.screen { border:1px solid var(--rule); border-radius:20px; overflow:hidden; }
+.end { display:grid; justify-items:center; text-align:center; padding:40px 20px 34px; } .end canvas { width:150px; height:150px; filter:saturate(0) brightness(1.35); }
+.end h3 { margin:6px 0 0; font-size:30px; letter-spacing:-.02em; } .sub { color:var(--muted); }
+.cta { margin-top:18px; padding:12px 24px; border-radius:999px; background:#e9edf6; color:#0a0b0e; font-weight:750; text-decoration:none; }
+.ghost { margin-top:16px; color:#7fd6ff; }
+.minibar { display:flex; gap:10px; align-items:center; width:min(560px,100%); margin-top:14px; padding:8px 8px 8px 16px; border-radius:16px; background:#111318; text-align:left; } .minibar span { flex:1; font-size:14.5px; }
+.minibar button { padding:8px 16px; border:0; border-radius:999px; background:#e9edf6; color:#0a0b0e; font:700 13px inherit; }
+.minians { display:flex; gap:10px; width:min(560px,100%); margin-top:14px; text-align:left; } .minians canvas { flex:none; width:36px; height:36px; } .minians p { font-family:"Iowan Old Style", Charter, Georgia, serif; font-size:16px; line-height:1.6; }
+.cite { background:rgba(127,214,255,.15); color:#7fd6ff; }
+.foot { padding:14px; border-top:1px solid var(--rule); color:var(--muted); font-size:13px; text-align:center; } .foot a, .credits a { color:#c9ced8; }
+.credits { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:20px; padding:24px; border-top:1px solid var(--rule); font-size:13px; } .credits p { color:var(--muted); line-height:1.7; }
+</style></head><body><div class="g"><figure><figcaption>1. Orb + Start asking</figcaption><div class="screen"><div class="end"><canvas data-orb="done" data-dots="220"></canvas><h3>Try it on your own files.</h3><a class="cta" href="#">Start asking</a></div><footer class="foot">RAGIFY · final-year project (PFE) by Khalil Daoudi · <a href="#">GitHub</a></footer></div></figure><figure><figcaption>2. Live mini-demo</figcaption><div class="screen"><div class="end"><h3>Try a question right here</h3><p class="sub">Runs on the three demo documents.</p>
+<div class="minibar" data-beam="on"><span>Which supplier shipped late in Q3, and why?</span><button>Ask</button></div>
+<div class="minians"><canvas data-orb="composing" data-dots="60"></canvas><p>Supplier B shipped late in Q3 after a strike at the Antwerp port held two shipments for nine days <span class="cite">2</span>.</p></div>
+<a class="ghost" href="#">Open the full workspace</a></div><footer class="foot">RAGIFY · final-year project (PFE) by Khalil Daoudi · <a href="#">GitHub</a></footer></div></figure><figure><figcaption>3. Credits footer</figcaption><div class="screen"><div class="end"><canvas data-orb="done" data-dots="220"></canvas><h3>Try it on your own files.</h3><a class="cta" href="#">Start asking</a></div>
+<footer class="credits"><div><b>RAGIFY</b><p>Final-year project (PFE): retrieval-augmented question answering over your own documents, with a knowledge graph.</p></div>
+<div><b>Project</b><p>Khalil Daoudi<br>[Supervisor]<br>[School], 2026</p></div><div><b>Built with</b><p>FastAPI, Neo4j, LangGraph<br>NVIDIA Nemotron models<br>Vanilla JS, no build step</p></div><div><b>Links</b><p><a href="#">GitHub</a><br><a href="#">Thesis (PDF)</a><br><a href="#">Benchmark results</a></p></div></footer></div></figure></div><p style="max-width:1050px;margin:14px auto;color:var(--muted);font-size:13px">[Supervisor] and [School] are placeholders; tell me the real names if you pick option 3.</p>
+<script type="module">import { mountOrbs } from '../js/orb.mjs'; mountOrbs(document);</script></body></html>

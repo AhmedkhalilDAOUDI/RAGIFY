@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Type: three pairings</title><link rel="stylesheet" href="./mock.css">
+<style>
+  :root { --ground:#0a0b0e; --ink:#f2f4f7; --muted:#9aa3ab; background:#0a0b0e; }
+  body { padding: 24px; } .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
+  figcaption { font: 750 15px system-ui; margin-bottom: 10px; } figcaption span { color: var(--muted); font-weight: 500; }
+  .card { padding: 24px; border: 1px solid var(--rule); border-radius: 20px; min-height: 430px; }
+  .card h3 { margin: 0 0 4px; font-size: 22px; letter-spacing: -.01em; } .card .meta { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+  .card .ans { font-size: 17.5px; line-height: 1.7; color: #e6e9ee; }
+  .cite { background: rgba(127,214,255,.15); color: #7fd6ff; }
+  .chips { display:flex; gap:8px; margin-top:18px; } .chips span { padding:5px 12px; border:1px solid var(--rule); border-radius:999px; font-size:13px; }
+  .f1 { font-family: system-ui, -apple-system, sans-serif; } .f1 .ans { font-family: "New York", ui-serif, Georgia, serif; }
+  .f2, .f2 .ans { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; } .f2 .ans { font-size: 16.5px; line-height: 1.65; }
+  .f3 { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; } .f3 .ans { font-family: "Iowan Old Style", Charter, "Bitstream Charter", Georgia, serif; }
+  .note { margin-top: 16px; color: var(--muted); font: 13px system-ui; }
+</style></head><body><div class="grid">
+<figure style="margin:0"><figcaption>1. Sans + serif answers <span>· system sans, New York (Georgia elsewhere)</span></figcaption><div class="card f1">
+<h3>Which supplier shipped late in Q3, and why?</h3><p class="meta">Answer ready, with sources</p>
+<p class="ans">Supplier B shipped late in Q3: two of its September deliveries arrived nine days after the agreed date <span class="cite">1</span>. The delay followed a strike at the Antwerp port <span class="cite">2</span>, and the contract allows a 5% penalty for delays over seven days <span class="cite">3</span>.</p>
+<div class="chips"><span>GraphRAG</span><span>8 sources</span><span>Research mode</span></div></div></figure>
+<figure style="margin:0"><figcaption>2. All sans <span>· system sans everywhere</span></figcaption><div class="card f2">
+<h3>Which supplier shipped late in Q3, and why?</h3><p class="meta">Answer ready, with sources</p>
+<p class="ans">Supplier B shipped late in Q3: two of its September deliveries arrived nine days after the agreed date <span class="cite">1</span>. The delay followed a strike at the Antwerp port <span class="cite">2</span>, and the contract allows a 5% penalty for delays over seven days <span class="cite">3</span>.</p>
+<div class="chips"><span>GraphRAG</span><span>8 sources</span><span>Research mode</span></div></div></figure>
+<figure style="margin:0"><figcaption>3. Rounded + book serif <span>· rounded sans, Iowan Old Style / Charter</span></figcaption><div class="card f3">
+<h3>Which supplier shipped late in Q3, and why?</h3><p class="meta">Answer ready, with sources</p>
+<p class="ans">Supplier B shipped late in Q3: two of its September deliveries arrived nine days after the agreed date <span class="cite">1</span>. The delay followed a strike at the Antwerp port <span class="cite">2</span>, and the contract allows a 5% penalty for delays over seven days <span class="cite">3</span>.</p>
+<div class="chips"><span>GraphRAG</span><span>8 sources</span><span>Research mode</span></div></div></figure>
+</div><p class="note">All three use fonts already on the computer: nothing to download, works offline. Fallbacks apply on Windows and Linux.</p></body></html>

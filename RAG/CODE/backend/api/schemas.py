@@ -3,11 +3,6 @@
 from pydantic import BaseModel, Field
 
 
-class Credentials(BaseModel):
-    username: str
-    password: str
-
-
 class QueryRequest(BaseModel):
     question: str
     mode: str = "graphrag"

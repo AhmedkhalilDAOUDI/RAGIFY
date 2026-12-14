@@ -1,0 +1,20 @@
+{
+ "question": "Which identifier is held by the person who coordinated the Saltmere lighthouse trial?",
+ "settings": {"top_k": 4, "candidates": 4, "research": true,
+              "pipeline": "PipelineSettings() defaults (graph_seeds 5, graph_limit 10, graph_slots 2); expansion off = graph_limit 0"},
+ "expected_fact": "KT-2290",
+ "bridge_entity": "Ivo Brannagh",
+ "passages": {
+  "A": {"file": "a_trial.md", "text": "The Saltmere lighthouse trial was coordinated by Ivo Brannagh.", "role": "question clue, names the bridge"},
+  "B": {"file": "b_register.md", "text": "Ivo Brannagh: staff number KT-2290.", "role": "required fact; shares no word with the question"}
+ },
+ "distractors": ["d1_lighthouse.md", "d2_corrow.md", "d3_regatta.md", "d4_formats.md", "d5_guide.md"],
+ "pass_criteria": [
+  "P1 regular retrieval misses B: in hybrid_rerank, B's chunk is absent from trace.fused (every dense and BM25 candidate) and from the sources",
+  "P2 graph adds B: in graphrag (expansion on), B's chunk is in trace.graph, not in trace.fused, and among the sources",
+  "P3 the Neo4j trace shows how: a seed chunk of A and B's chunk both MENTION the bridge entity (Cypher output saved), and trace.graph's explanation for B names it",
+  "P4 the graphrag answer contains KT-2290 and cites both A's chunk and B's chunk",
+  "C1 control: graphrag with expansion off (graph_limit 0) has an empty trace.graph and B is not among its sources"
+ ],
+ "verdict_rule": "PASS only if P1-P4 hold; C1 is reported as the within-mode control. Settings are fixed before the first run and not changed after seeing outputs."
+}

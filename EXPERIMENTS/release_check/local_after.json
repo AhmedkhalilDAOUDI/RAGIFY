@@ -1,0 +1,18 @@
+{
+ "base": "http://127.0.0.1:8765",
+ "phase": "after",
+ "rows": [
+  {
+   "item": 6,
+   "check": "after restart: sign-in still works and documents are still listed",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "item": 6,
+   "check": "after restart: graphrag two-document question: 200, fact present, cites both documents",
+   "pass": true,
+   "detail": "status 200; answer 'Odile Marsh is the leader of the Harbor Finch survey [1] and she is registered under contr'"
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Landing 1: straight into the workspace</title>
+<link rel="stylesheet" href="./mock.css"><link rel="stylesheet" href="../css/fx.css">
+<style>
+  .home { display: grid; justify-items: center; text-align: center; padding: 10px 20px 220px; }
+  .home canvas.big { width: 280px; height: 280px; }
+  .home h1 { margin: 0; font-size: 30px; letter-spacing: -.02em; } .home p { color: var(--muted); }
+  .sugg { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
+  .sugg span { padding: 9px 14px; border: 1px solid var(--rule); border-radius: 14px; background: rgba(16, 21, 43, .7); font-size: 14px; }
+  .scrim { position: fixed; inset: 0; background: rgba(4, 6, 14, .6); backdrop-filter: blur(4px); display: grid; place-items: center; z-index: 8; }
+  .tour { width: min(520px, calc(100% - 40px)); padding: 26px; border: 1px solid var(--rule); border-radius: 24px; background: #0f1430; text-align: center; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+  .tour canvas { width: 200px; height: 200px; margin: 0 auto; }
+  .tour small { color: var(--muted); font-weight: 700; } .tour h2 { margin: 4px 0 6px; font-size: 24px; } .tour p { color: #cfd5e3; }
+  .dots { display: flex; gap: 6px; justify-content: center; margin: 18px 0; } .dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.18); } .dots i.on { background: var(--teal); width: 22px; border-radius: 4px; }
+  .tour-actions { display: flex; justify-content: space-between; } .tour-actions button { padding: 10px 18px; border-radius: 999px; border: 1px solid var(--rule); background: none; color: var(--ink); font-weight: 650; }
+  .tour-actions .next { background: #e9edf6; color: #070914; border: 0; }
+</style></head><body>
+<header class="bar"><div class="brand"><canvas data-orb="brand" data-dots="70"></canvas>RAGIFY</div>
+  <div class="tabs"><button aria-selected="true">Ask</button><button>Knowledge graph</button></div>
+  <div class="end"><span class="chip">How it works</span><span class="chip">Documents <b>3</b></span><span class="chip">EN</span></div></header>
+<main class="home"><canvas class="big" data-orb="idle" data-dots="320"></canvas><h1>Ask anything about your documents</h1><p>Answers cite the passages they use.</p>
+  <div class="sugg"><span>Which suppliers delivered late in Q3?</span><span>What penalties does the contract allow?</span><span>Summarise the board's decisions.</span></div></main>
+<form class="composer"><div class="field"><span>Ask about your documents</span><button class="send" type="button"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div></form>
+<div class="scrim"><div class="tour"><canvas data-orb="linking" data-dots="260"></canvas><small>Step 5 of 10</small><h2>Link</h2><p>RAGIFY pulls people, companies and places out of each passage and connects them in a knowledge graph, so one question can reach facts spread across files.</p>
+  <div class="dots"><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="tour-actions"><button>Back</button><button>Skip tour</button><button class="next">Next</button></div></div></div>
+<span class="label" style="z-index:9">1 · Straight into the workspace (tour open)</span>
+<script type="module">import { mountOrbs } from '../js/orb.mjs'; mountOrbs(document);</script>
+</body></html>

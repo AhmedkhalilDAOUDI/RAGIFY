@@ -1,0 +1,143 @@
+/*
+  RAGIFY home page. Dark ground; the orbs carry the colour, one hue per pipeline step
+  (the same hues the workspace uses, see css/orbs.css and js/orb.mjs).
+*/
+:root {
+  --ground: #05070d;
+  --raised: #0d111b;
+  --ink: #eef1f7;
+  --muted: #a3abbd;
+  --rule: rgba(190, 205, 255, 0.13);
+  --searching: #68dcc8;
+  --reading: #8eb0ff;
+  --done: #86e2a0;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --page: min(1200px, calc(100% - 48px));
+  color-scheme: dark;
+  font: 16px/1.55 var(--sans);
+  color: var(--ink);
+  background: var(--ground);
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+::selection { background: rgba(142, 176, 255, 0.35); }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--searching); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3, h4 { margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+p { margin: 0; }
+canvas { display: block; }
+
+/* Header */
+.top {
+  position: sticky; top: 0; z-index: 5;
+  width: var(--page); margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 14px 0;
+  background: color-mix(in srgb, var(--ground) 88%, transparent);
+}
+.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 750; letter-spacing: 0.02em; text-decoration: none; }
+.brand-orb { width: 30px; height: 30px; }
+.top nav { display: flex; align-items: center; gap: 22px; font-size: 15px; }
+.top nav a { color: var(--muted); text-decoration: none; }
+.top nav a:hover { color: var(--ink); }
+.lang-switch { display: inline-flex; padding: 3px; border: 1px solid var(--rule); border-radius: 999px; }
+.lang-switch button { min-width: 34px; padding: 3px 8px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 700 12.5px var(--sans); cursor: pointer; }
+.lang-switch button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+
+/* Buttons */
+.button {
+  display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px;
+  border-radius: 999px; font-weight: 650; text-decoration: none;
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+.button.primary { background: var(--ink); color: var(--ground); }
+.button.primary:hover { background: #fff; }
+.button.quiet { border: 1px solid var(--rule); color: var(--ink); }
+.button.quiet:hover { border-color: rgba(190, 205, 255, 0.4); }
+
+/* Hero: copy left, the live pipeline orb right. */
+.hero {
+  width: var(--page); margin: 0 auto;
+  min-height: calc(100svh - 70px);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 40px;
+  padding-bottom: 40px;
+}
+.hero h1 { font-size: clamp(2.4rem, 5.2vw, 4.6rem); line-height: 1.02; font-weight: 720; letter-spacing: -0.035em; }
+.lede { margin-top: 22px; max-width: 46ch; font-size: 1.15rem; color: var(--muted); }
+.actions { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-orb { position: relative; margin: 0; display: grid; justify-items: center; }
+.hero-orb canvas { width: min(560px, 100%); aspect-ratio: 1; }
+.hero-orb figcaption { margin-top: -28px; min-height: 7.5em; max-width: 44ch; text-align: center; }
+.step-name { display: block; font-weight: 680; font-size: 1.05rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.step-text { display: block; margin-top: 6px; color: var(--muted); font-size: 0.95rem; }
+.pause {
+  position: absolute; top: 8px; right: 8px; width: 36px; height: 36px;
+  display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 50%;
+  background: none; color: var(--muted); cursor: pointer;
+}
+.pause svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pause .i-play { display: none; fill: currentColor; }
+.pause[aria-pressed="true"] .i-pause { display: none; }
+.pause[aria-pressed="true"] .i-play { display: block; }
+
+/* How it works: ten orbs in two rows of five, one per step. */
+.how { width: var(--page); margin: 0 auto; padding: 120px 0 40px; }
+.how h2, .modes h2, .close h2 { font-size: clamp(1.9rem, 3.4vw, 2.8rem); line-height: 1.1; font-weight: 700; }
+.section-lede { margin-top: 14px; max-width: 60ch; color: var(--muted); }
+.phase { margin-top: 64px; }
+.phase h3 { font-size: 1rem; font-weight: 650; color: var(--muted); padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+.steps {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px;
+  counter-reset: step calc(var(--start, 1) - 1);
+}
+.steps[start="6"] { --start: 6; }
+.steps li { counter-increment: step; padding-top: 8px; }
+.steps canvas { width: 100%; max-width: 180px; aspect-ratio: 1; margin: 0 auto 4px; }
+.steps h4 { font-size: 1.1rem; font-weight: 680; }
+.steps h4::before { content: counter(step) ". "; color: var(--muted); font-variant-numeric: tabular-nums; }
+.steps p { margin-top: 6px; color: var(--muted); font-size: 0.93rem; }
+
+/* Retrieval modes */
+.modes {
+  width: var(--page); margin: 0 auto; padding: 120px 0;
+  display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); gap: 56px; align-items: start;
+}
+.modes-intro p { margin-top: 16px; color: var(--muted); max-width: 42ch; }
+.mode-list { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
+.mode-list div {
+  display: grid; grid-template-columns: 72px 1fr; column-gap: 16px; align-items: center;
+  padding: 18px 0; border-top: 1px solid var(--rule);
+}
+.mode-list canvas { grid-row: 1 / span 2; width: 72px; height: 72px; }
+.mode-list dt { font-weight: 680; align-self: end; }
+.mode-list dd { margin: 2px 0 0; color: var(--muted); font-size: 0.93rem; align-self: start; }
+
+/* Close */
+.close { padding: 80px 24px 140px; display: grid; justify-items: center; gap: 22px; text-align: center; }
+.close canvas { width: 220px; height: 220px; }
+
+.foot {
+  width: var(--page); margin: 0 auto; padding: 28px 0 40px;
+  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.88rem;
+}
+
+@media (max-width: 960px) {
+  .hero { grid-template-columns: 1fr; min-height: 0; padding-top: 24px; gap: 8px; }
+  .hero-orb { order: -1; }
+  .hero-orb canvas { width: min(420px, 90vw); }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .modes { grid-template-columns: 1fr; gap: 28px; }
+}
+@media (max-width: 600px) {
+  .top nav a { display: none; }
+  .steps { grid-template-columns: 1fr; gap: 8px; }
+  .steps li { display: grid; grid-template-columns: 96px 1fr; column-gap: 14px; align-items: center; }
+  .steps canvas { grid-row: 1 / span 2; width: 96px; margin: 0; }
+  .steps p { align-self: start; }
+  .mode-list { grid-template-columns: 1fr; }
+  .how, .modes { padding-top: 80px; }
+}

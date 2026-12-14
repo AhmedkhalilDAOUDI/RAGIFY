@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Landing to workspace: three transitions</title><link rel="stylesheet" href="./mock.css">
+<style>
+  :root { --ground:#0a0b0e; --ink:#f2f4f7; --muted:#9aa3ab; background:#0a0b0e; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
+  body { padding: 24px; } .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
+  figcaption { display:flex; justify-content:space-between; align-items:center; font-weight:750; margin-bottom:10px; }
+  figcaption button { padding:6px 14px; border-radius:999px; border:0; background:#e9edf6; color:#0a0b0e; font:700 13px inherit; }
+  .stage { position:relative; height:440px; border:1px solid var(--rule); border-radius:20px; overflow:hidden; }
+  .layer { position:absolute; inset:0; display:grid; justify-items:center; align-content:start; text-align:center; transition: opacity .5s ease; }
+  .land { padding-top: 210px; } .land h3 { margin:0; font-size:24px; letter-spacing:-.02em; } .land p { color:var(--muted); font-size:13px; }
+  .land .go { margin-top:10px; padding:8px 18px; border-radius:999px; background:#e9edf6; color:#0a0b0e; font-weight:750; font-size:13px; }
+  .work { padding-top: 140px; opacity:0; } .work h3 { margin:0; font-size:18px; } .work .sugg { display:flex; gap:6px; margin-top:10px; } .work .sugg span { padding:6px 10px; border:1px solid var(--rule); border-radius:12px; font-size:12px; }
+  .work .field { position:absolute; left:14px; right:14px; bottom:14px; padding:9px 14px; border-radius:14px; background:#111318; text-align:left; color:var(--muted); font-size:13px; }
+  .orb { position:absolute; left:50%; top:20px; width:190px; height:190px; transform:translateX(-50%); transform-origin: 50% 0; filter:saturate(0) brightness(1.35); transition: transform .9s cubic-bezier(.6,0,.2,1); }
+  .done .land { opacity:0; } .done .work { opacity:1; transition-delay:.45s; }
+  .done .orb { transform: translateX(-50%) scale(.63); } .wavebox .orb, .plain .orb { transition: none; }
+  .wave { position:absolute; inset:0; background:linear-gradient(180deg,#7fd6ff,#c9ced8 60%,#0a0b0e); transform:translateY(100%); pointer-events:none; }
+  .waving .wave { animation: wave 1.3s cubic-bezier(.6,0,.2,1) forwards; }
+  @keyframes wave { 0% { transform:translateY(100%) } 45% { transform:translateY(0) } 55% { transform:translateY(0) } 100% { transform:translateY(-100%) } }
+  .plain .layer { transition:none; }
+  .note { margin-top:16px; color:var(--muted); font-size:13px; }
+</style></head><body><div class="grid">
+<figure style="margin:0"><figcaption>1. Orb travels<button data-play>Play</button></figcaption><div class="stage travel">
+  <div class="layer land"><h3>Ask your documents.</h3><p>See where every answer comes from.</p><span class="go">Start asking</span></div>
+  <div class="layer work"><h3>Ask anything about your documents</h3><div class="sugg"><span>Late suppliers in Q3?</span><span>Contract penalties?</span></div><div class="field">Ask about your documents</div></div>
+  <canvas class="orb" data-orb="idle" data-dots="260"></canvas><div class="wave"></div></div></figure>
+<figure style="margin:0"><figcaption>2. Colour wave<button data-play>Play</button></figcaption><div class="stage wavebox">
+  <div class="layer land"><h3>Ask your documents.</h3><p>See where every answer comes from.</p><span class="go">Start asking</span></div>
+  <div class="layer work"><h3>Ask anything about your documents</h3><div class="sugg"><span>Late suppliers in Q3?</span><span>Contract penalties?</span></div><div class="field">Ask about your documents</div></div>
+  <canvas class="orb" data-orb="idle" data-dots="260"></canvas><div class="wave"></div></div></figure>
+<figure style="margin:0"><figcaption>3. Plain page load<button data-play>Play</button></figcaption><div class="stage plain">
+  <div class="layer land"><h3>Ask your documents.</h3><p>See where every answer comes from.</p><span class="go">Start asking</span></div>
+  <div class="layer work"><h3>Ask anything about your documents</h3><div class="sugg"><span>Late suppliers in Q3?</span><span>Contract penalties?</span></div><div class="field">Ask about your documents</div></div>
+  <canvas class="orb" data-orb="idle" data-dots="260"></canvas><div class="wave"></div></div></figure>
+</div><p class="note">Press Play on each. In the real build the orb keeps animating throughout the move.</p>
+<script type="module">
+  import { mountOrbs } from '../js/orb.mjs'; mountOrbs(document);
+  for (const b of document.querySelectorAll('[data-play]')) b.onclick = () => {
+    const s = b.closest('figure').querySelector('.stage');
+    s.classList.remove('done', 'waving'); void s.offsetWidth;
+    if (s.classList.contains('wavebox')) { s.classList.add('waving'); setTimeout(() => s.classList.add('done'), 650); }
+    else if (s.classList.contains('plain')) s.classList.add('done');
+    else s.classList.add('done');
+    setTimeout(() => s.classList.remove('done', 'waving'), 4000);
+  };
+</script></body></html>

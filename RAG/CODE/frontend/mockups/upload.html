@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Upload feedback: three options</title><link rel="stylesheet" href="./mock.css">
+<style>
+  :root { --ground:#0a0b0e; --ink:#f2f4f7; --muted:#9aa3ab; background:#0a0b0e; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
+  body { padding: 24px; } .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
+  figcaption { font-weight: 750; margin-bottom: 10px; } figcaption span { color: var(--muted); font-weight: 500; }
+  .screen { position: relative; height: 480px; border: 1px solid var(--rule); border-radius: 20px; overflow: hidden; display: grid; justify-items: center; align-content: start; padding-top: 50px; }
+  .screen canvas.big { width: 220px; height: 220px; filter: saturate(0) brightness(1.35); }
+  .state { color: #7fd6ff; font-size: 14px; font-weight: 650; margin-top: 4px; }
+  .file { position: absolute; left: 50%; top: 320px; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 12px; background: #1a1d24; font-size: 13px; animation: fly 6s infinite; }
+  @keyframes fly { 0% { transform: translate(-50%, 0) scale(1); opacity: 0 } 8% { opacity: 1 } 30% { transform: translate(-50%, -190px) scale(.3); opacity: 0 } 100% { opacity: 0 } }
+  .toast { position: absolute; right: 14px; top: 14px; padding: 9px 14px; border-radius: 12px; background: #1a1d24; border: 1px solid var(--rule); font-size: 13px; animation: toast 6s infinite; }
+  @keyframes toast { 0%, 80% { opacity: 0; transform: translateY(-6px) } 86%, 100% { opacity: 1; transform: none } }
+  .chips { position: absolute; left: 14px; right: 14px; bottom: 76px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips span { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border: 1px solid var(--rule); border-radius: 999px; font-size: 12.5px; }
+  .chips canvas { width: 24px; height: 24px; filter: saturate(0) brightness(1.35); } .chips em { color: var(--muted); font-style: normal; } .chips .ok em { color: #7fd6ff; }
+  .mini { position: absolute; left: 14px; right: 14px; bottom: 16px; } .mini .field { padding: 7px 7px 7px 14px; border-radius: 16px; background: #111318; } .mini .send { width: 32px; height: 32px; }
+</style></head><body><div class="grid">
+<figure style="margin:0"><figcaption>1. Orb absorbs the file</figcaption><div class="screen">
+  <canvas class="big" data-orb="reading" data-dots="280" data-cycle></canvas><p class="state" data-cycle-label>Reading Supplier contract.docx</p>
+  <span class="file">📄 Supplier contract.docx</span><span class="toast">Supplier contract.docx is ready: 38 passages</span>
+  <div class="mini"><div class="field"><span>Ask about your documents</span><button class="send" type="button"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div></div></div></figure>
+<figure style="margin:0"><figcaption>2. Progress chips</figcaption><div class="screen">
+  <canvas class="big" data-orb="idle" data-dots="280"></canvas><p class="state" style="color:var(--muted)">Ask anything about your documents</p>
+  <div class="chips"><span class="ok"><canvas data-orb="done" data-dots="40"></canvas>Q3 report.pdf <em>ready</em></span><span><canvas data-orb="embedding" data-dots="40"></canvas>Supplier contract.docx <em>embedding</em></span><span><canvas data-orb="reading" data-dots="40"></canvas>Handbook.md <em>reading</em></span></div>
+  <div class="mini"><div class="field"><span>Ask about your documents</span><button class="send" type="button"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div></div></div></figure>
+<figure style="margin:0"><figcaption>3. Both</figcaption><div class="screen">
+  <canvas class="big" data-orb="reading" data-dots="280" data-cycle></canvas><p class="state" data-cycle-label>Reading Supplier contract.docx</p>
+  <span class="file">📄 Supplier contract.docx</span>
+  <div class="chips"><span class="ok"><canvas data-orb="done" data-dots="40"></canvas>Q3 report.pdf <em>ready</em></span><span><canvas data-orb="embedding" data-dots="40"></canvas>Supplier contract.docx <em>embedding</em></span></div>
+  <div class="mini"><div class="field"><span>Ask about your documents</span><button class="send" type="button"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div></div></div></figure>
+</div>
+<p class="label" style="position:static;display:inline-block;margin-top:16px">Sample data · silver palette, rounded type</p>
+<script type="module">
+  import { mountOrbs } from '../js/orb.mjs'; mountOrbs(document);
+  const steps = [[0, 'reading', 'Reading Supplier contract.docx'], [2400, 'embedding', 'Embedding 38 passages'], [4200, 'linking', 'Linking entities into the graph'], [5200, 'done', 'Ready']];
+  const run = () => steps.forEach(([at, s, l]) => setTimeout(() => document.querySelectorAll('[data-cycle]').forEach((c, i) => { c.orb.setState(s); document.querySelectorAll('[data-cycle-label]')[i].textContent = l; }), at));
+  run(); setInterval(run, 6000);
+</script></body></html>

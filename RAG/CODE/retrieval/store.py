@@ -58,6 +58,10 @@ class Neo4jStore:
         records, _, _ = self.driver.execute_query(query, params, database_="neo4j")
         return records
 
+    def ping(self) -> bool:
+        records = self._run("RETURN 1 AS ok")
+        return bool(records) and records[0]["ok"] == 1
+
     def ensure_schema(self) -> None:
         """Create constraints and the vector index; refuse to mix embedding spaces."""
         self._run(f"CREATE CONSTRAINT {self.doc.lower()}_key IF NOT EXISTS FOR (d:{self.doc}) REQUIRE d.key IS UNIQUE")
@@ -150,6 +154,13 @@ class Neo4jStore:
         r = self._run(
             f"UNWIND $ids AS cid MATCH (d:{self.doc})-[:HAS_CHUNK]->(c:{self.chunk} {{key: $o + ':' + cid}}) "
             f"RETURN c, d.title AS title", ids=chunk_ids, o=owner)
+        return [_hit(x["c"], x["title"], 0.0) for x in r]
+
+    def document_chunks(self, owner: str, doc_id: str) -> list[DenseHit]:
+        r = self._run(
+            f"MATCH (d:{self.doc} {{key: $k}})-[:HAS_CHUNK]->(c:{self.chunk}) "
+            f"RETURN c, d.title AS title ORDER BY c.page, c.start, c.end, c.chunk_id",
+            k=f"{owner}:{doc_id}")
         return [_hit(x["c"], x["title"], 0.0) for x in r]
 
     def dense_search(self, owner: str, query_vector: list[float], k: int) -> list[DenseHit]:

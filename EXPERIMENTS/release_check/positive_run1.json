@@ -1,0 +1,1275 @@
+{
+ "commit": "b3da9b5f8399f39ce4226da3dbdbae763121f722",
+ "case": "positive_control",
+ "pipeline_code_dirty": false,
+ "environment": "local_live",
+ "model": "qwen2.5:14b@7cdf5a0187d5 (RTX, loopback); embedding deterministic-token-hash-128-v1; rerank term-overlap",
+ "neo4j": "disposable container, wiped before the run",
+ "api": "real HTTP via uvicorn 127.0.0.1:54196",
+ "pipeline_settings": {
+  "rrf_k": 60,
+  "rerank_depth": 40,
+  "graph_seeds": 5,
+  "graph_limit": 10,
+  "graph_slots": 2
+ },
+ "uploads": [
+  {
+   "filename": "a_trial.md",
+   "status_code": 200,
+   "body": {
+    "doc_id": "0db05d20552305959db8fffb5c133cdc59d55dbdb5fa794962fd27e5876fc82f",
+    "title": "Saltmere lighthouse trial",
+    "pages": 1,
+    "ocr_pages": 0,
+    "chunks": 1,
+    "duplicate": false,
+    "warnings": [],
+    "timings_s": {
+     "parse": 0.012,
+     "chunk": 0.0,
+     "embed": 0.0,
+     "store": 0.262,
+     "total": 0.275,
+     "graph": 2.45
+    }
+   }
+  },
+  {
+   "filename": "b_register.md",
+   "status_code": 200,
+   "body": {
+    "doc_id": "2b9cb79020426c2a81ec108fa1ebc9aa00da1be182b7a1038215d34d0d7d87a9",
+    "title": "Staff register",
+    "pages": 1,
+    "ocr_pages": 0,
+    "chunks": 1,
+    "duplicate": false,
+    "warnings": [],
+    "timings_s": {
+     "parse": 0.012,
+     "chunk": 0.0,
+     "embed": 0.0,
+     "store": 0.044,
+     "total": 0.056,
+     "graph": 1.123
+    }
+   }
+  },
+  {
+   "filename": "d1_lighthouse.md",
+   "status_code": 200,
+   "body": {
+    "doc_id": "937b6534c654a5f1be22c53eaa102c58e783600c45b68add90175d00e02b4e42",
+    "title": "Saltmere lighthouse",
+    "pages": 1,
+    "ocr_pages": 0,
+    "chunks": 1,
+    "duplicate": false,
+    "warnings": [],
+    "timings_s": {
+     "parse": 0.006,
+     "chunk": 0.0,
+     "embed": 0.0,
+     "store": 0.076,
+     "total": 0.082,
+     "graph": 0.717
+    }
+   }
+  },
+  {
+   "filename": "d2_corrow.md",
+   "status_code": 200,
+   "body": {
+    "doc_id": "2a0788aa1c5e88b55ae995a858694c648193f9c9f0171b73bc60e9d6066459d9",
+    "title": "Lighthouse trial at Corrow",
+    "pages": 1,
+    "ocr_pages": 0,
+    "chunks": 1,
+    "duplicate": false,
+    "warnings": [],
+    "timings_s": {
+     "parse": 0.006,
+     "chunk": 0.0,
+     "embed": 0.0,
+     "store": 0.044,
+     "total": 0.05,
+     "graph": 1.249
+    }
+   }
+  },
+  {
+   "filename": "d3_regatta.md",
+   "status_code": 200,
+   "body": {
+    "doc_id": "a4bfdcd8a15483a9c578efcb6d270134bbfd8bba0653c7a814b587e42e84f22e",
+    "title": "Saltmere summer trial",
+    "pages": 1,
+    "ocr_pages": 0,
+    "chunks": 1,
+    "duplicate": false,
+    "warnings": [],
+    "timings_s": {
+     "parse": 0.003,
+     "chunk": 0.0,
+     "embed": 0.0,
+     "store": 0.057,
+     "total": 0.06,
+     "graph": 0.551
+    }
+   }
+  },
+  {
+   "filename": "d4_formats.md",
+   "status_code": 200,
+   "body": {
+    "doc_id": "91b0b81d208859d8d6a53bb8455ef1ddd4f69bd81386cbf05c431b09f18c5950",
+    "title": "Identifier formats",
+    "pages": 1,
+    "ocr_pages": 0,
+    "chunks": 1,
+    "duplicate": false,
+    "warnings": [],
+    "timings_s": {
+     "parse": 0.008,
+     "chunk": 0.0,
+     "embed": 0.0,
+     "store": 0.019,
+     "total": 0.027,
+     "graph": 0.575
+    }
+   }
+  },
+  {
+   "filename": "d5_guide.md",
+   "status_code": 200,
+   "body": {
+    "doc_id": "3cd6b63dd1fcab87c321b525103fab1a35b644eb33f1ca4e79871f3bebf11d4f",
+    "title": "Trial coordination guide",
+    "pages": 1,
+    "ocr_pages": 0,
+    "chunks": 1,
+    "duplicate": false,
+    "warnings": [],
+    "timings_s": {
+     "parse": 0.01,
+     "chunk": 0.0,
+     "embed": 0.0,
+     "store": 0.022,
+     "total": 0.032,
+     "graph": 0.55
+    }
+   }
+  }
+ ],
+ "documents": {
+  "0db05d20552305959db8fffb5c133cdc59d55dbdb5fa794962fd27e5876fc82f": "a_trial.md",
+  "2b9cb79020426c2a81ec108fa1ebc9aa00da1be182b7a1038215d34d0d7d87a9": "b_register.md",
+  "937b6534c654a5f1be22c53eaa102c58e783600c45b68add90175d00e02b4e42": "d1_lighthouse.md",
+  "2a0788aa1c5e88b55ae995a858694c648193f9c9f0171b73bc60e9d6066459d9": "d2_corrow.md",
+  "a4bfdcd8a15483a9c578efcb6d270134bbfd8bba0653c7a814b587e42e84f22e": "d3_regatta.md",
+  "91b0b81d208859d8d6a53bb8455ef1ddd4f69bd81386cbf05c431b09f18c5950": "d4_formats.md",
+  "3cd6b63dd1fcab87c321b525103fab1a35b644eb33f1ca4e79871f3bebf11d4f": "d5_guide.md"
+ },
+ "chunks": {
+  "a_trial.md": [
+   "0db05d2055230595:0:0:structure:1200:150"
+  ],
+  "b_register.md": [
+   "2b9cb79020426c2a:0:0:structure:1200:150"
+  ]
+ },
+ "neo4j_bridge_paths": [
+  {
+   "a_chunk": "0db05d2055230595:0:0:structure:1200:150",
+   "entity": "Ivo Brannagh",
+   "entity_key": "d3d9279b42cb472da6f20a1e4b253166:PERSON:ivo brannagh",
+   "b_chunk": "2b9cb79020426c2a:0:0:structure:1200:150"
+  }
+ ],
+ "neo4j_mentions": [
+  {
+   "doc_id": "0db05d20552305959db8fffb5c133cdc59d55dbdb5fa794962fd27e5876fc82f",
+   "chunk_id": "0db05d2055230595:0:0:structure:1200:150",
+   "entities": [
+    "Saltmere lighthouse trial",
+    "Ivo Brannagh"
+   ],
+   "file": "a_trial.md"
+  },
+  {
+   "doc_id": "2a0788aa1c5e88b55ae995a858694c648193f9c9f0171b73bc60e9d6066459d9",
+   "chunk_id": "2a0788aa1c5e88b5:0:0:structure:1200:150",
+   "entities": [
+    "solar lamps",
+    "Corrow"
+   ],
+   "file": "d2_corrow.md"
+  },
+  {
+   "doc_id": "2b9cb79020426c2a81ec108fa1ebc9aa00da1be182b7a1038215d34d0d7d87a9",
+   "chunk_id": "2b9cb79020426c2a:0:0:structure:1200:150",
+   "entities": [
+    "Ivo Brannagh"
+   ],
+   "file": "b_register.md"
+  },
+  {
+   "doc_id": "3cd6b63dd1fcab87c321b525103fab1a35b644eb33f1ca4e79871f3bebf11d4f",
+   "chunk_id": "3cd6b63dd1fcab87:0:0:structure:1200:150",
+   "entities": [
+    "trial coordinator"
+   ],
+   "file": "d5_guide.md"
+  },
+  {
+   "doc_id": "91b0b81d208859d8d6a53bb8455ef1ddd4f69bd81386cbf05c431b09f18c5950",
+   "chunk_id": "91b0b81d208859d8:0:0:structure:1200:150",
+   "entities": [
+    "harbour equipment"
+   ],
+   "file": "d4_formats.md"
+  },
+  {
+   "doc_id": "937b6534c654a5f1be22c53eaa102c58e783600c45b68add90175d00e02b4e42",
+   "chunk_id": "937b6534c654a5f1:0:0:structure:1200:150",
+   "entities": [
+    "Saltmere lighthouse"
+   ],
+   "file": "d1_lighthouse.md"
+  },
+  {
+   "doc_id": "a4bfdcd8a15483a9c578efcb6d270134bbfd8bba0653c7a814b587e42e84f22e",
+   "chunk_id": "a4bfdcd8a15483a9:0:0:structure:1200:150",
+   "entities": [
+    "Saltmere summer trial"
+   ],
+   "file": "d3_regatta.md"
+  }
+ ],
+ "runs": [
+  {
+   "run": "hybrid_rerank",
+   "mode": "hybrid_rerank",
+   "graph_limit": 10,
+   "request": {
+    "question": "Which identifier is held by the person who coordinated the Saltmere lighthouse trial?",
+    "top_k": 4,
+    "candidates": 4,
+    "research": true,
+    "mode": "hybrid_rerank"
+   },
+   "status_code": 200,
+   "body": {
+    "question": "Which identifier is held by the person who coordinated the Saltmere lighthouse trial?",
+    "mode": "hybrid_rerank",
+    "answer": "The person who coordinated the Saltmere lighthouse trial is identified by the name Ivo Brannagh [1].",
+    "citations": {
+     "text": "The person who coordinated the Saltmere lighthouse trial is identified by the name Ivo Brannagh [1].",
+     "chunk_ids": [
+      "0db05d2055230595:0:0:structure:1200:150"
+     ],
+     "invalid_numbers": [],
+     "sentences": [
+      {
+       "text": "The person who coordinated the Saltmere lighthouse trial is identified by the name Ivo Brannagh [1].",
+       "cited": true
+      }
+     ],
+     "coverage": 1.0
+    },
+    "sources": [
+     {
+      "number": 1,
+      "candidate": {
+       "chunk_id": "0db05d2055230595:0:0:structure:1200:150",
+       "doc_id": "0db05d20552305959db8fffb5c133cdc59d55dbdb5fa794962fd27e5876fc82f",
+       "title": "Saltmere lighthouse trial",
+       "page": null,
+       "section_path": "Saltmere lighthouse trial",
+       "text": "# Saltmere lighthouse trial\n\nThe Saltmere lighthouse trial was coordinated by Ivo Brannagh.\nIt tested amber lamps over two winters.\n",
+       "scores": {
+        "dense": 0.7691909074783325,
+        "rank_dense": 1,
+        "bm25": 6.521223298777473,
+        "rank_bm25": 2,
+        "rrf": 0.03252247488101534,
+        "rank_rrf": 1,
+        "rerank": 6.0,
+        "rank_rerank": 1
+       }
+      }
+     },
+     {
+      "number": 2,
+      "candidate": {
+       "chunk_id": "a4bfdcd8a15483a9:0:0:structure:1200:150",
+       "doc_id": "a4bfdcd8a15483a9c578efcb6d270134bbfd8bba0653c7a814b587e42e84f22e",
+       "title": "Saltmere summer trial",
+       "page": null,
+       "section_path": "Saltmere summer trial",
+       "text": "# Saltmere summer trial\n\nThe Saltmere summer trial is a sailing race held in July.\n",
+       "scores": {
+        "dense": 0.7309401035308838,
+        "rank_dense": 3,
+        "bm25": 6.76442837424702,
+        "rank_bm25": 1,
+        "rrf": 0.032266458495966696,
+        "rank_rrf": 2,
+        "rerank": 5.0,
+        "rank_rerank": 2
+       }
+      }
+     },
+     {
+      "number": 3,
+      "candidate": {
+       "chunk_id": "3cd6b63dd1fcab87:0:0:structure:1200:150",
+       "doc_id": "3cd6b63dd1fcab87c321b525103fab1a35b644eb33f1ca4e79871f3bebf11d4f",
+       "title": "Trial coordination guide",
+       "page": null,
+       "section_path": "Trial coordination guide",
+       "text": "# Trial coordination guide\n\nA person who coordinated a trial files a short report.\n",
+       "scores": {
+        "dense": 0.640859067440033,
+        "rank_dense": 4,
+        "bm25": 5.3248041654732345,
+        "rank_bm25": 3,
+        "rrf": 0.03149801587301587,
+        "rank_rrf": 4,
+        "rerank": 4.0,
+        "rank_rerank": 3
+       }
+      }
+     },
+     {
+      "number": 4,
+      "candidate": {
+       "chunk_id": "937b6534c654a5f1:0:0:structure:1200:150",
+       "doc_id": "937b6534c654a5f1be22c53eaa102c58e783600c45b68add90175d00e02b4e42",
+       "title": "Saltmere lighthouse",
+       "page": null,
+       "section_path": "Saltmere lighthouse",
+       "text": "# Saltmere lighthouse\n\nThe Saltmere lighthouse was built in 1891 on the north cliff.\n",
+       "scores": {
+        "dense": 0.736939549446106,
+        "rank_dense": 2,
+        "bm25": 4.5606744316875325,
+        "rank_bm25": 4,
+        "rrf": 0.031754032258064516,
+        "rank_rrf": 3,
+        "rerank": 3.0,
+        "rank_rerank": 4
+       }
+      }
+     }
+    ],
+    "retrieved": [
+     {
+      "chunk_id": "0db05d2055230595:0:0:structure:1200:150",
+      "doc_id": "0db05d20552305959db8fffb5c133cdc59d55dbdb5fa794962fd27e5876fc82f",
+      "title": "Saltmere lighthouse trial",
+      "page": null,
+      "section_path": [
+       "Saltmere lighthouse trial"
+      ],
+      "text": "# Saltmere lighthouse trial\n\nThe Saltmere lighthouse trial was coordinated by Ivo Brannagh.\nIt tested amber lamps over two winters.\n",
+      "scores": {
+       "dense": 0.7691909074783325,
+       "rank_dense": 1,
+       "bm25": 6.521223298777473,
+       "rank_bm25": 2,
+       "rrf": 0.03252247488101534,
+       "rank_rrf": 1,
+       "rerank": 6.0,
+       "rank_rerank": 1
+      }
+     },
+     {
+      "chunk_id": "a4bfdcd8a15483a9:0:0:structure:1200:150",
+      "doc_id": "a4bfdcd8a15483a9c578efcb6d270134bbfd8bba0653c7a814b587e42e84f22e",
+      "title": "Saltmere summer trial",
+      "page": null,
+      "section_path": [
+       "Saltmere summer trial"
+      ],
+      "text": "# Saltmere summer trial\n\nThe Saltmere summer trial is a sailing race held in July.\n",
+      "scores": {
+       "dense": 0.7309401035308838,
+       "rank_dense": 3,
+       "bm25": 6.76442837424702,
+       "rank_bm25": 1,
+       "rrf": 0.032266458495966696,
+       "rank_rrf": 2,
+       "rerank": 5.0,
+       "rank_rerank": 2
+      }
+     },
+     {
+      "chunk_id": "3cd6b63dd1fcab87:0:0:structure:1200:150",
+      "doc_id": "3cd6b63dd1fcab87c321b525103fab1a35b644eb33f1ca4e79871f3bebf11d4f",
+      "title": "Trial coordination guide",
+      "page": null,
+      "section_path": [
+       "Trial coordination guide"
+      ],
+      "text": "# Trial coordination guide\n\nA person who coordinated a trial files a short report.\n",
+      "scores": {
+       "dense": 0.640859067440033,
+       "rank_dense": 4,
+       "bm25": 5.3248041654732345,
+       "rank_bm25": 3,
+       "rrf": 0.03149801587301587,
+       "rank_rrf": 4,
+       "rerank": 4.0,
+       "rank_rerank": 3
+      }
+     },
+     {
+      "chunk_id": "937b6534c654a5f1:0:0:structure:1200:150",
+      "doc_id": "937b6534c654a5f1be22c53eaa102c58e783600c45b68add90175d00e02b4e42",
+      "title": "Saltmere lighthouse",
+      "page": null,
+      "section_path": [
+       "Saltmere lighthouse"
+      ],
+      "text": "# Saltmere lighthouse\n\nThe Saltmere lighthouse was built in 1891 on the north cliff.\n",
+      "scores": {
+       "dense": 0.736939549446106,
+       "rank_dense": 2,
+       "bm25": 4.5606744316875325,
+       "rank_bm25": 4,
+       "rrf": 0.031754032258064516,
+       "rank_rrf": 3,
+       "rerank": 3.0,
+       "rank_rerank": 4
+      }
+     }
+    ],
+    "timings_s": {
+     "embed_query": 0.0001,
+     "dense": 0.0248,
+     "bm25": 0.0001,
+     "fuse": 0.0,
+     "rerank": 0.0,
+     "retrieval_total": 0.0423,
+     "generation": 0.5623,
+     "total": 0.6065
+    },
+    "insufficient_evidence": false,
+    "prompt_version": "grounded-v2-citations",
+    "model": "qwen2.5:14b",
+    "trace": {
+     "dense": [
+      [
+       "0db05d2055230595:0:0:structure:1200:150",
+       0.769191
+      ],
+      [
+       "937b6534c654a5f1:0:0:structure:1200:150",
+       0.73694
+      ],
+      [
+       "a4bfdcd8a15483a9:0:0:structure:1200:150",
+       0.73094
+      ],
+      [
+       "3cd6b63dd1fcab87:0:0:structure:1200:150",
+       0.640859
+      ]
+     ],
+     "sparse": [
+      [
+       "a4bfdcd8a15483a9:0:0:structure:1200:150",
+       6.764428,
+       {
+        "is": 1.6304756022854014,
+        "held": 1.6304756022854014,
+        "the": 1.6103921387154607,
+        "saltmere": 1.11620909414634,
+        "trial": 0.776875936814416
+       }
+      ],
+      [
+       "0db05d2055230595:0:0:structure:1200:150",
+       6.521223,
+       {
+        "by": 1.4158496872332067,
+        "the": 1.3984098889472323,
+        "coordinated": 0.9837932465719591,
+        "saltmere": 1.0100799469516228,
+        "lighthouse": 1.0100799469516228,
+        "trial": 0.7030105821218289
+       }
+      ],
+      [
+       "3cd6b63dd1fcab87:0:0:structure:1200:150",
+       5.324804,
+       {
+        "person": 1.6814532513891136,
+        "who": 1.6814532513891136,
+        "coordinated": 1.1683460243407933,
+        "trial": 0.7935516383542144
+       }
+      ],
+      [
+       "937b6534c654a5f1:0:0:structure:1200:150",
+       4.560674,
+       {
+        "the": 2.2803372158437663,
+        "saltmere": 1.1401686079218831,
+        "lighthouse": 1.1401686079218831
+       }
+      ]
+     ],
+     "fused": [
+      [
+       "0db05d2055230595:0:0:structure:1200:150",
+       0.032522
+      ],
+      [
+       "a4bfdcd8a15483a9:0:0:structure:1200:150",
+       0.032266
+      ],
+      [
+       "937b6534c654a5f1:0:0:structure:1200:150",
+       0.031754
+      ],
+      [
+       "3cd6b63dd1fcab87:0:0:structure:1200:150",
+       0.031498
+      ]
+     ],
+     "rerank": [
+      [
+       "0db05d2055230595:0:0:structure:1200:150",
+       6.0
+      ],
+      [
+       "a4bfdcd8a15483a9:0:0:structure:1200:150",
+       5.0
+      ],
+      [
+       "3cd6b63dd1fcab87:0:0:structure:1200:150",
+       4.0
+      ],
+      [
+       "937b6534c654a5f1:0:0:structure:1200:150",
+       3.0
+      ]
+     ],
+     "chunks": {
+      "0db05d2055230595:0:0:structure:1200:150": {
+       "title": "Saltmere lighthouse trial",
+       "section": "Saltmere lighthouse trial",
+       "excerpt": "# Saltmere lighthouse trial\n\nThe Saltmere lighthouse trial was coordinated by Ivo Brannagh.\nIt tested amber lamps over two winters.\n"
+      },
+      "937b6534c654a5f1:0:0:structure:1200:150": {
+       "title": "Saltmere lighthouse",
+       "section": "Saltmere lighthouse",
+       "excerpt": "# Saltmere lighthouse\n\nThe Saltmere lighthouse was built in 1891 on the north cliff.\n"
+      },
+      "a4bfdcd8a15483a9:0:0:structure:1200:150": {
+       "title": "Saltmere summer trial",
+       "section": "Saltmere summer trial",
+       "excerpt": "# Saltmere summer trial\n\nThe Saltmere summer trial is a sailing race held in July.\n"
+      },
+      "3cd6b63dd1fcab87:0:0:structure:1200:150": {
+       "title": "Trial coordination guide",
+       "section": "Trial coordination guide",
+       "excerpt": "# Trial coordination guide\n\nA person who coordinated a trial files a short report.\n"
+      }
+     },
+     "context_dropped": []
+    }
+   }
+  },
+  {
+   "run": "graphrag_on",
+   "mode": "graphrag",
+   "graph_limit": 10,
+   "request": {
+    "question": "Which identifier is held by the person who coordinated the Saltmere lighthouse trial?",
+    "top_k": 4,
+    "candidates": 4,
+    "research": true,
+    "mode": "graphrag"
+   },
+   "status_code": 200,
+   "body": {
+    "question": "Which identifier is held by the person who coordinated the Saltmere lighthouse trial?",
+    "mode": "graphrag",
+    "answer": "The person who coordinated the Saltmere lighthouse trial is Ivo Brannagh, and his identifier is KT-2290. [1][4]",
+    "citations": {
+     "text": "The person who coordinated the Saltmere lighthouse trial is Ivo Brannagh, and his identifier is KT-2290. [1][4]",
+     "chunk_ids": [
+      "0db05d2055230595:0:0:structure:1200:150",
+      "2b9cb79020426c2a:0:0:structure:1200:150"
+     ],
+     "invalid_numbers": [],
+     "sentences": [
+      {
+       "text": "The person who coordinated the Saltmere lighthouse trial is Ivo Brannagh, and his identifier is KT-2290. [1][4]",
+       "cited": true
+      }
+     ],
+     "coverage": 1.0
+    },
+    "sources": [
+     {
+      "number": 1,
+      "candidate": {
+       "chunk_id": "0db05d2055230595:0:0:structure:1200:150",
+       "doc_id": "0db05d20552305959db8fffb5c133cdc59d55dbdb5fa794962fd27e5876fc82f",
+       "title": "Saltmere lighthouse trial",
+       "page": null,
+       "section_path": "Saltmere lighthouse trial",
+       "text": "# Saltmere lighthouse trial\n\nThe Saltmere lighthouse trial was coordinated by Ivo Brannagh.\nIt tested amber lamps over two winters.\n",
+       "scores": {
+        "dense": 0.7691909074783325,
+        "rank_dense": 1,
+        "bm25": 6.521223298777473,
+        "rank_bm25": 2,
+        "rrf": 0.03252247488101534,
+        "rank_rrf": 1,
+        "rerank": 6.0,
+        "rank_rerank": 1
+       }
+      }
+     },
+     {
+      "number": 2,
+      "candidate": {
+       "chunk_id": "a4bfdcd8a15483a9:0:0:structure:1200:150",
+       "doc_id": "a4bfdcd8a15483a9c578efcb6d270134bbfd8bba0653c7a814b587e42e84f22e",
+       "title": "Saltmere summer trial",
+       "page": null,
+       "section_path": "Saltmere summer trial",
+       "text": "# Saltmere summer trial\n\nThe Saltmere summer trial is a sailing race held in July.\n",
+       "scores": {
+        "dense": 0.7309401035308838,
+        "rank_dense": 3,
+        "bm25": 6.76442837424702,
+        "rank_bm25": 1,
+        "rrf": 0.032266458495966696,
+        "rank_rrf": 2,
+        "rerank": 5.0,
+        "rank_rerank": 2
+       }
+      }
+     },
+     {
+      "number": 3,
+      "candidate": {
+       "chunk_id": "3cd6b63dd1fcab87:0:0:structure:1200:150",
+       "doc_id": "3cd6b63dd1fcab87c321b525103fab1a35b644eb33f1ca4e79871f3bebf11d4f",
+       "title": "Trial coordination guide",
+       "page": null,
+       "section_path": "Trial coordination guide",
+       "text": "# Trial coordination guide\n\nA person who coordinated a trial files a short report.\n",
+       "scores": {
+        "dense": 0.640859067440033,
+        "rank_dense": 4,
+        "bm25": 5.3248041654732345,
+        "rank_bm25": 3,
+        "rrf": 0.03149801587301587,
+        "rank_rrf": 4,
+        "rerank": 4.0,
+        "rank_rerank": 3
+       }
+      }
+     },
+     {
+      "number": 4,
+      "candidate": {
+       "chunk_id": "2b9cb79020426c2a:0:0:structure:1200:150",
+       "doc_id": "2b9cb79020426c2a81ec108fa1ebc9aa00da1be182b7a1038215d34d0d7d87a9",
+       "title": "Staff register",
+       "page": null,
+       "section_path": "Staff register",
+       "text": "# Staff register\n\nIvo Brannagh: staff number KT-2290.\n",
+       "scores": {
+        "graph": 0.721348,
+        "rerank": 0.0,
+        "rank_rerank": 5
+       }
+      }
+     }
+    ],
+    "retrieved": [
+     {
+      "chunk_id": "0db05d2055230595:0:0:structure:1200:150",
+      "doc_id": "0db05d20552305959db8fffb5c133cdc59d55dbdb5fa794962fd27e5876fc82f",
+      "title": "Saltmere lighthouse trial",
+      "page": null,
+      "section_path": [
+       "Saltmere lighthouse trial"
+      ],
+      "text": "# Saltmere lighthouse trial\n\nThe Saltmere lighthouse trial was coordinated by Ivo Brannagh.\nIt tested amber lamps over two winters.\n",
+      "scores": {
+       "dense": 0.7691909074783325,
+       "rank_dense": 1,
+       "bm25": 6.521223298777473,
+       "rank_bm25": 2,
+       "rrf": 0.03252247488101534,
+       "rank_rrf": 1,
+       "rerank": 6.0,
+       "rank_rerank": 1
+      }
+     },
+     {
+      "chunk_id": "a4bfdcd8a15483a9:0:0:structure:1200:150",
+      "doc_id": "a4bfdcd8a15483a9c578efcb6d270134bbfd8bba0653c7a814b587e42e84f22e",
+      "title": "Saltmere summer trial",
+      "page": null,
+      "section_path": [
+       "Saltmere summer trial"
+      ],
+      "text": "# Saltmere summer trial\n\nThe Saltmere summer trial is a sailing race held in July.\n",
+      "scores": {
+       "dense": 0.7309401035308838,
+       "rank_dense": 3,
+       "bm25": 6.76442837424702,
+       "rank_bm25": 1,
+       "rrf": 0.032266458495966696,
+       "rank_rrf": 2,
+       "rerank": 5.0,
+       "rank_rerank": 2
+      }
+     },
+     {
+      "chunk_id": "3cd6b63dd1fcab87:0:0:structure:1200:150",
+      "doc_id": "3cd6b63dd1fcab87c321b525103fab1a35b644eb33f1ca4e79871f3bebf11d4f",
+      "title": "Trial coordination guide",
+      "page": null,
+      "section_path": [
+       "Trial coordination guide"
+      ],
+      "text": "# Trial coordination guide\n\nA person who coordinated a trial files a short report.\n",
+      "scores": {
+       "dense": 0.640859067440033,
+       "rank_dense": 4,
+       "bm25": 5.3248041654732345,
+       "rank_bm25": 3,
+       "rrf": 0.03149801587301587,
+       "rank_rrf": 4,
+       "rerank": 4.0,
+       "rank_rerank": 3
+      }
+     },
+     {
+      "chunk_id": "2b9cb79020426c2a:0:0:structure:1200:150",
+      "doc_id": "2b9cb79020426c2a81ec108fa1ebc9aa00da1be182b7a1038215d34d0d7d87a9",
+      "title": "Staff register",
+      "page": null,
+      "section_path": [
+       "Staff register"
+      ],
+      "text": "# Staff register\n\nIvo Brannagh: staff number KT-2290.\n",
+      "scores": {
+       "graph": 0.721348,
+       "rerank": 0.0,
+       "rank_rerank": 5
+      }
+     }
+    ],
+    "timings_s": {
+     "embed_query": 0.0001,
+     "dense": 0.0259,
+     "bm25": 0.0002,
+     "fuse": 0.0,
+     "graph": 0.2243,
+     "rerank": 0.0063,
+     "retrieval_total": 0.2621,
+     "generation": 0.5142,
+     "total": 0.777
+    },
+    "insufficient_evidence": false,
+    "prompt_version": "grounded-v2-citations",
+    "model": "qwen2.5:14b",
+    "trace": {
+     "dense": [
+      [
+       "0db05d2055230595:0:0:structure:1200:150",
+       0.769191
+      ],
+      [
+       "937b6534c654a5f1:0:0:structure:1200:150",
+       0.73694
+      ],
+      [
+       "a4bfdcd8a15483a9:0:0:structure:1200:150",
+       0.73094
+      ],
+      [
+       "3cd6b63dd1fcab87:0:0:structure:1200:150",
+       0.640859
+      ]
+     ],
+     "sparse": [
+      [
+       "a4bfdcd8a15483a9:0:0:structure:1200:150",
+       6.764428,
+       {
+        "is": 1.6304756022854014,
+        "held": 1.6304756022854014,
+        "the": 1.6103921387154607,
+        "saltmere": 1.11620909414634,
+        "trial": 0.776875936814416
+       }
+      ],
+      [
+       "0db05d2055230595:0:0:structure:1200:150",
+       6.521223,
+       {
+        "by": 1.4158496872332067,
+        "the": 1.3984098889472323,
+        "coordinated": 0.9837932465719591,
+        "saltmere": 1.0100799469516228,
+        "lighthouse": 1.0100799469516228,
+        "trial": 0.7030105821218289
+       }
+      ],
+      [
+       "3cd6b63dd1fcab87:0:0:structure:1200:150",
+       5.324804,
+       {
+        "person": 1.6814532513891136,
+        "who": 1.6814532513891136,
+        "coordinated": 1.1683460243407933,
+        "trial": 0.7935516383542144
+       }
+      ],
+      [
+       "937b6534c654a5f1:0:0:structure:1200:150",
+       4.560674,
+       {
+        "the": 2.2803372158437663,
+        "saltmere": 1.1401686079218831,
+        "lighthouse": 1.1401686079218831
+       }
+      ]
+     ],
+     "fused": [
+      [
+       "0db05d2055230595:0:0:structure:1200:150",
+       0.032522
+      ],
+      [
+       "a4bfdcd8a15483a9:0:0:structure:1200:150",
+       0.032266
+      ],
+      [
+       "937b6534c654a5f1:0:0:structure:1200:150",
+       0.031754
+      ],
+      [
+       "3cd6b63dd1fcab87:0:0:structure:1200:150",
+       0.031498
+      ]
+     ],
+     "graph": [
+      [
+       "2b9cb79020426c2a:0:0:structure:1200:150",
+       0.721348,
+       {
+        "entities": [
+         "Ivo Brannagh"
+        ],
+        "paths": []
+       }
+      ]
+     ],
+     "rerank": [
+      [
+       "0db05d2055230595:0:0:structure:1200:150",
+       6.0
+      ],
+      [
+       "a4bfdcd8a15483a9:0:0:structure:1200:150",
+       5.0
+      ],
+      [
+       "3cd6b63dd1fcab87:0:0:structure:1200:150",
+       4.0
+      ],
+      [
+       "937b6534c654a5f1:0:0:structure:1200:150",
+       3.0
+      ],
+      [
+       "2b9cb79020426c2a:0:0:structure:1200:150",
+       0.0
+      ]
+     ],
+     "chunks": {
+      "0db05d2055230595:0:0:structure:1200:150": {
+       "title": "Saltmere lighthouse trial",
+       "section": "Saltmere lighthouse trial",
+       "excerpt": "# Saltmere lighthouse trial\n\nThe Saltmere lighthouse trial was coordinated by Ivo Brannagh.\nIt tested amber lamps over two winters.\n"
+      },
+      "937b6534c654a5f1:0:0:structure:1200:150": {
+       "title": "Saltmere lighthouse",
+       "section": "Saltmere lighthouse",
+       "excerpt": "# Saltmere lighthouse\n\nThe Saltmere lighthouse was built in 1891 on the north cliff.\n"
+      },
+      "a4bfdcd8a15483a9:0:0:structure:1200:150": {
+       "title": "Saltmere summer trial",
+       "section": "Saltmere summer trial",
+       "excerpt": "# Saltmere summer trial\n\nThe Saltmere summer trial is a sailing race held in July.\n"
+      },
+      "3cd6b63dd1fcab87:0:0:structure:1200:150": {
+       "title": "Trial coordination guide",
+       "section": "Trial coordination guide",
+       "excerpt": "# Trial coordination guide\n\nA person who coordinated a trial files a short report.\n"
+      },
+      "2b9cb79020426c2a:0:0:structure:1200:150": {
+       "title": "Staff register",
+       "section": "Staff register",
+       "excerpt": "# Staff register\n\nIvo Brannagh: staff number KT-2290.\n"
+      }
+     },
+     "context_dropped": []
+    }
+   }
+  },
+  {
+   "run": "graphrag_off",
+   "mode": "graphrag",
+   "graph_limit": 0,
+   "request": {
+    "question": "Which identifier is held by the person who coordinated the Saltmere lighthouse trial?",
+    "top_k": 4,
+    "candidates": 4,
+    "research": true,
+    "mode": "graphrag"
+   },
+   "status_code": 200,
+   "body": {
+    "question": "Which identifier is held by the person who coordinated the Saltmere lighthouse trial?",
+    "mode": "graphrag",
+    "answer": "The person who coordinated the Saltmere lighthouse trial is identified by the name Ivo Brannagh [1].",
+    "citations": {
+     "text": "The person who coordinated the Saltmere lighthouse trial is identified by the name Ivo Brannagh [1].",
+     "chunk_ids": [
+      "0db05d2055230595:0:0:structure:1200:150"
+     ],
+     "invalid_numbers": [],
+     "sentences": [
+      {
+       "text": "The person who coordinated the Saltmere lighthouse trial is identified by the name Ivo Brannagh [1].",
+       "cited": true
+      }
+     ],
+     "coverage": 1.0
+    },
+    "sources": [
+     {
+      "number": 1,
+      "candidate": {
+       "chunk_id": "0db05d2055230595:0:0:structure:1200:150",
+       "doc_id": "0db05d20552305959db8fffb5c133cdc59d55dbdb5fa794962fd27e5876fc82f",
+       "title": "Saltmere lighthouse trial",
+       "page": null,
+       "section_path": "Saltmere lighthouse trial",
+       "text": "# Saltmere lighthouse trial\n\nThe Saltmere lighthouse trial was coordinated by Ivo Brannagh.\nIt tested amber lamps over two winters.\n",
+       "scores": {
+        "dense": 0.7691909074783325,
+        "rank_dense": 1,
+        "bm25": 6.521223298777473,
+        "rank_bm25": 2,
+        "rrf": 0.03252247488101534,
+        "rank_rrf": 1,
+        "rerank": 6.0,
+        "rank_rerank": 1
+       }
+      }
+     },
+     {
+      "number": 2,
+      "candidate": {
+       "chunk_id": "a4bfdcd8a15483a9:0:0:structure:1200:150",
+       "doc_id": "a4bfdcd8a15483a9c578efcb6d270134bbfd8bba0653c7a814b587e42e84f22e",
+       "title": "Saltmere summer trial",
+       "page": null,
+       "section_path": "Saltmere summer trial",
+       "text": "# Saltmere summer trial\n\nThe Saltmere summer trial is a sailing race held in July.\n",
+       "scores": {
+        "dense": 0.7309401035308838,
+        "rank_dense": 3,
+        "bm25": 6.76442837424702,
+        "rank_bm25": 1,
+        "rrf": 0.032266458495966696,
+        "rank_rrf": 2,
+        "rerank": 5.0,
+        "rank_rerank": 2
+       }
+      }
+     },
+     {
+      "number": 3,
+      "candidate": {
+       "chunk_id": "3cd6b63dd1fcab87:0:0:structure:1200:150",
+       "doc_id": "3cd6b63dd1fcab87c321b525103fab1a35b644eb33f1ca4e79871f3bebf11d4f",
+       "title": "Trial coordination guide",
+       "page": null,
+       "section_path": "Trial coordination guide",
+       "text": "# Trial coordination guide\n\nA person who coordinated a trial files a short report.\n",
+       "scores": {
+        "dense": 0.640859067440033,
+        "rank_dense": 4,
+        "bm25": 5.3248041654732345,
+        "rank_bm25": 3,
+        "rrf": 0.03149801587301587,
+        "rank_rrf": 4,
+        "rerank": 4.0,
+        "rank_rerank": 3
+       }
+      }
+     },
+     {
+      "number": 4,
+      "candidate": {
+       "chunk_id": "937b6534c654a5f1:0:0:structure:1200:150",
+       "doc_id": "937b6534c654a5f1be22c53eaa102c58e783600c45b68add90175d00e02b4e42",
+       "title": "Saltmere lighthouse",
+       "page": null,
+       "section_path": "Saltmere lighthouse",
+       "text": "# Saltmere lighthouse\n\nThe Saltmere lighthouse was built in 1891 on the north cliff.\n",
+       "scores": {
+        "dense": 0.736939549446106,
+        "rank_dense": 2,
+        "bm25": 4.5606744316875325,
+        "rank_bm25": 4,
+        "rrf": 0.031754032258064516,
+        "rank_rrf": 3,
+        "rerank": 3.0,
+        "rank_rerank": 4
+       }
+      }
+     }
+    ],
+    "retrieved": [
+     {
+      "chunk_id": "0db05d2055230595:0:0:structure:1200:150",
+      "doc_id": "0db05d20552305959db8fffb5c133cdc59d55dbdb5fa794962fd27e5876fc82f",
+      "title": "Saltmere lighthouse trial",
+      "page": null,
+      "section_path": [
+       "Saltmere lighthouse trial"
+      ],
+      "text": "# Saltmere lighthouse trial\n\nThe Saltmere lighthouse trial was coordinated by Ivo Brannagh.\nIt tested amber lamps over two winters.\n",
+      "scores": {
+       "dense": 0.7691909074783325,
+       "rank_dense": 1,
+       "bm25": 6.521223298777473,
+       "rank_bm25": 2,
+       "rrf": 0.03252247488101534,
+       "rank_rrf": 1,
+       "rerank": 6.0,
+       "rank_rerank": 1
+      }
+     },
+     {
+      "chunk_id": "a4bfdcd8a15483a9:0:0:structure:1200:150",
+      "doc_id": "a4bfdcd8a15483a9c578efcb6d270134bbfd8bba0653c7a814b587e42e84f22e",
+      "title": "Saltmere summer trial",
+      "page": null,
+      "section_path": [
+       "Saltmere summer trial"
+      ],
+      "text": "# Saltmere summer trial\n\nThe Saltmere summer trial is a sailing race held in July.\n",
+      "scores": {
+       "dense": 0.7309401035308838,
+       "rank_dense": 3,
+       "bm25": 6.76442837424702,
+       "rank_bm25": 1,
+       "rrf": 0.032266458495966696,
+       "rank_rrf": 2,
+       "rerank": 5.0,
+       "rank_rerank": 2
+      }
+     },
+     {
+      "chunk_id": "3cd6b63dd1fcab87:0:0:structure:1200:150",
+      "doc_id": "3cd6b63dd1fcab87c321b525103fab1a35b644eb33f1ca4e79871f3bebf11d4f",
+      "title": "Trial coordination guide",
+      "page": null,
+      "section_path": [
+       "Trial coordination guide"
+      ],
+      "text": "# Trial coordination guide\n\nA person who coordinated a trial files a short report.\n",
+      "scores": {
+       "dense": 0.640859067440033,
+       "rank_dense": 4,
+       "bm25": 5.3248041654732345,
+       "rank_bm25": 3,
+       "rrf": 0.03149801587301587,
+       "rank_rrf": 4,
+       "rerank": 4.0,
+       "rank_rerank": 3
+      }
+     },
+     {
+      "chunk_id": "937b6534c654a5f1:0:0:structure:1200:150",
+      "doc_id": "937b6534c654a5f1be22c53eaa102c58e783600c45b68add90175d00e02b4e42",
+      "title": "Saltmere lighthouse",
+      "page": null,
+      "section_path": [
+       "Saltmere lighthouse"
+      ],
+      "text": "# Saltmere lighthouse\n\nThe Saltmere lighthouse was built in 1891 on the north cliff.\n",
+      "scores": {
+       "dense": 0.736939549446106,
+       "rank_dense": 2,
+       "bm25": 4.5606744316875325,
+       "rank_bm25": 4,
+       "rrf": 0.031754032258064516,
+       "rank_rrf": 3,
+       "rerank": 3.0,
+       "rank_rerank": 4
+      }
+     }
+    ],
+    "timings_s": {
+     "embed_query": 0.0001,
+     "dense": 0.0231,
+     "bm25": 0.0002,
+     "fuse": 0.0,
+     "graph": 0.0,
+     "rerank": 0.0001,
+     "retrieval_total": 0.0307,
+     "generation": 0.4596,
+     "total": 0.4906
+    },
+    "insufficient_evidence": false,
+    "prompt_version": "grounded-v2-citations",
+    "model": "qwen2.5:14b",
+    "trace": {
+     "dense": [
+      [
+       "0db05d2055230595:0:0:structure:1200:150",
+       0.769191
+      ],
+      [
+       "937b6534c654a5f1:0:0:structure:1200:150",
+       0.73694
+      ],
+      [
+       "a4bfdcd8a15483a9:0:0:structure:1200:150",
+       0.73094
+      ],
+      [
+       "3cd6b63dd1fcab87:0:0:structure:1200:150",
+       0.640859
+      ]
+     ],
+     "sparse": [
+      [
+       "a4bfdcd8a15483a9:0:0:structure:1200:150",
+       6.764428,
+       {
+        "is": 1.6304756022854014,
+        "held": 1.6304756022854014,
+        "the": 1.6103921387154607,
+        "saltmere": 1.11620909414634,
+        "trial": 0.776875936814416
+       }
+      ],
+      [
+       "0db05d2055230595:0:0:structure:1200:150",
+       6.521223,
+       {
+        "by": 1.4158496872332067,
+        "the": 1.3984098889472323,
+        "coordinated": 0.9837932465719591,
+        "saltmere": 1.0100799469516228,
+        "lighthouse": 1.0100799469516228,
+        "trial": 0.7030105821218289
+       }
+      ],
+      [
+       "3cd6b63dd1fcab87:0:0:structure:1200:150",
+       5.324804,
+       {
+        "person": 1.6814532513891136,
+        "who": 1.6814532513891136,
+        "coordinated": 1.1683460243407933,
+        "trial": 0.7935516383542144
+       }
+      ],
+      [
+       "937b6534c654a5f1:0:0:structure:1200:150",
+       4.560674,
+       {
+        "the": 2.2803372158437663,
+        "saltmere": 1.1401686079218831,
+        "lighthouse": 1.1401686079218831
+       }
+      ]
+     ],
+     "fused": [
+      [
+       "0db05d2055230595:0:0:structure:1200:150",
+       0.032522
+      ],
+      [
+       "a4bfdcd8a15483a9:0:0:structure:1200:150",
+       0.032266
+      ],
+      [
+       "937b6534c654a5f1:0:0:structure:1200:150",
+       0.031754
+      ],
+      [
+       "3cd6b63dd1fcab87:0:0:structure:1200:150",
+       0.031498
+      ]
+     ],
+     "graph": [],
+     "rerank": [
+      [
+       "0db05d2055230595:0:0:structure:1200:150",
+       6.0
+      ],
+      [
+       "a4bfdcd8a15483a9:0:0:structure:1200:150",
+       5.0
+      ],
+      [
+       "3cd6b63dd1fcab87:0:0:structure:1200:150",
+       4.0
+      ],
+      [
+       "937b6534c654a5f1:0:0:structure:1200:150",
+       3.0
+      ]
+     ],
+     "chunks": {
+      "0db05d2055230595:0:0:structure:1200:150": {
+       "title": "Saltmere lighthouse trial",
+       "section": "Saltmere lighthouse trial",
+       "excerpt": "# Saltmere lighthouse trial\n\nThe Saltmere lighthouse trial was coordinated by Ivo Brannagh.\nIt tested amber lamps over two winters.\n"
+      },
+      "937b6534c654a5f1:0:0:structure:1200:150": {
+       "title": "Saltmere lighthouse",
+       "section": "Saltmere lighthouse",
+       "excerpt": "# Saltmere lighthouse\n\nThe Saltmere lighthouse was built in 1891 on the north cliff.\n"
+      },
+      "a4bfdcd8a15483a9:0:0:structure:1200:150": {
+       "title": "Saltmere summer trial",
+       "section": "Saltmere summer trial",
+       "excerpt": "# Saltmere summer trial\n\nThe Saltmere summer trial is a sailing race held in July.\n"
+      },
+      "3cd6b63dd1fcab87:0:0:structure:1200:150": {
+       "title": "Trial coordination guide",
+       "section": "Trial coordination guide",
+       "excerpt": "# Trial coordination guide\n\nA person who coordinated a trial files a short report.\n"
+      }
+     },
+     "context_dropped": []
+    }
+   }
+  }
+ ]
+}

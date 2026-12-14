@@ -1,0 +1,92 @@
+/*
+  Orb layer for the workspace. Loaded after style.css.
+  Each pipeline step has its own colour, the same one the orb's dots take on (js/orb.mjs TINT).
+*/
+:root {
+  --paper: #05070d;
+  --surface: #0d111b;
+  --rule: rgba(190, 205, 255, 0.13);
+  --rule-soft: rgba(190, 205, 255, 0.07);
+  --step-idle: #d6dce8;
+  --step-reading: #8eb0ff;
+  --step-embedding: #aa96ff;
+  --step-searching: #68dcc8;
+  --step-ranking: #f6c468;
+  --step-composing: #f0ece4;
+  --step-verifying: #f6c468;
+  --step-done: #86e2a0;
+  --step-failed: #ff8a7a;
+}
+
+::selection { background: rgba(142, 176, 255, 0.35); color: var(--ink); }
+textarea, input { caret-color: var(--step-searching); }
+.conversation { scrollbar-color: rgba(190, 205, 255, 0.22) transparent; }
+
+canvas.orb-hero, canvas.orb-dot, canvas.orb-mini { display: block; }
+
+/* Empty conversation: the orb is the invitation to ask. */
+.chat-empty {
+  margin-top: 8vh;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.chat-empty canvas.orb-hero {
+  width: min(280px, 60vw);
+  aspect-ratio: 1;
+}
+
+/* Step line above each answer: small orb, then what it is doing. */
+.orb-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -4px 0 12px -6px;
+  color: var(--step-idle);
+  font-size: 14px;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.4s var(--ease-out);
+}
+.orb-status canvas.orb-dot { width: 48px; height: 48px; flex: none; }
+.orb-status[data-state="reading"] { color: var(--step-reading); }
+.orb-status[data-state="embedding"] { color: var(--step-embedding); }
+.orb-status[data-state="searching"] { color: var(--step-searching); }
+.orb-status[data-state="ranking"] { color: var(--step-ranking); }
+.orb-status[data-state="composing"] { color: var(--step-composing); }
+.orb-status[data-state="verifying"] { color: var(--step-verifying); }
+.orb-status[data-state="done"] { color: var(--step-done); }
+.orb-status[data-state="failed"] { color: var(--step-failed); }
+
+/* Upload cards: the orb sits left of the file name and shows read, index, done or failed. */
+.upload-card {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  column-gap: 10px;
+  align-items: center;
+}
+.upload-card > :not(.orb-status) { grid-column: 2; }
+.upload-card .orb-status { grid-row: 1 / span 3; margin: 0; align-self: start; }
+.upload-card .orb-status canvas.orb-dot { width: 32px; height: 32px; }
+
+/* Floating assistant: its mark is a live orb. */
+.assistant-toggle { background: var(--surface); color: var(--ink); border: 1px solid var(--rule); padding-left: 10px; }
+.assistant-toggle canvas.orb-mini { width: 30px; height: 30px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-status { transition: none; }
+}
+
+/* Panels take the blue-black of the orb world instead of neutral grey. */
+.panel { background: rgba(13, 17, 27, 0.92); border-color: var(--rule-soft); }
+.graph-detail, dialog, .assistant-panel { background: #0d111b; }
+
+/* Header mark and assistant face. */
+.brand { display: inline-flex; align-items: center; gap: 8px; }
+.brand-orb { width: 30px; height: 30px; display: block; }
+.assistant-bot { width: 44px; height: 44px; flex: none; display: block; }
+.assistant-toggle .fx-ring { width: 30px; height: 30px; }
+.assistant-form { border-radius: var(--radius-s); overflow: hidden; }
+.composer-field { display: block; border-radius: var(--radius-s); }
+.composer-field textarea { display: block; }
+.assistant-bot { width: 52px; height: 52px; margin: -6px 0; }

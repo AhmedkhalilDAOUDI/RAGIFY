@@ -26,8 +26,8 @@ test('French strings and known API details switch with the language', () => {
   try {
     setLang('fr');
     assert.equal(t('graph.askAbout', { name: 'Neo4j' }), 'Poser une question sur Neo4j');
-    assert.equal(mapApiError(401, 'Invalid credentials.').message, 'Identifiants incorrects.');
-    assert.equal(mapApiError(401, 'Unrecognized server detail.').message, t('api.expired'));
+    assert.equal(mapApiError(429, 'Rate limit exceeded.').message, t('api.rateExceeded'));
+    assert.equal(mapApiError(413, 'Unrecognized server detail.').message, t('api.tooLarge'));
   } finally {
     setLang('en');
     if (previous === undefined) delete globalThis.document;
@@ -36,7 +36,7 @@ test('French strings and known API details switch with the language', () => {
 });
 
 test('workspace markup and script translation keys exist in both languages', () => {
-  const files = ['index.html', 'js/main.mjs', 'js/graph.mjs', 'js/research.mjs', 'js/api.mjs'];
+  const files = ['js/graph.mjs', 'js/research.mjs', 'js/api.mjs'];
   for (const file of files) {
     const source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     const keys = [
@@ -83,8 +83,8 @@ test('citation tokenizer preserves text and expands the supported markers', () =
   assert.deepEqual(tokenizeCitations('[1-999999]')[0].numbers, []);
 });
 
-test('API errors map authentication, authorization, conflict, upload, rate and service responses', async () => {
-  const details = new Map([[401, 'Invalid credentials.'], [403, 'Registration disabled.'], [409, 'Graph index missing.'], [413, 'Too big.'], [429, 'Rate limit exceeded.'], [503, 'secret internal error']]);
+test('API errors map conflict, upload, rate and service responses', async () => {
+  const details = new Map([[403, 'Forbidden.'], [409, 'Graph index missing.'], [413, 'Too big.'], [429, 'Rate limit exceeded.'], [503, 'secret internal error']]);
   for (const [status, detail] of details) {
     await assert.rejects(apiRequest('/api/query', {
       fetchImpl: async () => new Response(JSON.stringify({ detail }), {
@@ -97,15 +97,15 @@ test('API errors map authentication, authorization, conflict, upload, rate and s
   assert.match(mapApiError(409).message, /Hybrid/);
 });
 
-test('API client sends JSON or multipart to same-origin paths without leaking token into URL', async () => {
+test('API client sends JSON or multipart to same-origin paths with no credentials', async () => {
   const calls = [];
   const fetchImpl = async (...args) => {
     calls.push(args);
     return new Response('{"ok":true}', { headers: { 'Content-Type': 'application/json' } });
   };
-  assert.deepEqual(await apiRequest('/api/auth/me', { token: 'abc', fetchImpl }), { ok: true });
-  assert.equal(calls[0][0], '/api/auth/me');
-  assert.equal(calls[0][1].headers.Authorization, 'Bearer abc');
+  assert.deepEqual(await apiRequest('/api/documents', { fetchImpl }), { ok: true });
+  assert.equal(calls[0][0], '/api/documents');
+  assert.equal(calls[0][1].headers.Authorization, undefined);
   const form = new FormData();
   form.append('file', new Blob(['x']), 'a.txt');
   await apiRequest('/api/documents', { method: 'POST', body: form, fetchImpl });

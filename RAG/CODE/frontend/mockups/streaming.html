@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Answer streaming: two options</title><link rel="stylesheet" href="./mock.css">
+<style>
+  :root { --ground:#0a0b0e; --ink:#f2f4f7; --muted:#9aa3ab; background:#0a0b0e; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
+  body { padding:24px; } .grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; max-width:1100px; margin:0 auto; }
+  figcaption { display:flex; justify-content:space-between; font-weight:750; margin-bottom:8px; } figcaption span { color:var(--muted); font-weight:500; }
+  .top { max-width:1100px; margin:0 auto 14px; } .top button { padding:8px 18px; border:0; border-radius:999px; background:#e9edf6; color:#0a0b0e; font:750 14px inherit; }
+  .screen { padding:22px; border:1px solid var(--rule); border-radius:20px; min-height:380px; }
+  .q { margin:0 0 14px; font-size:19px; }
+  .row { display:flex; gap:12px; align-items:flex-start; }
+  .row canvas { flex:none; width:44px; height:44px; filter:saturate(0) brightness(1.35); transition: width .5s, height .5s; }
+  .big { display:grid; justify-items:center; } .big canvas { width:170px; height:170px; filter:saturate(0) brightness(1.35); } .big p { color:#7fd6ff; font-size:14px; font-weight:650; }
+  .ans { font-family: "Iowan Old Style", Charter, Georgia, serif; font-size:17px; line-height:1.7; color:#e6e9ee; }
+  .cite { background:rgba(127,214,255,.15); color:#7fd6ff; }
+  .fade { animation: fade .6s ease both; } @keyframes fade { from { opacity:0; transform:translateY(6px) } }
+  .note { max-width:1100px; margin:16px auto 0; color:var(--muted); font-size:13px; }
+</style></head><body>
+<div class="top"><button id="play">Play both</button></div>
+<div class="grid">
+  <figure style="margin:0"><figcaption>1. Word by word <span>· text as it is written</span></figcaption><div class="screen"><p class="q">Which supplier shipped late in Q3, and why?</p><div id="s1"></div></div></figure>
+  <figure style="margin:0"><figcaption>2. All at once <span>· answer appears when checked</span></figcaption><div class="screen"><p class="q">Which supplier shipped late in Q3, and why?</p><div id="s2"></div></div></figure>
+</div>
+<p class="note">Sample timing (about 6 s). With word by word, a failed citation check makes RAGIFY retry, so the text can clear and restart; with all at once the retry is invisible.</p>
+<script type="module">
+  import { createOrb } from '../js/orb.mjs';
+  const TEXT = 'Supplier B shipped late in Q3: two of its September deliveries arrived nine days after the agreed date [1]. The delay followed a strike at the Antwerp port [2], and the contract allows a 5% penalty for delays over seven days [3].';
+  const html = s => s.replace(/\[(\d)\]/g, '<span class="cite">$1</span>');
+  let timers = [];
+  function play() {
+    timers.forEach(clearTimeout); timers = [];
+    const s1 = document.getElementById('s1'), s2 = document.getElementById('s2');
+    for (const s of [s1, s2]) s.innerHTML = '<div class="big"><canvas data-dots="260"></canvas><p>Searching your documents</p></div>';
+    const o1 = createOrb(s1.querySelector('canvas'), { state: 'searching', dots: 260 });
+    const o2 = createOrb(s2.querySelector('canvas'), { state: 'searching', dots: 260 });
+    const at = (ms, f) => timers.push(setTimeout(f, ms));
+    at(1300, () => { o1.setState('ranking'); o2.setState('ranking'); s1.querySelector('p').textContent = s2.querySelector('p').textContent = 'Ranking the best passages'; });
+    at(2300, () => {
+      o1.destroy?.(); s1.innerHTML = '<div class="row"><canvas></canvas><p class="ans"></p></div>';
+      const mini = createOrb(s1.querySelector('canvas'), { state: 'composing', dots: 70 });
+      const words = TEXT.split(' '); let i = 0;
+      const tick = () => { i++; s1.querySelector('.ans').innerHTML = html(words.slice(0, i).join(' ')); if (i < words.length) timers.push(setTimeout(tick, 90)); else { mini.setState('done'); } };
+      tick();
+      o2.setState('composing'); s2.querySelector('p').textContent = 'Writing and checking the answer';
+    });
+    at(6200, () => { o2.destroy?.(); s2.innerHTML = `<div class="row fade"><canvas></canvas><p class="ans">${html(TEXT)}</p></div>`; createOrb(s2.querySelector('canvas'), { state: 'done', dots: 70 }); });
+  }
+  document.getElementById('play').onclick = play; play();
+</script></body></html>

@@ -114,9 +114,14 @@ docker compose --env-file .env -f RAG/CODE/configs/docker-compose.yml up -d
 RAG/CODE/scripts/serve.sh       # http://127.0.0.1:8000
 ```
 
-Self-registration is off by default. Set `RAGIFY_ALLOW_REGISTRATION=true` in `.env` to create accounts from the
-sign-in dialog. Other settings (session length, upload size, rate limits, allowed origins) are read from
-`RAGIFY_*` variables in `RAG/CODE/backend/api/settings.py`.
+There are no accounts: everyone who opens the app shares one workspace, so run it locally or behind your own
+access control. Upload size, document count, rate limits and allowed origins are read from `RAGIFY_*` variables
+in `RAG/CODE/backend/api/settings.py`.
+
+## Run locally with Docker
+
+For first-time setup, copy `.env.example` to `.env` in the repository root. Fill in the NVIDIA API key and model settings, and set `NEO4J_PASSWORD` to a password of at least eight characters.
+Run `docker compose up --build -d --wait`, then open <http://127.0.0.1:8000>. Use `docker compose down` to stop the stack. Neo4j data persists in a named volume.
 
 ## Tests
 
@@ -124,6 +129,10 @@ sign-in dialog. Other settings (session length, upload size, rate limits, allowe
 RAG/CODE/scripts/test.sh                      # Python suite; Neo4j tests run when NEO4J_* is set
 node --test RAG/CODE/frontend/tests/          # frontend logic
 ```
+
+## Continuous integration
+
+Every push and pull request runs the Python suite both offline from Neo4j and against a fresh Neo4j instance, runs the frontend tests on Node LTS, builds the Docker image, and scans the full Git history with Gitleaks.
 
 ## Data
 
@@ -134,3 +143,7 @@ Datasets are not included. MultiHop-RAG (ODC-BY) is downloaded separately; see `
 - [Academic report (English)](docs/reports/Final_Report_EN.pdf)
 - [Rapport académique (français)](docs/reports/Final_Report_FR.pdf)
 - [Engineering walkthrough: from CRAG to clause provenance](docs/reports/RAGIFY_From_CRAG_to_Clause_Provenance.pdf)
+
+## Deploy
+
+Build with `docker build -f RAG/CODE/Dockerfile .` and deploy the `render.yaml` web service on Render. Set the listed unsynced environment variables in Render, using an AuraDB `neo4j+s://` URI. Registration stays disabled; create an account with `python -m backend.manage create-user` from `/app` in the running service. The web app and `/api` share one origin. This live prototype is separate from the PFE evaluation.

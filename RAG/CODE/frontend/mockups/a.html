@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mockup A: one living orb</title>
+  <link rel="stylesheet" href="./mock.css"><link rel="stylesheet" href="../css/fx.css">
+  <style>
+    .face { display: grid; justify-items: center; margin: 6px 0 4px; }
+    .face canvas { width: 300px; height: 300px; }
+    .face .step { margin-top: -18px; color: var(--teal); }
+    .done { display: flex; align-items: center; gap: 10px; color: var(--green); }
+    .done canvas { width: 36px; height: 36px; }
+  </style>
+  <script>
+    // Palette preview: ?p=warm or ?p=silver recolours this mockup (orbs via a canvas filter).
+    const P = { warm: ['#0d0a08', '#f4ece2', '#b5a898', '#f6c468', '#ff9a6a', 'hue-rotate(-140deg) saturate(1.3)', 'rgba(246,196,104,.16)', '#2a1a0c'],
+                silver: ['#0a0b0e', '#f2f4f7', '#9a9fab', '#7fd6ff', '#c9ced8', 'saturate(0) brightness(1.35)', 'rgba(127,214,255,.15)', '#1a1d24'] }[new URLSearchParams(location.search).get('p')];
+    if (P) document.documentElement.style.cssText = `--ground:${P[0]};--ink:${P[1]};--muted:${P[2]};--teal:${P[3]};--green:${P[4]};background:radial-gradient(1200px 700px at 50% -10%, ${P[7]} 0%, transparent 60%), ${P[0]}`,
+      document.head.insertAdjacentHTML('beforeend', `<style>canvas{filter:${P[5]}} .cite{background:${P[6]}} .field{background:${P[0]}ee} .pop{background:${P[7]}}</style>`);
+  </script>
+</head>
+<body>
+  <header class="bar">
+    <div class="brand"><canvas data-orb="brand" data-dots="70"></canvas>RAGIFY</div>
+    <div class="tabs"><button aria-selected="true">Ask</button><button>Knowledge graph</button></div>
+    <div class="end"><span class="chip">Documents <b>3</b></span><span class="chip">EN</span></div>
+  </header>
+  <main class="thread">
+    <p class="q">Which supplier shipped late in Q3, and why?</p>
+    <p class="step done"><canvas data-orb="done" data-dots="70"></canvas>Answer ready, with sources</p>
+    <p class="a" style="margin-top:10px">Supplier B shipped late in Q3: two of its September deliveries arrived nine days after the agreed date <span class="cite">1</span>. The delay followed a strike at the Antwerp port <span class="cite open">2<span class="pop"><b class="pt">Q3 operations report</b><small>Page 4 · Logistics</small><span class="pb">In September, <mark>shipments from Supplier B were held for nine days by the strike at the Antwerp port</mark>, delaying two scheduled deliveries.</span></span></span>, and the contract allows a 5% penalty for delays over seven days <span class="cite">3</span>.</p>
+    <p class="q" style="margin-top:44px">What does the contract say about repeated delays?</p>
+    <div class="face">
+      <canvas data-orb="searching" data-dots="380"></canvas>
+      <p class="step">Searching your documents</p>
+    </div>
+  </main>
+  <form class="composer">
+    <div class="field" data-beam="on" style="border-radius:22px"><span>Ask about your documents</span><button class="send" type="button"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div>
+    <div class="controls"><span class="chip">GraphRAG ▾</span><span class="chip">8 sources</span><span class="chip">Research mode</span></div>
+  </form>
+  <span class="label">A · One living orb</span>
+  <script type="module">import { mountOrbs } from '../js/orb.mjs'; mountOrbs(document);</script>
+</body>
+</html>

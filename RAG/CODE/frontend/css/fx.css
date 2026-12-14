@@ -1,0 +1,90 @@
+/*
+  Effects shared by the home page and the workspace. Each one marks a job:
+  beam = work in progress, metal = the main way in, glow = the assistant is thinking,
+  ring = the assistant button is busy, goo = which view is open.
+*/
+@property --fx-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --fx-x { syntax: '<percentage>'; inherits: false; initial-value: 50%; }
+
+:root {
+  --beam-a: #68dcc8;
+  --beam-b: #8eb0ff;
+  --beam-c: #aa96ff;
+  --beam-d: #f6c468;
+}
+
+/* Border beam: a band of light travels round the element while [data-beam="on"]. */
+[data-beam] { position: relative; isolation: isolate; }
+[data-beam]::before {
+  content: ""; position: absolute; inset: -2px; z-index: 2; pointer-events: none;
+  border-radius: inherit; padding: 2px;
+  background: conic-gradient(from var(--fx-angle), transparent 0 62%, var(--beam-a) 72%, var(--beam-b) 82%, var(--beam-c) 90%, var(--beam-d) 96%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0; transition: opacity 0.35s ease;
+  animation: fx-spin 2.6s linear infinite paused;
+}
+[data-beam]::after { /* soft light the beam throws on the surface below it */
+  content: ""; position: absolute; inset: -6px; z-index: -1; pointer-events: none; border-radius: inherit;
+  background: conic-gradient(from var(--fx-angle), transparent 0 70%, rgba(104, 220, 200, 0.22) 82%, rgba(170, 150, 255, 0.22) 92%, transparent 100%);
+  filter: blur(12px); opacity: 0; transition: opacity 0.35s ease;
+  animation: fx-spin 2.6s linear infinite paused;
+}
+[data-beam="on"]::before, [data-beam="on"]::after { opacity: 1; animation-play-state: running; }
+@keyframes fx-spin { to { --fx-angle: 360deg; } }
+
+/* Liquid metal: a slowly turning chrome rim on the primary call to action. */
+.metal {
+  position: relative; isolation: isolate;
+  background: linear-gradient(180deg, #f4f6fb, #c9cfdb) !important; color: #05070d !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.metal::before {
+  content: ""; position: absolute; inset: -3px; border-radius: inherit; padding: 3px; pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  background: conic-gradient(from var(--fx-angle), #5d6372, #f7f9ff 10%, #8a90a0 22%, #e5e9f2 36%, #4a4f5c 50%, #dfe4ee 64%, #7d8494 78%, #fbfcff 90%, #5d6372);
+  animation: fx-spin 7s linear infinite;
+}
+.metal:hover::before { animation-duration: 2.2s; }
+
+/* Processing glow: colour rises from the bottom edge and sweeps side to side while [data-glow="on"]. */
+[data-glow] { position: relative; isolation: isolate; }
+[data-glow]::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 70%; pointer-events: none; z-index: -1;
+  border-radius: inherit;
+  background:
+    radial-gradient(60% 90% at var(--fx-x) 120%, rgba(104, 220, 200, 0.55), transparent 70%),
+    radial-gradient(45% 80% at calc(100% - var(--fx-x)) 125%, rgba(170, 150, 255, 0.5), transparent 70%);
+  opacity: 0; transition: opacity 0.4s ease;
+  animation: fx-sweep 2.4s ease-in-out infinite alternate paused;
+}
+[data-glow="on"]::after { opacity: 1; animation-play-state: running; }
+@keyframes fx-sweep { from { --fx-x: 15%; } to { --fx-x: 85%; } }
+
+/* Ring: a spectrum ring with a running highlight around the assistant button's orb while busy. */
+.fx-ring { position: relative; display: grid; place-items: center; }
+.fx-ring::after {
+  content: ""; position: absolute; inset: -4px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from var(--fx-angle), rgba(104, 220, 200, 0.1), #68dcc8, #8eb0ff, #aa96ff, #f6c468, rgba(104, 220, 200, 0.1));
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  opacity: 0; transition: opacity 0.3s ease;
+  animation: fx-spin 1.2s linear infinite paused;
+}
+[data-busy="true"] .fx-ring::after { opacity: 1; animation-play-state: running; }
+
+/* Goo: the selected-view pill is liquid; it melts out of one tab and into the other. */
+.goo { position: relative; isolation: isolate; }
+.goo-layer { position: absolute; inset: 0; z-index: -1; filter: url(#fx-goo); pointer-events: none; }
+.goo-blob { position: absolute; top: 3px; bottom: 3px; border-radius: 999px; background: #e9edf6; transition: left 0.5s cubic-bezier(0.5, 0, 0.2, 1.25), width 0.5s cubic-bezier(0.5, 0, 0.2, 1.25), transform 0.5s cubic-bezier(0.5, 0, 0.2, 1.25); }
+.goo-blob.trail { transition-duration: 0.75s; transform: scaleY(0.7); }
+.goo button { position: relative; background: none !important; box-shadow: none !important; }
+.goo button[aria-selected="true"] { color: #05070d !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-beam]::before, [data-beam]::after, .metal::before, [data-glow]::after, .fx-ring::after { animation: none; }
+  .goo-blob { transition: none; }
+}

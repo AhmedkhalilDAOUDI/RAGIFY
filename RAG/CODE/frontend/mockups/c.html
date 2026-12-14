@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mockup C: orb + bot</title>
+  <link rel="stylesheet" href="./mock.css"><link rel="stylesheet" href="../css/fx.css">
+  <style>
+    .msg { display: grid; grid-template-columns: 72px 1fr; gap: 16px; align-items: start; }
+    .msg > canvas { width: 72px; height: 72px; margin-top: -4px; }
+    .steps { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .steps span { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border: 1px solid var(--rule); border-radius: 999px; font: 600 12.5px system-ui; color: var(--muted); }
+    .steps span.on { color: var(--teal); border-color: rgba(104, 220, 200, .45); }
+    .steps span.ok { color: var(--green); }
+    .steps canvas { width: 24px; height: 24px; }
+    .user { text-align: right; } .user .q { display: inline-block; padding: 10px 16px; border-radius: 18px 18px 4px 18px; background: rgba(142, 176, 255, .14); font-size: 17px; }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <div class="brand"><canvas data-orb="brand" data-dots="70"></canvas>RAGIFY</div>
+    <div class="tabs"><button aria-selected="true">Ask</button><button>Knowledge graph</button></div>
+    <div class="end"><span class="chip">Documents <b>3</b></span><span class="chip">EN</span></div>
+  </header>
+  <main class="thread">
+    <div class="user"><p class="q">Which supplier shipped late in Q3, and why?</p></div>
+    <div class="msg">
+      <canvas data-bot="default"></canvas>
+      <div>
+        <div class="steps"><span class="ok"><canvas data-orb="done" data-dots="40"></canvas>Searched</span><span class="ok"><canvas data-orb="done" data-dots="40"></canvas>Ranked</span><span class="ok"><canvas data-orb="done" data-dots="40"></canvas>Written</span></div>
+        <p class="a">Supplier B shipped late in Q3: two of its September deliveries arrived nine days after the agreed date <span class="cite">1</span>. The delay followed a strike at the Antwerp port <span class="cite open">2<span class="pop"><b class="pt">Q3 operations report</b><small>Page 4 · Logistics</small><span class="pb">In September, <mark>shipments from Supplier B were held for nine days by the strike at the Antwerp port</mark>, delaying two scheduled deliveries.</span></span></span>, and the contract allows a 5% penalty for delays over seven days <span class="cite">3</span>.</p>
+      </div>
+    </div>
+    <div class="user" style="margin-top:30px"><p class="q">What does the contract say about repeated delays?</p></div>
+    <div class="msg">
+      <canvas data-bot="working"></canvas>
+      <div>
+        <div class="steps"><span class="on"><canvas data-orb="searching" data-dots="40"></canvas>Searching</span><span><canvas data-orb="idle" data-dots="40"></canvas>Ranking</span><span><canvas data-orb="idle" data-dots="40"></canvas>Writing</span></div>
+        <p class="a" style="color:var(--muted)">Looking through your 3 documents…</p>
+      </div>
+    </div>
+  </main>
+  <form class="composer">
+    <div class="field" data-beam="on" style="border-radius:22px"><span>Ask about your documents</span><button class="send" type="button"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div>
+    <div class="controls"><span class="chip">GraphRAG ▾</span><span class="chip">8 sources</span><span class="chip">Research mode</span></div>
+  </form>
+  <span class="label">C · Orb + bot</span>
+  <script type="module">
+    import { mountOrbs } from '../js/orb.mjs';
+    import { createBot } from '../js/fx.mjs';
+    mountOrbs(document);
+    document.querySelectorAll('canvas[data-bot]').forEach(c => createBot(c, { state: c.dataset.bot }));
+  </script>
+</body>
+</html>

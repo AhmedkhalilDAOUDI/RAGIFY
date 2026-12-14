@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Error states: two options</title><link rel="stylesheet" href="./mock.css">
+<style>
+  :root { --ground:#0a0b0e; --ink:#f2f4f7; --muted:#9aa3ab; background:#0a0b0e; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
+  body { padding: 24px; max-width: 1100px; margin: 0 auto; }
+  .head { display:grid; grid-template-columns:1fr 1fr; gap:20px; font-weight:750; } .head span { color: var(--muted); font-weight:500; }
+  h2 { font-size: 15px; color: var(--muted); margin: 26px 0 8px; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .screen { padding: 18px 22px; border: 1px solid var(--rule); border-radius: 18px; min-height: 230px; }
+  .q { margin: 0 0 12px; font-size: 18px; }
+  .fail { display:grid; justify-items:center; text-align:center; gap:6px; }
+  .fail canvas { width: 110px; height: 110px; } .fail p { max-width: 40ch; color: #d4d8df; font-size: 14.5px; }
+  .fail button { margin-top: 6px; padding: 8px 16px; border-radius: 999px; border: 0; background: #e9edf6; color: #0a0b0e; font: 700 13.5px inherit; }
+  .note-inline { display:flex; gap:8px; align-items:flex-start; color: #b9bec8; font-size: 14px; }
+  .note-inline svg { flex: none; width: 18px; height: 18px; fill: none; stroke: #e8a59a; stroke-width: 2; stroke-linecap: round; margin-top: 2px; }
+  .note-inline a { color: #7fd6ff; margin-left: 4px; }
+</style></head><body>
+<div class="head"><p>A. Orb dims + plain message <span>· with one action button</span></p><p>B. Inline note only <span>· the orb just stops</span></p></div>
+<h2>The model is busy</h2><div class="pair">
+<div class="screen"><p class="q">What does the contract say about repeated delays?</p><div class="fail"><canvas data-orb="failed" data-dots="160"></canvas><p>The answer service is busy right now. Your question is kept; try again in a minute.</p><button>Try again</button></div></div>
+<div class="screen"><p class="q">What does the contract say about repeated delays?</p><p class="note-inline"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>The answer service is busy right now. Your question is kept; try again in a minute. <a href="#">Try again</a></p></div></div><h2>No passage answers it</h2><div class="pair">
+<div class="screen"><p class="q">Who is the CEO of Supplier B?</p><div class="fail"><canvas data-orb="failed" data-dots="160"></canvas><p>None of your 3 documents says who leads Supplier B, so RAGIFY won't guess. Add a document that covers it, or rephrase.</p><button>Add documents</button></div></div>
+<div class="screen"><p class="q">Who is the CEO of Supplier B?</p><p class="note-inline"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>None of your 3 documents says who leads Supplier B, so RAGIFY won't guess. Add a document that covers it, or rephrase. <a href="#">Add documents</a></p></div></div><h2>Upload rejected</h2><div class="pair">
+<div class="screen"><p class="q">Dropped: budget-2026.xlsx</p><div class="fail"><canvas data-orb="failed" data-dots="160"></canvas><p>Excel files can't be read yet. Use PDF, DOCX, MD or TXT, up to 25 MB each.</p><button>Choose another file</button></div></div>
+<div class="screen"><p class="q">Dropped: budget-2026.xlsx</p><p class="note-inline"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>Excel files can't be read yet. Use PDF, DOCX, MD or TXT, up to 25 MB each. <a href="#">Choose another file</a></p></div></div>
+<script type="module">import { mountOrbs } from '../js/orb.mjs'; mountOrbs(document);</script></body></html>

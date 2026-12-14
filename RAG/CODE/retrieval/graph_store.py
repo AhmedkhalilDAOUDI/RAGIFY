@@ -88,10 +88,10 @@ class Neo4jGraph:
         stats = self.stats(owner)
         rows = self.s._run(
             f"MATCH (e:{self.entity_label} {{owner: $o}}) "
-            f"OPTIONAL MATCH (c:{self.s.chunk} {{owner: $o}})-[:MENTIONS]->(e) "
-            f"WITH e, count(DISTINCT c) AS mentions "
+            f"OPTIONAL MATCH (d:{self.s.doc} {{owner: $o}})-[:HAS_CHUNK]->(c:{self.s.chunk} {{owner: $o}})-[:MENTIONS]->(e) "
+            f"WITH e, count(DISTINCT c) AS mentions, collect(DISTINCT d.doc_id) AS docs "
             f"OPTIONAL MATCH (e)-[r:RELATED {{owner: $o}}]-(n:{self.entity_label} {{owner: $o}}) "
-            f"RETURN e.ekey AS id, e.name AS name, e.type AS type, mentions, "
+            f"RETURN e.ekey AS id, e.name AS name, e.type AS type, mentions, docs, "
             f"mentions + count(DISTINCT r) AS degree "
             f"ORDER BY degree DESC, id LIMIT $limit", o=owner, limit=limit)
         nodes = [dict(row) for row in rows]
