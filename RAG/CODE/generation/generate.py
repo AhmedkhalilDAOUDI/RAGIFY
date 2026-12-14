@@ -1,6 +1,7 @@
 """Grounded NIM generation, with source and token accounting."""
 
 from dataclasses import dataclass
+import re
 import time
 from typing import Iterator
 
@@ -56,6 +57,43 @@ def _empty(context: ContextResult, model: str | None) -> AnswerResult:
     return _result(f"{INSUFFICIENT_EVIDENCE} Relevant source material is missing.", context, {}, 0.0, model)
 
 
+_COMMON = {"about", "after", "before", "could", "does", "every", "from", "have", "into", "only",
+           "project", "source", "that", "their", "there", "these", "those", "under", "used", "uses",
+           "were", "what", "when", "where", "which", "with", "would"}
+
+
+def _terms(text: str) -> set[str]:
+    return {word for word in re.findall(r"\w+", text.casefold()) if len(word) >= 4 and word not in _COMMON}
+
+
+def _needs_citation_retry(result: AnswerResult) -> bool:
+    """Request correction for a visibly uncited sentence or a likely uncited source contribution, never add a citation."""
+    if not result.text.strip() or result.text.lstrip().casefold().startswith(INSUFFICIENT_EVIDENCE.casefold()):
+        return False
+    if any(not sentence.cited for sentence in result.citations.sentences):
+        return True
+    if len(result.sources) < 2:
+        return False
+    cited = set(result.citations.chunk_ids)
+    response = _terms(result.text)
+    source_terms = [_terms(source.candidate.text) for source in result.sources]
+    for index, source in enumerate(result.sources):
+        if source.candidate.chunk_id in cited:
+            continue
+        other = set().union(*(terms for i, terms in enumerate(source_terms) if i != index))
+        if len((source_terms[index] - other) & response) >= 2:
+            return True
+    return False
+
+
+def _correction_messages(messages: list[dict[str, str]], text: str) -> list[dict[str, str]]:
+    return [*messages, {"role": "assistant", "content": text}, {"role": "user", "content":
+        "Check every factual step against the numbered sources. Keep only supported claims. "
+        "If one sentence joins facts from separate sources, cite each contributing source with adjacent [1][2]. "
+        "Never add a citation to a source that does not support that step. "
+        "If a required step is unsupported, answer INSUFFICIENT_EVIDENCE. Return only the revised answer."}]
+
+
 def answer(question: str, candidates: list, client: object, settings: GenerationSettings) -> AnswerResult:
     start = time.monotonic()
     context = build_context(candidates, settings.context_token_budget)
@@ -68,7 +106,20 @@ def answer(question: str, candidates: list, client: object, settings: Generation
             result = client.chat(messages, model=model, max_tokens=max_tokens)
             usage = dict(result.usage)
             usage["reasoning_tokens"] = result.reasoning_tokens
-            return _result(result.text, context, usage, time.monotonic() - start, model)
+            initial = _result(result.text, context, usage, time.monotonic() - start, model)
+            if not _needs_citation_retry(initial):
+                return initial
+            try:
+                revised = client.chat(_correction_messages(messages, initial.text), model=model,
+                                      max_tokens=settings.retry_max_tokens)
+            except NimResponseError as exc:
+                return _result(initial.text, context, {**usage, "citation_retry_error": type(exc).__name__},
+                               time.monotonic() - start, model)
+            if not revised.text.strip():
+                return _result(initial.text, context, {**usage, "citation_retry_error": "empty_response"},
+                               time.monotonic() - start, model)
+            return _result(revised.text, context, {**revised.usage, "reasoning_tokens": revised.reasoning_tokens,
+                                                  "citation_retry": True}, time.monotonic() - start, model)
         except NimTokenBudgetError:
             continue
     return _result(f"{INSUFFICIENT_EVIDENCE} The model's answer exceeded the token budget.", context, {"error": "token_budget"},
@@ -94,7 +145,32 @@ def answer_stream(question: str, candidates: list, client: object, settings: Gen
             usage = dict(metadata.usage) if metadata else {}
             details = usage.get("completion_tokens_details") or {}
             usage["reasoning_tokens"] = details.get("reasoning_tokens", 0)
-            yield _result("".join(deltas), context, usage, time.monotonic() - start, model)
+            initial = _result("".join(deltas), context, usage, time.monotonic() - start, model)
+            if _needs_citation_retry(initial):
+                yield StreamReset("citation_retry")
+                revised: list[str] = []
+                try:
+                    for delta in client.chat_stream(_correction_messages(messages, initial.text), model=model,
+                                                    max_tokens=settings.retry_max_tokens):
+                        revised.append(delta)
+                        yield delta
+                    if not "".join(revised).strip():
+                        yield _result(initial.text, context, {**usage, "citation_retry_error": "empty_response"},
+                                      time.monotonic() - start, model)
+                        return
+                    metadata = client.last_metadata
+                    retry_usage = dict(metadata.usage) if metadata else {}
+                    retry_details = retry_usage.get("completion_tokens_details") or {}
+                    retry_usage["reasoning_tokens"] = retry_details.get("reasoning_tokens", 0)
+                    retry_usage["citation_retry"] = True
+                    yield _result("".join(revised), context, retry_usage, time.monotonic() - start, model)
+                except NimResponseError as exc:
+                    if revised:
+                        yield StreamReset("citation_retry_error")
+                    yield _result(initial.text, context, {**usage, "citation_retry_error": type(exc).__name__},
+                                  time.monotonic() - start, model)
+                return
+            yield initial
             return
         except NimTokenBudgetError:
             reason = "token_budget"
