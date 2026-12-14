@@ -143,7 +143,7 @@ function failure(turn, kind, retry) {
   });
   box.append(canvas, el('p', '', t(message)), action);
   turn.append(box);
-  createOrb(canvas, { state: 'failed', dots: 160 });
+  createLivingOrb(canvas, { state: 'failed', dots: 160 });
   play('failed');
 }
 
@@ -164,7 +164,7 @@ function answerBlock(turn) {
   body.append(status, answer);
   row.append(canvas, body);
   turn.append(row);
-  return { row, status, answer, orb: createOrb(canvas, { state: 'composing', dots: 70 }) };
+  return { row, status, answer, orb: createLivingOrb(canvas, { state: 'composing', dots: 70 }) };
 }
 
 async function ask(question, settings, turn) {
@@ -174,7 +174,7 @@ async function ask(question, settings, turn) {
   thinking.append(canvas, step);
   turn.append(thinking);
   const llmOnly = settings.mode === 'llm_only';
-  const orb = createOrb(canvas, { state: llmOnly ? 'composing' : 'searching', dots: 300 });
+  const orb = createLivingOrb(canvas, { state: llmOnly ? 'composing' : 'searching', dots: 300 });
   stepLabel(step, llmOnly ? 'app.step.thinking' : 'app.step.searching');
   thinking.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 
