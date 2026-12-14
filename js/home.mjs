@@ -5,7 +5,7 @@ import './i18n-app.mjs';
 import { createOrb, mountOrbs } from './orb.mjs';
 import { initMore } from './more.mjs';
 import { mountHeroWords } from './hero-words.mjs';
-import { warpIn, warpOut } from './warp.mjs';
+import { prefetch, warpIn, warpOut } from './warp.mjs';
 
 // Pipeline step -> orb state. Steps 1–5 index a document once, 6–10 run for every question.
 export const STEPS = [
@@ -33,10 +33,7 @@ export const homeStrings = {
     
     
     
-        'home.credits.about': 'Question answering over your own documents, with a knowledge graph and cited sources.',
-    'home.credits.project': 'Project', 'home.credits.supervised': 'Supervised by', 'home.credits.school': 'Executive Master in Data Engineering, EHTP, 2025–2026',
-    'home.credits.built': 'Built with', 'home.credits.models': 'NVIDIA-hosted models', 'home.credits.js': 'Plain JavaScript, no build step',
-    'home.credits.links': 'Links',
+    'home.footer': 'Ask once, see more.',
   },
   fr: {
     'home.meta': 'RAGIFY répond aux questions sur vos documents et cite les passages exacts qu’il a utilisés.',
@@ -56,10 +53,7 @@ export const homeStrings = {
     
     
     
-    'home.credits.about': 'Questions-réponses sur vos propres documents, avec un graphe de connaissances et des sources citées.',
-    'home.credits.project': 'Projet', 'home.credits.supervised': 'Encadré par', 'home.credits.school': 'Executive Master en Data Engineering, EHTP, 2025–2026',
-    'home.credits.built': 'Construit avec', 'home.credits.models': 'Modèles hébergés par NVIDIA', 'home.credits.js': 'JavaScript simple, sans étape de build',
-    'home.credits.links': 'Liens',
+    'home.footer': 'Demandez une fois, voyez plus.',
   },
 };
 addStrings(homeStrings);
@@ -99,4 +93,9 @@ if (globalThis.document) {
     });
   }
   warpIn(heroCanvas);
+  const ws = document.querySelector('[data-start]')?.href;
+  if (ws && new URL(ws).origin === location.origin) {
+    prefetch([ws, ...['css/demo-banner.css', 'js/workspace.mjs', 'js/api.mjs', 'js/sse.mjs', 'js/citations.mjs', 'js/research.mjs',
+      'js/sound.mjs', 'js/workspace-logic.mjs', 'js/graph-orbs.mjs'].map(f => new URL(`/${f}`, location.origin).href)]);
+  }
 }

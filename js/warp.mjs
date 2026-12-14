@@ -61,7 +61,22 @@ export function warpOut(orb, href) {
   sessionStorage.setItem(KEY, '1');
   orb?.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(9)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.55,0,.35,1)', fill: 'forwards' });
   const f = field(cx, cy);
-  run(950, (p, dt) => f.draw(0.15 + 3.2 * p * p, smooth(0.1, 0.6, p), smooth(0, 0.35, p), dt), () => { location.href = href; });
+  // Start loading the next page halfway through, and keep flying (at full speed) until it replaces this one,
+  // so the wait for the network happens inside the animation instead of as a frozen frame after it.
+  setTimeout(() => { location.href = href; }, 520);
+  run(60000, (p, dt) => { const q = Math.min(1, p * 63); f.draw(0.15 + 3.2 * q * q, smooth(0.1, 0.6, q), smooth(0, 0.35, q), dt); });
+}
+
+/** Warm the browser cache with the other page's files once this page is idle, so the fly-through lands quickly. */
+export function prefetch(urls) {
+  const go = () => {
+    for (const href of urls) {
+      const link = document.createElement('link');
+      link.rel = 'prefetch'; link.href = href;
+      document.head.append(link);
+    }
+  };
+  if (globalThis.requestIdleCallback) requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1500);
 }
 
 /** On arrival after warpOut: keep travelling, slow down, and come out at `orb` (or the screen centre). */

@@ -8,7 +8,7 @@ import { createSSEParser } from './sse.mjs';
 import { tokenizeCitations } from './citations.mjs';
 import { buildResearchView, passageText } from './research.mjs';
 import { createOrb, mountOrbs } from './orb.mjs';
-import { warpIn, warpOut } from './warp.mjs';
+import { prefetch, warpIn, warpOut } from './warp.mjs';
 import { play, setSound, soundOn } from './sound.mjs';
 import { cleanAnswer, exampleQuestions, historyEntry, pushHistory, readHistory, replaySteps, writeHistory } from './workspace-logic.mjs';
 
@@ -70,7 +70,7 @@ function renderEmpty() {
   }
   if (documents.length) box.append(list);
   $('thread').replaceChildren(box);
-  emptyOrb = createOrb(canvas, { state: 'idle', dots: 360 });
+  emptyOrb = createOrb(canvas, { state: 'idle', dots: 360, interactive: true });
   markHistory(null);
 }
 const listen = () => {
@@ -587,6 +587,7 @@ renderEmpty();
 
 /* ---------- Fly-through to and from the landing page (js/warp.mjs) ---------- */
 warpIn(document.querySelector('.empty canvas'));
+prefetch(['/', '/css/home.css', '/js/home.mjs', '/js/more.mjs', '/js/hero-words.mjs']);
 document.querySelector('.bar .brand').addEventListener('click', event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
   event.preventDefault();

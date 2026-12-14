@@ -1,7 +1,6 @@
 /* Landing page. Shares tokens, header bar, beam and buttons with app.css. */
 
 html { scroll-behavior: smooth; }
-:root { --serif: "Iowan Old Style", Charter, "Bitstream Charter", Georgia, serif; }
 .bar { grid-template-columns: 1fr auto; }
 /* Calls to action are quiet text like the rest of the header: the primary one bright with a hairline under it. */
 [data-page="home"] .button {
@@ -16,7 +15,7 @@ html { scroll-behavior: smooth; }
 [data-page="home"] .button.quiet:hover::after { transform: scaleX(1); }
 [data-page="home"] .button.big { font-size: 16px; }
 .hero { min-height: calc(100vh - var(--bar)); display: grid; justify-items: center; align-content: center; padding: 20px 24px 60px; text-align: center; }
-.hero-orb { touch-action: none; width: min(440px, 64vw, 52vh); height: min(440px, 64vw, 52vh); }
+.hero-orb { width: min(440px, 64vw, 52vh); height: min(440px, 64vw, 52vh); }
 .hero-step { min-height: 1.5em; margin-top: 4px; color: var(--ice); font-family: var(--serif); font-size: 17px; white-space: pre; }
 .hero h1 { max-width: 18ch; margin: 18px 0 0; font-family: var(--serif); font-size: clamp(38px, 5.6vw, 68px); line-height: 1.06; letter-spacing: -0.015em; font-weight: 500; }
 .hero { position: relative; }
@@ -30,14 +29,11 @@ html { scroll-behavior: smooth; }
 .hero-words { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 
-.credits { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 28px; width: min(1100px, calc(100% - 48px)); margin: 0 auto; padding: 32px 0 44px; border-top: 1px solid var(--rule); font-size: 13.5px; }
-.credits p { margin-top: 8px; color: var(--muted); line-height: 1.75; }
-.credits a { color: #c9ced8; }
+.credits { width: min(1100px, calc(100% - 48px)); margin: 0 auto; padding: 32px 0 44px; border-top: 1px solid var(--rule); text-align: center; color: var(--muted); font-family: var(--serif); font-size: 15px; }
 
 @media (max-width: 900px) {
     .bar { grid-template-columns: 1fr auto; }
   .more-hint { display: none; }
-  .credits { grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
