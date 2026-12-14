@@ -301,7 +301,7 @@ export function mountMore(root) {
   }
   function prepareAsk() {
     const size = clamp(W / 34, 20, 32);
-    texts.ask = layoutText(t('more.question'), UI, 650, size, Math.min(W * 0.84, 780), Math.max(size * 2 + 40, cy - R * 1.2));
+    texts.ask = layoutText(t('more.question'), MONO, 500, size, Math.min(W * 0.84, 780), Math.max(size * 2 + 40, cy - R * 1.2));
     const ids = [];
     for (let i = 0; i < N; i += 1) if (m.q[i]) ids.push(i);
     assign(ids, samplePoints(texts.ask, ids.length));
