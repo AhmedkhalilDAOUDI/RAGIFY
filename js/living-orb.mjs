@@ -40,7 +40,9 @@ export function auraText(kind) {
 }
 
 
-export function createLivingOrb(canvas, { dots = 900, state: first = 'idle', aura = null } = {}) {
+const VIOLET = [150, 112, 255]; const ICE = [90, 200, 255]; const MINT = [64, 224, 160]; // as in more.mjs
+
+export function createLivingOrb(canvas, { dots = 900, state: first = 'idle', aura = null, palette = 'ice' } = {}) {
   const ctx = canvas.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const n = dots;
@@ -335,7 +337,13 @@ export function createLivingOrb(canvas, { dots = 900, state: first = 'idle', aur
       const lit = flash[i]; if (lit > 0) flash[i] = Math.max(0, lit - dt * 2);
       // colour: pale ice at rest, a little violet under the cursor, rose along a wound fading back as it heals
       const cool = Math.min(1, touch * 0.6 + heat * 0.15 + busy * 0.35 + listen * 0.2);
-      let r = 196 + (150 - 196) * cool; let g = 222 + (112 - 222) * cool; let b = 246 + (255 - 246) * cool;
+      let r = 196; let g = 222; let b = 246;
+      if (palette === 'aurora') { // the MORE film's read colours: violet below, ice through the middle, mint on top
+        const v = Math.max(0, Math.min(1, (y2 + 0.18 * Math.sin(t * 0.7 + seed[i] * 3) + 1) / 2));
+        const [A, B, w] = v < 0.5 ? [VIOLET, ICE, v * 2] : [ICE, MINT, (v - 0.5) * 2];
+        r = A[0] + (B[0] - A[0]) * w; g = A[1] + (B[1] - A[1]) * w; b = A[2] + (B[2] - A[2]) * w;
+      }
+      r += (150 - r) * cool; g += (112 - g) * cool; b += (255 - b) * cool;
       // while the app works, a slow band of light sweeps round the orb instead of the surface shaking
       const off = ((Math.atan2(hz[i], hx[i]) - t * 0.9) % TAU + TAU) % TAU - Math.PI; // -π..π from the band's centre
       const sweep = busy > 0.01 ? busy * Math.exp(-(off * off) / 0.25) : 0;
