@@ -39,7 +39,7 @@ export const homeStrings = {
     'home.meta': 'RAGIFY répond aux questions sur vos documents et cite les passages exacts qu’il a utilisés.',
     'home.sections': 'Sections',
     'home.start': 'Poser une question',
-    'home.title.ask': 'Demandez', 'home.title.mid': ' une fois, voyez ', 'home.title.more': 'plus', 'home.title.end': '.',
+    'home.title.ask': 'Demandez', 'home.title.mid': ' une fois, recevez ', 'home.title.more': 'plus', 'home.title.end': '.',
     'home.step.read': 'Lire', 'home.step.read.text': 'Ouvre les fichiers PDF, Word, Markdown et texte et en extrait le texte.',
     'home.step.split': 'Découper', 'home.step.split.text': 'Découpe chaque fichier en passages qui gardent leur document, leur section et leur page.',
     'home.step.embed': 'Vectoriser', 'home.step.embed.text': 'Transforme chaque passage en vecteur : les passages qui parlent de la même chose se retrouvent proches.',
