@@ -52,6 +52,15 @@ export function createLivingOrb(canvas, { dots = 900, state: first = 'idle', aur
   const ox = new Float32Array(n); const oy = new Float32Array(n); const vx = new Float32Array(n); const vy = new Float32Array(n);
   const sx = new Float32Array(n); const sy = new Float32Array(n);
   const cut = new Float32Array(n); // 1 just cut, falls to 0 as the dot heals
+  const flash = new Float32Array(n); // 1 when an aura dot has just landed on it
+  // With an aura, the orb starts empty: each dot exists only once a piece's dot has landed on it, and the orb grows
+  // from small to full size as it fills in.
+  const made = new Uint8Array(n).fill(aura && !reduced ? 0 : 1);
+  const claimed = new Uint8Array(n);
+  let madeCount = aura && !reduced ? 0 : n; let grow = madeCount / n;
+  const unmadeList = [];
+  let buildBudget = 0; const BUILD_SECONDS = 12; // the whole orb is made in about 12 s
+  const woundList = []; // this frame's cut dots
   const P = { x: -1e4, y: -1e4, in: false, vx: 0, vy: 0, at: 0, heat: 0, gx: 0, gy: 0 };
   let W = 1; let H = 1; let dpr = 1; let t = 0; let yaw = 0; let last = 0; let raf = 0; let visible = true;
   let R = 1; let cx = 0; let cy = 0;
@@ -59,9 +68,10 @@ export function createLivingOrb(canvas, { dots = 900, state: first = 'idle', aur
   let phase = 0; // breathing phase, advanced at a rate that depends on stress
   let glow = 0;
   // How hurt it is (0..1), and how hard it pulls the aura in because of it: a little hurt pulls a little faster,
-  // badly hurt faster still, very badly hurt fastest. Every dot it takes in speeds up its healing.
-  let hurt = 0; let pull = 1; let mend = 0;
-  const pullFor = h => (h < 0.05 ? 1 : h < 0.3 ? 2.2 : h < 0.65 ? 4 : 7);
+  // badly hurt faster still, very badly hurt fastest. Every dot it takes in lands on one of its own dots and
+  // mends it, cut dots first, so the pieces visibly rebuild the orb.
+  let hurt = 0; let pull = 1;
+  const pullFor = h => (h < 0.05 ? 0.5 : h < 0.3 ? 2.2 : h < 0.65 ? 4 : 7); // whole and unhurt: only a slow, occasional pull
   // What the app is doing, for the workspace: busy steps make it turn and ripple faster, listening draws it in.
   let busy = 0; let busyGoal = 0; let listen = 0; let listenGoal = 0;
 
@@ -131,7 +141,7 @@ export function createLivingOrb(canvas, { dots = 900, state: first = 'idle', aur
     const want = Math.round(Math.min(40, Math.max(20, (AW * AH) / 24000)));
     if (!items.length) for (let i = 0; i < want; i += 1) spawn(oX, oY, r, keep, true);
     else if (items.length < want && Math.random() < dt * 10 * pull) spawn(oX, oY, r, keep, false);
-    pull += (pullFor(hurt) - pull) * (1 - Math.exp(-dt * 3));
+    pull += (Math.max(pullFor(hurt), madeCount < n ? 1.5 : 0.5) - pull) * (1 - Math.exp(-dt * 3)); // pulls hard until it is whole
     actx.setTransform(dpr, 0, 0, dpr, 0, 0);
     actx.clearRect(0, 0, AW, AH);
     for (let i = items.length - 1; i >= 0; i -= 1) {
@@ -156,22 +166,40 @@ export function createLivingOrb(canvas, { dots = 900, state: first = 'idle', aur
       const { pts } = it;
       let left = 0;
       for (let j = 0; j < pts.length; j += 1) {
-        const f = it.fall[j]; const [delay, dur, qa, qd, bend] = f;
+        const f = it.fall[j]; const [delay, dur, , , bend] = f;
         const lx = pts[j][0] + Math.cos(T * 1.3 + f[6]) * wob + f[7] * (1 - gather);
         const ly = pts[j][1] + Math.sin(T * 1.1 + f[6] * 1.7) * wob + f[8] * (1 - gather);
         let x = px + lx; let y = py + ly; let alpha = base; let cool = 0;
         if (it.rel !== null && it.rel > delay) { // this dot has let go: it is sucked in along a curve
           const u = Math.min(1, (it.rel - delay) / dur);
           if (u >= 1) {
-            if (!f[5]) { f[5] = 1; mend = Math.min(1.5, mend + 0.006); stress = Math.max(0, stress - 0.0003); } // taken in: it heals
+            if (!f[5]) { // landed: it becomes part of the orb, making a missing dot or mending a cut one
+              f[5] = 1; const q = f[9];
+              if (q >= 0) {
+                if (!made[q]) { made[q] = 1; madeCount += 1; }
+                cut[q] = Math.max(0, cut[q] - 0.05); flash[q] = 1; stress = Math.max(0, stress - 0.0003);
+              }
+            }
             continue;
           }
           const e = u * u * (3 - 2 * u) * 0.35 + u * u * 0.65; // slow to leave, fast at the end
-          const sx = px + lx; const sy = py + ly; // where the dot let go, on screen
-          const qx = oX + Math.cos(qa) * qd * r; const qy = oY + Math.sin(qa) * qd * r; // where it lands, inside the orb
-          const nx = -(qy - sy); const ny = qx - sx; const arc = Math.sin(u * Math.PI) * bend;
-          x = sx + (qx - sx) * e + nx * arc * 0.35; y = sy + (qy - sy) * e + ny * arc * 0.35;
-          alpha = Math.max(base, 0.5) * Math.min(1, Math.max(0, (Math.hypot(x - oX, y - oY) / r - 0.5) / 0.4));
+          const fx = px + lx; const fy = py + ly; // where the dot let go, on screen
+          // where it lands: one of the orb's own dots, a cut one if there is any, followed as the orb turns
+          if (f[9] === undefined) {
+            // only what is missing or broken gets rebuilt; any other dot just sinks into the orb (-1)
+            let q = -1;
+            for (let tries = 0; tries < 6 && unmadeList.length && buildBudget >= 1 && q < 0; tries += 1) { // a missing dot nobody is heading for yet
+              const cand = unmadeList[Math.floor(Math.random() * unmadeList.length)];
+              if (!claimed[cand]) { q = cand; claimed[cand] = 1; buildBudget -= 1; }
+            }
+            if (q < 0 && woundList.length) q = woundList[Math.floor(Math.random() * woundList.length)];
+            f[9] = q;
+          }
+          const qx = f[9] >= 0 ? o.left + sx[f[9]] * k : oX + Math.cos(f[2]) * f[3] * r;
+          const qy = f[9] >= 0 ? o.top + sy[f[9]] * k : oY + Math.sin(f[2]) * f[3] * r;
+          const nx = -(qy - fy); const ny = qx - fx; const arc = Math.sin(u * Math.PI) * bend;
+          x = fx + (qx - fx) * e + nx * arc * 0.35; y = fy + (qy - fy) * e + ny * arc * 0.35;
+          alpha = Math.max(base, 0.55) * (f[9] >= 0 ? 1 : Math.min(1, Math.max(0, (Math.hypot(x - oX, y - oY) / r - 0.5) / 0.4))); // sinking dots fade inside
           cool = Math.min(1, u * 1.4);
         }
         left += 1;
@@ -239,13 +267,13 @@ export function createLivingOrb(canvas, { dots = 900, state: first = 'idle', aur
   function draw(dt) {
     t += dt;
     stress *= Math.exp(-dt / 3.5);
-    mend *= Math.exp(-dt * 1.2);
     glow *= Math.exp(-dt * 1.6);
     busy += (busyGoal - busy) * (1 - Math.exp(-dt * 2)); listen += (listenGoal - listen) * (1 - Math.exp(-dt * 3));
     phase += dt * TAU * (0.2 + stress * 0.35); // calm: a breath every 5 s; hurt: nearly three times faster
     const breath = Math.sin(phase);
     // it flinches (shrinks a little) when hurt, and swells gently with each breath
-    R = Math.min(W, H) * 0.36 * (1 + (0.045 + stress * 0.02) * breath - stress * 0.05 + listen * 0.04);
+    grow += (madeCount / n - grow) * (1 - Math.exp(-dt * 2));
+    R = Math.min(W, H) * 0.36 * (0.3 + 0.7 * grow) * (1 + (0.045 + stress * 0.02) * breath - stress * 0.05 + listen * 0.04);
     const near = P.in && Math.hypot(P.x - W / 2, P.y - H / 2) < R * 1.3;
     P.heat += ((near ? 1 : 0) - P.heat) * (1 - Math.exp(-dt * (near ? 5 : 2)));
     P.vx *= Math.exp(-dt * 5); P.vy *= Math.exp(-dt * 5);
@@ -259,14 +287,16 @@ export function createLivingOrb(canvas, { dots = 900, state: first = 'idle', aur
     const ya = yaw + P.gx * 0.6; const pa = 0.32 + P.gy * 0.45;
     const cya = Math.cos(ya); const sya = Math.sin(ya); const cpa = Math.cos(pa); const spa = Math.sin(pa);
     const heat = P.heat; const reach = Math.max(10, R * 0.22); // small orbs (the logo) still get a touchable reach
-    const heal = (dt / HEAL_SECONDS) * (1 + mend);
+    const heal = dt / (HEAL_SECONDS * (aura ? 2 : 1)); // with an aura, most of the mending comes from what it takes in
     let wounded = 0;
+    woundList.length = 0; unmadeList.length = 0;
+    if (madeCount < n) buildBudget = Math.min(40, buildBudget + (dt * n) / BUILD_SECONDS);
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     // a soft light inside that swells with each breath and warms while it is hurt
     const inner = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.15);
-    const a0 = 0.06 + 0.035 * breath + glow * 0.08;
+    const a0 = (0.06 + 0.035 * breath + glow * 0.08) * grow;
     const lr = 120 + 110 * stress; const lg = 170 - 80 * stress; const lb = 255 - 90 * stress;
     inner.addColorStop(0, `rgba(${lr | 0},${lg | 0},${lb | 0},${a0})`); inner.addColorStop(0.6, `rgba(110,120,255,${a0 * 0.3})`); inner.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = inner; ctx.fillRect(0, 0, W, H);
@@ -300,6 +330,9 @@ export function createLivingOrb(canvas, { dots = 900, state: first = 'idle', aur
       const X = rx + ox[i]; const Y = ry + oy[i];
       sx[i] = X; sy[i] = Y;
       const depth = (z2 + 1) / 2; // 0 back .. 1 front
+      if (!made[i]) { unmadeList.push(i); continue; } // not built yet
+      if (cut[i] > 0.08) woundList.push(i);
+      const lit = flash[i]; if (lit > 0) flash[i] = Math.max(0, lit - dt * 2);
       // colour: pale ice at rest, a little violet under the cursor, rose along a wound fading back as it heals
       const cool = Math.min(1, touch * 0.6 + heat * 0.15 + busy * 0.35 + listen * 0.2);
       let r = 196 + (150 - 196) * cool; let g = 222 + (112 - 222) * cool; let b = 246 + (255 - 246) * cool;
@@ -309,9 +342,9 @@ export function createLivingOrb(canvas, { dots = 900, state: first = 'idle', aur
       r += (238 - r) * sweep; g += (240 - g) * sweep; b += (255 - b) * sweep;
       const wound = Math.min(1, c * 1.3);
       r += (255 - r) * wound; g += (92 - g) * wound; b += (128 - b) * wound;
-      const alpha = Math.min(1, (0.16 + 0.84 * depth) * (0.8 + 0.12 * breath + 0.08 * beat) * (1 - c * 0.35) + wound * 0.25 + sweep * 0.35);
+      const alpha = Math.min(1, (0.16 + 0.84 * depth) * (0.8 + 0.12 * breath + 0.08 * beat) * (1 - c * 0.35) + wound * 0.25 + sweep * 0.35 + lit * 0.7);
       ctx.fillStyle = `rgba(${r | 0},${g | 0},${b | 0},${alpha})`;
-      const size = base * (0.55 + 0.85 * depth) * (1 + wound * 0.35 + sweep * 0.3);
+      const size = base * (0.55 + 0.85 * depth) * (1 + wound * 0.35 + sweep * 0.3 + lit * 1.2);
       ctx.beginPath(); ctx.arc(X, Y, size, 0, TAU); ctx.fill();
     }
     ctx.globalCompositeOperation = 'source-over';
