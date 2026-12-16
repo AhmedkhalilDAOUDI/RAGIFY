@@ -11,6 +11,18 @@ they mention, and compares six retrieval strategies, from keyword search to Grap
 
 ## Evaluation at a glance
 
+### AgentEval: retrieval progress
+
+![Bar chart: plain keyword search found all evidence for 193 of 2,200 questions (8.8%); adding neighboring passages raised this to 540 (24.5%); title routing raised it to 691 (31.4%).](docs/evaluation/agenteval-retrieval-progress.svg)
+
+| Retrieval setup | What changed | All required evidence in the top 8 |
+| --- | --- | ---: |
+| BM25 | Baseline keyword search over passage text. | 193 / 2,200 (8.8%) |
+| BM25 + neighboring passages | After a hit, include nearby passages from the same document. | 540 / 2,200 (24.5%) |
+| BM25 + neighbors + title routing | Prioritize documents whose titles the question explicitly names, then fill remaining slots as before. | 691 / 2,200 (31.4%) |
+
+All three runs use the same 2,200 labeled questions from the [AgentEval benchmark](https://www.kaggle.com/competitions/agent-eval-part-i-grounded-rag-benchmark). These are offline retrieval results on the labeled set, which includes development questions. They are **not answer-accuracy or Kaggle leaderboard scores**. Title routing benefits this dataset because many questions name their source documents.
+
 ### Held-out benchmark: Regular RAG vs. GraphRAG
 
 Both systems answered the same **48 questions** over **80 fictional documents**. The set was frozen before the run, and neither system was tuned on it before this run; it has been used for development since, so later changes cannot be scored on it. The **96 responses** were graded by an automated reviewer that did not know which system wrote each response; no human grading was done. Regular RAG used hybrid retrieval with reranking; GraphRAG added graph-based expansion. Both used the same local Qwen2.5 14B model and passed only the top 2 passages (from 4 candidates) to it, a tighter setting than the product's default of 8.
