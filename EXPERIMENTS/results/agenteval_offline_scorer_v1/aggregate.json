@@ -1,0 +1,77 @@
+{
+  "note": "Approximate offline AgentEval score on dev (573). Formula and weights unknown; components reported separately. No answers have been generated yet, so the baselines score citations only.",
+  "self_check_gold_submission": {
+    "answer_f1": 1.0,
+    "answer_contains": 1.0,
+    "cite_p": 1.0,
+    "cite_r": 1.0,
+    "cite_f1": 1.0,
+    "cite_f1_text": 1.0,
+    "faithful": 1.0,
+    "n_cited": 1.3106,
+    "composite": 1.0,
+    "n": 573
+  },
+  "self_check_empty_submission": {
+    "answer_f1": 0.0,
+    "answer_contains": 0.0,
+    "cite_p": 0.0,
+    "cite_r": 0.0,
+    "cite_f1": 0.0,
+    "cite_f1_text": 0.0,
+    "faithful": 0.0,
+    "n_cited": 0.0,
+    "composite": 0.0,
+    "n": 573
+  },
+  "dev_baselines": {
+    "cite_top1_no_answer": {
+      "answer_f1": 0.0,
+      "answer_contains": 0.0,
+      "cite_p": 0.2007,
+      "cite_r": 0.1571,
+      "cite_f1": 0.1716,
+      "cite_f1_text": 0.2885,
+      "faithful": 0.0,
+      "n_cited": 1.0,
+      "composite": 0.0572,
+      "n": 573
+    },
+    "cite_top2_no_answer": {
+      "answer_f1": 0.0,
+      "answer_contains": 0.0,
+      "cite_p": 0.2129,
+      "cite_r": 0.3237,
+      "cite_f1": 0.2499,
+      "cite_f1_text": 0.4197,
+      "faithful": 0.0,
+      "n_cited": 2.0,
+      "composite": 0.0833,
+      "n": 573
+    },
+    "cite_top3_no_answer": {
+      "answer_f1": 0.0,
+      "answer_contains": 0.0,
+      "cite_p": 0.2094,
+      "cite_r": 0.4729,
+      "cite_f1": 0.2831,
+      "cite_f1_text": 0.4689,
+      "faithful": 0.0,
+      "n_cited": 3.0,
+      "composite": 0.0944,
+      "n": 573
+    },
+    "cite_top8_no_answer": {
+      "answer_f1": 0.0,
+      "answer_contains": 0.0,
+      "cite_p": 0.091,
+      "cite_r": 0.5253,
+      "cite_f1": 0.1527,
+      "cite_f1_text": 0.2774,
+      "faithful": 0.0,
+      "n_cited": 8.0,
+      "composite": 0.0509,
+      "n": 573
+    }
+  }
+}
