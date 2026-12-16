@@ -48,10 +48,12 @@ for ax, (key, title) in zip(axes, (('simple', 'Simple RAG (one gold passage)'), 
 axes[0].set_ylabel('Questions (%)')
 handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in (S1, S2, S3)]
 fig.legend(handles, ['Exact passage ID (official)', 'Text level (identical copies merged)', 'Same for both scorings'],
-           loc='upper center', ncol=3, frameon=False, fontsize=9, bbox_to_anchor=(0.5, 1.0))
-fig.text(0.01, 0.005, 'AgentEval Part I, dev split (573). Frozen 698-baseline retrieval; answers and judge: local Qwen 3.5 9B '
-         'Uncensored (the judge graded its own answers). Error bars: Wilson 95%.', fontsize=7.5, color=TEXT2)
-fig.tight_layout(rect=(0, 0.06, 1, 0.93))
+           loc='upper center', ncol=3, frameon=False, fontsize=9, bbox_to_anchor=(0.5, 0.95))
+fig.text(0.01, 0.005, 'AgentEval Part I, dev split (573). Retrieval: BM25 + neighbour expansion + title routing, top 8 (no embeddings, reranker or graph).\n'
+         'Answers and judge: local Qwen 3.5 9B '
+         'Uncensored (judge graded its own answers). Wilson 95% bars.', fontsize=7, color=TEXT2)
+fig.suptitle('BM25 retrieval: AgentEval dev, Simple vs Multi-hop questions', x=0.01, y=0.995, ha='left', color=TEXT, fontsize=12)
+fig.tight_layout(rect=(0, 0.08, 1, 0.9))
 for ext in ('png', 'pdf'):
     fig.savefig(HERE / f'fig_agenteval_dev_three_metrics.{ext}', dpi=200)
 print('saved', HERE / 'fig_agenteval_dev_three_metrics.png')
