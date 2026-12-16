@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 358" width="800" height="358" role="img" aria-labelledby="title desc">
+<title id="title">RAGIFY AgentEval: all required evidence found in the top eight</title>
+<desc id="desc">Keyword search: 193 of 2,200, or 8.8 percent. Neighboring passages: 540, or 24.5 percent. Title routing: 691, or 31.4 percent.</desc>
+<style>text{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;fill:#111827}.title{font-size:24px;font-weight:720}.sub{font-size:14px;fill:#475569}.label{font-size:15px;font-weight:650}.note,.tick{font-size:12px;fill:#475569}.value{font-size:14px;font-weight:700}</style>
+<rect x="1" y="1" width="798" height="356" rx="16" fill="#fff" stroke="#dbe3ee"/>
+<text x="30" y="41" class="title">AgentEval retrieval progress</text>
+<text x="30" y="65" class="sub">Questions with every required passage in the top 8 · same 2,200 labeled questions</text>
+<line x1="300" y1="93" x2="300" y2="297" stroke="#e5eaf2"/><text x="300" y="319" text-anchor="middle" class="tick">0%</text><line x1="407.5" y1="93" x2="407.5" y2="297" stroke="#e5eaf2"/><text x="407.5" y="319" text-anchor="middle" class="tick">10%</text><line x1="515" y1="93" x2="515" y2="297" stroke="#e5eaf2"/><text x="515" y="319" text-anchor="middle" class="tick">20%</text><line x1="622.5" y1="93" x2="622.5" y2="297" stroke="#e5eaf2"/><text x="622.5" y="319" text-anchor="middle" class="tick">30%</text><line x1="730" y1="93" x2="730" y2="297" stroke="#e5eaf2"/><text x="730" y="319" text-anchor="middle" class="tick">40%</text>
+<text x="30" y="116" class="label">Keyword search</text><text x="30" y="133" class="note">BM25 baseline</text><rect x="300" y="104" width="94.31" height="30" rx="5" fill="#64748b"/><text x="406.31" y="124" class="value">193 · 8.8%</text>
+<text x="30" y="183" class="label">Neighboring passages</text><text x="30" y="200" class="note">Add passages from the same document</text><rect x="300" y="171" width="263.86" height="30" rx="5" fill="#2563eb"/><text x="575.86" y="191" class="value">540 · 24.5%</text>
+<text x="30" y="250" class="label">Title routing</text><text x="30" y="267" class="note">Prioritize documents explicitly named</text><rect x="300" y="238" width="337.65" height="30" rx="5" fill="#0f766e"/><text x="649.65" y="258" class="value">691 · 31.4%</text>
+<text x="30" y="329" class="note">Offline retrieval comparison · not answer accuracy</text>
+</svg>
