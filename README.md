@@ -24,6 +24,24 @@ they mention, and compares six retrieval strategies, from keyword search to Grap
 
 All four runs use the same 2,200 labeled questions from the [AgentEval benchmark](https://www.kaggle.com/competitions/agent-eval-part-i-grounded-rag-benchmark). These are offline retrieval results on the labeled set, which includes development questions. They are **not answer-accuracy or Kaggle leaderboard scores**. Title routing benefits this dataset because many questions name their source documents. The final row is a small experimental improvement (+7 overall); on the fixed 1,627-question test split, the same change moved all-evidence retrieval from 455 to 459.
 
+### AgentEval: answers on the development split
+
+![Grouped bar chart for Simple RAG (395 questions) and Multi-hop RAG (178 questions): retrieval by exact passage ID 46.8% and 30.3%, by text level 100% for both; evidence check passed 99.7% and 96.6%; correct answers by the local self-judge 96.5% and 81.5% (strict match 6.3% and 0.0%).](EXPERIMENTS/results/agenteval_answers_dev_v1/fig_agenteval_dev_three_metrics.png)
+
+| Question type | Retrieval, exact passage ID | Retrieval, text level | Evidence check passed | Correct (local self-judge) | Correct (strict match) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Simple RAG (one gold passage) | 185 / 395 (46.8%) | 395 / 395 (100%) | 394 / 395 (99.7%) | 381 / 395 (96.5%) | 25 / 395 (6.3%) |
+| Multi-hop RAG (two gold passages) | 54 / 178 (30.3%) | 178 / 178 (100%) | 172 / 178 (96.6%) | 145 / 178 (81.5%) | 0 / 178 (0.0%) |
+| All | 239 / 573 (41.7%) | 573 / 573 (100%) | 566 / 573 (98.8%) | 526 / 573 (91.8%) | 25 / 573 (4.4%) |
+
+RAGIFY answered the 573 development questions using the frozen 698-result retrieval (top 8 passages) and a local Qwen 3.5 9B model. The test split was not used.
+
+- **Retrieval, two scorings.** *Exact passage ID* is the benchmark's own rule: every gold passage ID must be in the top 8. The corpus holds many word-for-word copies of the same document under different IDs, and nothing in the text, title or metadata tells them apart. *Text level* counts a retrieved copy with identical text as the gold passage. On this split every exact-ID miss was such a copy, so the gap reflects duplicate documents, not missed evidence. Both figures are reported.
+- **Evidence check** means the reply passed RAGIFY's citation check: every sentence cites a passage that was provided.
+- **Correct answers.** *Strict match* requires the gold answer word for word inside the reply, which almost never happens with full-sentence replies. The *local self-judge* is the same 9B model grading each reply against the gold answer with a fixed rubric. It graded its own answers and looks lenient, so treat these figures as an upper estimate until a hand check of a 20-reply sample is done.
+
+Scripts, counts and the chart are in [`EXPERIMENTS/results/agenteval_answers_dev_v1`](EXPERIMENTS/results/agenteval_answers_dev_v1). The benchmark data, replies and judge verdicts are not published, under the competition's terms.
+
 ### Held-out benchmark: Regular RAG vs. GraphRAG
 
 Both systems answered the same **48 questions** over **80 fictional documents**. The set was frozen before the run, and neither system was tuned on it before this run; it has been used for development since, so later changes cannot be scored on it. The **96 responses** were graded by an automated reviewer that did not know which system wrote each response; no human grading was done. Regular RAG used hybrid retrieval with reranking; GraphRAG added graph-based expansion. Both used the same local Qwen2.5 14B model and passed only the top 2 passages (from 4 candidates) to it, a tighter setting than the product's default of 8.
