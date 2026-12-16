@@ -13,15 +13,16 @@ they mention, and compares six retrieval strategies, from keyword search to Grap
 
 ### AgentEval: retrieval progress
 
-![Bar chart: plain keyword search found all evidence for 193 of 2,200 questions (8.8%); adding neighboring passages raised this to 540 (24.5%); title routing raised it to 691 (31.4%).](docs/evaluation/agenteval-retrieval-progress.svg)
+![Bar chart: plain keyword search found all evidence for 193 of 2,200 questions (8.8%); adding neighboring passages raised this to 540 (24.5%); title routing raised it to 691 (31.4%); using spare slots for same-title alternatives raised it to 698 (31.7%).](docs/evaluation/agenteval-retrieval-progress.svg)
 
 | Retrieval setup | What changed | All required evidence in the top 8 |
 | --- | --- | ---: |
 | BM25 | Baseline keyword search over passage text. | 193 / 2,200 (8.8%) |
 | BM25 + neighboring passages | After a hit, include nearby passages from the same document. | 540 / 2,200 (24.5%) |
 | BM25 + neighbors + title routing | Prioritize documents whose titles the question explicitly names, then fill remaining slots as before. | 691 / 2,200 (31.4%) |
+| Title routing + same-title alternates | Use spare slots for passages from alternate documents with the same title, rather than filling them all from one document. | 698 / 2,200 (31.7%) |
 
-All three runs use the same 2,200 labeled questions from the [AgentEval benchmark](https://www.kaggle.com/competitions/agent-eval-part-i-grounded-rag-benchmark). These are offline retrieval results on the labeled set, which includes development questions. They are **not answer-accuracy or Kaggle leaderboard scores**. Title routing benefits this dataset because many questions name their source documents.
+All four runs use the same 2,200 labeled questions from the [AgentEval benchmark](https://www.kaggle.com/competitions/agent-eval-part-i-grounded-rag-benchmark). These are offline retrieval results on the labeled set, which includes development questions. They are **not answer-accuracy or Kaggle leaderboard scores**. Title routing benefits this dataset because many questions name their source documents. The final row is a small experimental improvement (+7 overall); on the fixed 1,627-question test split, the same change moved all-evidence retrieval from 455 to 459.
 
 ### Held-out benchmark: Regular RAG vs. GraphRAG
 
