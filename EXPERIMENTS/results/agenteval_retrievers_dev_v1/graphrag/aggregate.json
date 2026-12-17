@@ -1,0 +1,135 @@
+{
+  "note": "AgentEval dev (573), answers from the product grounded generation on the graphrag rankings (agenteval_retrievers_dev_v1); local Qwen 3.5 9B Uncensored. Automatic scoring plus a local self-judge (same model). Test split not read.",
+  "all": {
+    "retrieval_exact_id": {
+      "count": 68,
+      "n": 573,
+      "pct": 11.9
+    },
+    "retrieval_text": {
+      "count": 139,
+      "n": 573,
+      "pct": 24.3
+    },
+    "evidence_check_passed": {
+      "count": 410,
+      "n": 573,
+      "pct": 71.6
+    },
+    "answered_correctly_contains_gold": {
+      "count": 31,
+      "n": 573,
+      "pct": 5.4
+    },
+    "answered_correctly_judge": {
+      "count": 160,
+      "n": 573,
+      "pct": 27.9
+    },
+    "judge_unparsed": 0,
+    "judge_agrees_on_strict_matches": {
+      "count": 31,
+      "n": 31,
+      "pct": 100.0
+    },
+    "answer_token_f1_mean": 0.173,
+    "citation_precision_mean": 0.14,
+    "citation_f1_mean": 0.137,
+    "citation_precision_text_mean": 0.26,
+    "citation_f1_text_mean": 0.256,
+    "refusals": 68,
+    "technical_failures": 0
+  },
+  "simple": {
+    "retrieval_exact_id": {
+      "count": 68,
+      "n": 395,
+      "pct": 17.2
+    },
+    "retrieval_text": {
+      "count": 138,
+      "n": 395,
+      "pct": 34.9
+    },
+    "evidence_check_passed": {
+      "count": 395,
+      "n": 395,
+      "pct": 100.0
+    },
+    "answered_correctly_contains_gold": {
+      "count": 31,
+      "n": 395,
+      "pct": 7.8
+    },
+    "answered_correctly_judge": {
+      "count": 140,
+      "n": 395,
+      "pct": 35.4
+    },
+    "judge_unparsed": 0,
+    "judge_agrees_on_strict_matches": {
+      "count": 31,
+      "n": 31,
+      "pct": 100.0
+    },
+    "answer_token_f1_mean": 0.191,
+    "citation_precision_mean": 0.149,
+    "citation_f1_mean": 0.149,
+    "citation_precision_text_mean": 0.319,
+    "citation_f1_text_mean": 0.319,
+    "refusals": 0,
+    "technical_failures": 0
+  },
+  "multi_hop": {
+    "retrieval_exact_id": {
+      "count": 0,
+      "n": 178,
+      "pct": 0.0
+    },
+    "retrieval_text": {
+      "count": 1,
+      "n": 178,
+      "pct": 0.6
+    },
+    "evidence_check_passed": {
+      "count": 15,
+      "n": 178,
+      "pct": 8.4
+    },
+    "answered_correctly_contains_gold": {
+      "count": 0,
+      "n": 178,
+      "pct": 0.0
+    },
+    "answered_correctly_judge": {
+      "count": 20,
+      "n": 178,
+      "pct": 11.2
+    },
+    "judge_unparsed": 0,
+    "judge_agrees_on_strict_matches": null,
+    "answer_token_f1_mean": 0.134,
+    "citation_precision_mean": 0.119,
+    "citation_f1_mean": 0.109,
+    "citation_precision_text_mean": 0.128,
+    "citation_f1_text_mean": 0.117,
+    "refusals": 68,
+    "technical_failures": 0
+  },
+  "variant": "graphrag",
+  "run": {
+    "variant": "graphrag",
+    "model": "hf.co/HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive:Q8_0",
+    "model_digest": "c10dd385a53aa574ac91ecd23343bc05a69e6ebb2667eea0f502a26f3f5c1af5",
+    "prompt_version": "grounded-v2-citations",
+    "think": false,
+    "temperature": 0,
+    "num_ctx": 8192,
+    "code_commit": "809c329 (release/fresh-ui)",
+    "rankings_sha256": "d0c155fadb98d24d5b8eaf14324cf323dd6e2a0f5e31ac00e4469c5ea8a4f44b",
+    "questions": 573,
+    "failures": 0,
+    "abstentions": 68,
+    "median_seconds": 0.78
+  }
+}

@@ -8,10 +8,13 @@ Raw outputs and predictions stay in the gitignored derived folder; this folder o
 Usage: python run.py [limit]   (resumable; a limit runs only the first N dev questions, for a smoke test)
 """
 from pathlib import Path
-import csv, hashlib, json, re, sys, time
+import csv, hashlib, json, os, re, sys, time
 import httpx
 repo = Path(__file__).resolve().parents[3]
 code = repo / '.worktrees/fresh-ui/RAG/CODE'
+V = os.environ.get('VARIANT', 'bm25')  # bm25 = the frozen 698 rankings; others from agenteval_retrievers_dev_v1
+RES = Path(__file__).parent if V == 'bm25' else repo / f'EXPERIMENTS/results/agenteval_retrievers_dev_v1/{V}'
+ANS = 'answers_dev_v1' if V == 'bm25' else f'answers_dev_v1_{V}'
 sys.path.insert(0, str(code))
 from backend.nim.client import ChatResult, NimResponseError, NimTokenBudgetError
 from generation.context import Candidate
@@ -21,7 +24,7 @@ from generation.prompts import PROMPT_VERSION
 MODEL = 'hf.co/HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive:Q8_0'
 OLLAMA = 'http://127.0.0.1:11435'
 d = repo / 'EXPERIMENTS/data/agenteval-v1'
-out = d.parent / 'agenteval-v1-derived/answers_dev_v1'; out.mkdir(parents=True, exist_ok=True)
+out = d.parent / 'agenteval-v1-derived' / ANS; out.mkdir(parents=True, exist_ok=True); RES.mkdir(parents=True, exist_ok=True)
 rd = lambda p: list(csv.DictReader(open(p, encoding='utf-8-sig', newline='')))
 
 
@@ -48,9 +51,14 @@ digest = next(m['digest'] for m in tags if m['name'] == MODEL)  # stops here if 
 corpus = {c['chunk_id']: c for c in rd(d / 'corpus/corpus.csv')}
 split = {r['question_id']: r['split'] for r in rd(d.parent / 'agenteval-v1-derived/split_v1.csv')}
 dev = [r for r in rd(d / 'questions/train_questions.csv') if split[r['question_id']] == 'dev']  # questions only, no key
-blob = (d.parent / 'agenteval-v1-derived/second_source_v1/rankings.json').read_bytes()
-assert hashlib.sha256(blob).hexdigest() == json.loads((repo / 'EXPERIMENTS/results/agenteval_second_source_v1/aggregate.json').read_text())['rankings_sha256']
-top8 = {t: v['baseline'] for t, v in json.loads(blob).items()}
+if V == 'bm25':
+    blob = (d.parent / 'agenteval-v1-derived/second_source_v1/rankings.json').read_bytes()
+    assert hashlib.sha256(blob).hexdigest() == json.loads((repo / 'EXPERIMENTS/results/agenteval_second_source_v1/aggregate.json').read_text())['rankings_sha256']
+    top8 = {t: v['baseline'] for t, v in json.loads(blob).items()}
+else:
+    blob = (d.parent / 'agenteval-v1-derived/retrievers_dev_v1/rankings.json').read_bytes()
+    assert hashlib.sha256(blob).hexdigest() == json.loads((repo / 'EXPERIMENTS/results/agenteval_retrievers_dev_v1/retrieval_config.json').read_text())['rankings_sha256']
+    top8 = json.loads(blob)[V]
 limit = int(sys.argv[1]) if len(sys.argv) > 1 else len(dev)
 raw = out / 'raw.jsonl'
 done = {json.loads(l)['question_id'] for l in raw.open()} if raw.exists() else set()
@@ -75,8 +83,8 @@ with (out / 'predictions.csv').open('w', newline='') as f:
     w = csv.writer(f); w.writerow(['question_id', 'answer', 'cited_chunk_ids'])
     for x in recs:  # the answer is scored without its [n] markers
         w.writerow([x['question_id'], ' '.join(re.sub(r'\[\s*\d+(?:\s*[,-]\s*\d+)*\s*\]', ' ', x['text']).split()), json.dumps(x['cited'])])
-(Path(__file__).with_name('run_config.json')).write_text(json.dumps(dict(
-    model=MODEL, model_digest=digest, prompt_version=PROMPT_VERSION, think=False, temperature=0, num_ctx=8192,
+(RES / 'run_config.json').write_text(json.dumps(dict(
+    variant=V, model=MODEL, model_digest=digest, prompt_version=PROMPT_VERSION, think=False, temperature=0, num_ctx=8192,
     code_commit='809c329 (release/fresh-ui)', rankings_sha256=hashlib.sha256(blob).hexdigest(), questions=len(recs),
     failures=sum(bool(x['failure']) for x in recs), abstentions=sum(x['insufficient'] for x in recs),
     median_seconds=sorted(x['seconds'] for x in recs)[len(recs) // 2]), indent=2) + '\n')

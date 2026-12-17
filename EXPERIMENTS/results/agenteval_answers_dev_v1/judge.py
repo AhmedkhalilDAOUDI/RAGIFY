@@ -6,11 +6,12 @@ thinking off, JSON output. Verdicts stay in the gitignored derived folder; score
 Usage: python judge.py   (resumable)
 """
 from pathlib import Path
-import csv, json, re, sys
+import csv, json, os, re, sys
 import httpx
 repo = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(repo / 'EXPERIMENTS/results/agenteval_offline_scorer_v1'))
 import scorer  # dev key only
+ANS = 'answers_dev_v1' if os.environ.get('VARIANT', 'bm25') == 'bm25' else f"answers_dev_v1_{os.environ['VARIANT']}"
 MODEL = 'hf.co/HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive:Q8_0'
 RUBRIC = (
     "You grade answers to questions. You are given a question, the reference answer and a candidate answer. "
@@ -21,8 +22,8 @@ RUBRIC = (
 )
 der = repo / 'EXPERIMENTS/data/agenteval-v1-derived'
 qtext = {r['question_id']: r['question'] for r in csv.DictReader(open(repo / 'EXPERIMENTS/data/agenteval-v1/questions/train_questions.csv', encoding='utf-8-sig'))}
-recs = {x['question_id']: x for x in map(json.loads, (der / 'answers_dev_v1/raw.jsonl').open())}
-outp = der / 'answers_dev_v1/judge.jsonl'
+recs = {x['question_id']: x for x in map(json.loads, (der / ANS / 'raw.jsonl').open())}
+outp = der / ANS / 'judge.jsonl'
 done = {json.loads(l)['question_id'] for l in outp.open()} if outp.exists() else set()
 http = httpx.Client(timeout=300)
 with outp.open('a') as f:

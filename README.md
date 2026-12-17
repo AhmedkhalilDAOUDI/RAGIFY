@@ -44,6 +44,44 @@ All four runs use the same 2,200 labeled questions from the [AgentEval benchmark
 
 Scripts, counts and the chart are in [`EXPERIMENTS/results/agenteval_answers_dev_v1`](EXPERIMENTS/results/agenteval_answers_dev_v1). The benchmark data, replies and judge verdicts are not published, under the competition's terms.
 
+### AgentEval: retrieval setups compared (development split)
+
+![Grouped bar chart comparing six retrieval setups on 395 simple and 178 multi-hop AgentEval development questions: retrieval by exact ID and text level, evidence check, and correctness by local self-judge and strict match. The BM25 baseline with title rules leads every retrieval and correctness measure; the other five setups find the gold text for about a third of simple questions and almost no multi-hop questions.](EXPERIMENTS/results/agenteval_retrievers_dev_v1/fig_agenteval_dev_retrievers.png)
+
+| Question type | Setup | Retrieval, exact ID | Retrieval, text level | Evidence check passed | Correct (local self-judge) | Correct (strict match) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Simple (395) | BM25 + title rules (baseline) | 46.8% | 100.0% | 99.7% | 96.5% | 6.3% |
+|  | BM25 plain | 17.5% | 33.4% | 100.0% | 35.9% | 8.1% |
+|  | Dense | 15.4% | 31.4% | 97.0% | 33.2% | 8.1% |
+|  | Hybrid | 17.0% | 32.9% | 97.2% | 33.7% | 8.1% |
+|  | Hybrid + reranker | 17.5% | 33.4% | 100.0% | 34.2% | 7.8% |
+|  | GraphRAG | 17.2% | 34.9% | 100.0% | 35.4% | 7.8% |
+| Multi-hop (178) | BM25 + title rules (baseline) | 30.3% | 100.0% | 96.6% | 81.5% | 0.0% |
+|  | BM25 plain | 2.2% | 2.2% | 2.2% | 20.2% | 0.0% |
+|  | Dense | 0.0% | 0.6% | 3.4% | 12.9% | 0.0% |
+|  | Hybrid | 0.0% | 0.6% | 0.6% | 14.6% | 0.0% |
+|  | Hybrid + reranker | 0.0% | 0.6% | 5.6% | 12.9% | 0.0% |
+|  | GraphRAG | 0.0% | 0.6% | 8.4% | 11.2% | 0.0% |
+
+Every setup answered the same 573 development questions with the top 8 passages, the same answer prompt and the same local Qwen 3.5 9B model, which also graded the answers. Everything ran locally on one RTX desktop; no AgentEval text went to a hosted service.
+
+- **BM25 + title rules (baseline):** the BM25 result above, with title routing, neighbour expansion and same-title alternates.
+- **BM25 plain:** the same BM25 index (k1 1.2, b 0.75), top 8, with none of those rules.
+- **Dense:** cosine search over all-MiniLM-L6-v2 embeddings (served by Ollama).
+- **Hybrid:** reciprocal rank fusion (k 60) of the dense and BM25 top 40, as in RAGIFY's hybrid mode.
+- **Hybrid + reranker:** the fused top 40 reordered by Qwen3-Reranker-0.6B (yes/no relevance probability).
+- **GraphRAG:** hybrid plus RAGIFY's knowledge-graph expansion, then reranked, with 2 of the 8 slots kept for graph-reached passages. The graph was extracted by the 9B with RAGIFY's own extractor from the 308 distinct passage texts.
+
+The product normally uses NVIDIA-hosted embedding and reranking models; these runs swap in small local models to keep the benchmark data local, so they show what those small models do, not the hosted ones.
+
+**Conclusion.**
+- **The baseline's lead comes almost entirely from its title rules.** Without them, plain BM25 lands where the other setups do: about a third of simple questions retrieved at text level, against 100% with the rules. AgentEval questions often name their source documents, which those rules exploit.
+- **The reranker and the graph improve grounding, not retrieval.** They raise the simple-question evidence check to 100% and reduce multi-hop refusals, but they can only reorder or extend what search already found, so retrieval stays at the plain-search level.
+- **No setup solves multi-hop questions.** Without the title rules, at most 4 of 178 questions get both gold passages into the top 8.
+- **The self-judge figures are inflated.** The judge is the model that wrote the answers and is lenient; strict match stays at 6–8% for simple questions and 0% for multi-hop in every setup. Treat self-judge correctness as an upper estimate until a hand check is done.
+
+Scripts, counts and charts are in [`EXPERIMENTS/results/agenteval_retrievers_dev_v1`](EXPERIMENTS/results/agenteval_retrievers_dev_v1). Rankings, replies, graph extractions and judge verdicts contain benchmark text and are not published, under the competition's terms.
+
 ### Held-out benchmark: Regular RAG vs. GraphRAG
 
 Both systems answered the same **48 questions** over **80 fictional documents**. The set was frozen before the run, and neither system was tuned on it before this run; it has been used for development since, so later changes cannot be scored on it. The **96 responses** were graded by an automated reviewer that did not know which system wrote each response; no human grading was done. Regular RAG used hybrid retrieval with reranking; GraphRAG added graph-based expansion. Both used the same local Qwen2.5 14B model and passed only the top 2 passages (from 4 candidates) to it, a tighter setting than the product's default of 8.

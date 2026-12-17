@@ -1,0 +1,15 @@
+{
+  "variant": "dense",
+  "model": "hf.co/HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive:Q8_0",
+  "model_digest": "c10dd385a53aa574ac91ecd23343bc05a69e6ebb2667eea0f502a26f3f5c1af5",
+  "prompt_version": "grounded-v2-citations",
+  "think": false,
+  "temperature": 0,
+  "num_ctx": 8192,
+  "code_commit": "809c329 (release/fresh-ui)",
+  "rankings_sha256": "2e7d98ab6d2a1ec54faea733b24bd0b09d753c1c4ae625dbc68d4e3aa64f9118",
+  "questions": 573,
+  "failures": 0,
+  "abstentions": 94,
+  "median_seconds": 0.75
+}

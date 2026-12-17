@@ -1,0 +1,21 @@
+{
+  "questions": 230,
+  "embedder": "all-minilm:22m (Ollama on the RTX)",
+  "reranker": "hf.co/QuantFactory/Qwen3-Reranker-0.6B-GGUF:Q8_0, P(yes) / (P(yes) + P(no)) (Ollama on the RTX)",
+  "rerank_calls": 8959,
+  "candidates": 40,
+  "top_k": 8,
+  "rrf_k": 60,
+  "rerank_depth": 40,
+  "graph_seeds": 5,
+  "graph_limit": 10,
+  "graph_slots": 2,
+  "graph": {
+    "texts": 308,
+    "entities": 114,
+    "relations": 350,
+    "failed_texts": 0
+  },
+  "rankings_sha256": "d0c155fadb98d24d5b8eaf14324cf323dd6e2a0f5e31ac00e4469c5ea8a4f44b",
+  "bm25_plain": "BM25 k1 1.2, b 0.75, top 8, no title routing or neighbour expansion"
+}

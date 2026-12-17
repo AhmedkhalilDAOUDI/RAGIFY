@@ -10,8 +10,11 @@ Question type comes from the key: 'simple' has one gold passage, 'multi-hop' has
                  and by text (identical copies merged: a cited copy of a gold passage's text counts as that passage).
 """
 from pathlib import Path
-import ast, csv, json, sys
+import ast, csv, json, os, sys
 repo = Path(__file__).resolve().parents[3]
+V = os.environ.get('VARIANT', 'bm25')  # bm25 = the frozen 698 rankings; others from agenteval_retrievers_dev_v1
+RES = Path(__file__).parent if V == 'bm25' else repo / f'EXPERIMENTS/results/agenteval_retrievers_dev_v1/{V}'
+ANS = 'answers_dev_v1' if V == 'bm25' else f'answers_dev_v1_{V}'
 sys.path.insert(0, str(repo / '.worktrees/fresh-ui/RAG/CODE'))
 from generation.citations import parse_citations
 from generation.context import Candidate, build_context
@@ -22,11 +25,12 @@ d = repo / 'EXPERIMENTS/data/agenteval-v1'; der = d.parent / 'agenteval-v1-deriv
 rd = lambda p: list(csv.DictReader(open(p, encoding='utf-8-sig', newline='')))
 corpus = {c['chunk_id']: c for c in rd(d / 'corpus/corpus.csv')}
 qtext = {r['question_id']: r['question'] for r in rd(d / 'questions/train_questions.csv')}
-top8 = {t: v['baseline'] for t, v in json.loads((der / 'second_source_v1/rankings.json').read_bytes()).items()}
-recs = {x['question_id']: x for x in map(json.loads, (der / 'answers_dev_v1/raw.jsonl').open())}
+top8 = ({t: v['baseline'] for t, v in json.loads((der / 'second_source_v1/rankings.json').read_bytes()).items()} if V == 'bm25'
+        else json.loads((der / 'retrievers_dev_v1/rankings.json').read_bytes())[V])
+recs = {x['question_id']: x for x in map(json.loads, (der / ANS / 'raw.jsonl').open())}
 assert set(recs) == set(scorer.key), f'{len(recs)} of 573 dev answers present'
 budget = GenerationSettings().context_token_budget
-jpath = der / 'answers_dev_v1/judge.jsonl'
+jpath = der / ANS / 'judge.jsonl'
 verdict = {x['question_id']: x['verdict'] for x in map(json.loads, jpath.open())} if jpath.exists() else {}
 pct = lambda a, n: dict(count=a, n=n, pct=round(100 * a / n, 1))
 rows = []
@@ -65,11 +69,11 @@ def table(rs):
                 refusals=sum(x['refused'] for x in rs), technical_failures=sum(x['failed'] for x in rs))
 
 
-out = dict(note='AgentEval dev (573), answers from the product grounded generation on the frozen 698 rankings; '
+out = dict(note='AgentEval dev (573), answers from the product grounded generation on the ' + ('frozen 698 BM25 rankings' if V == 'bm25' else f'{V} rankings (agenteval_retrievers_dev_v1)') + '; '
                 'local Qwen 3.5 9B Uncensored. Automatic scoring plus a local self-judge (same model). Test split not read.',
            all=table(rows), simple=table([x for x in rows if x['type'] == 'simple']),
            multi_hop=table([x for x in rows if x['type'] == 'multi-hop']),
-           run=json.loads(Path(__file__).with_name('run_config.json').read_text()))
-assert out['all']['retrieval_exact_id']['count'] == 239  # the frozen 698 configuration on dev
-Path(__file__).with_name('aggregate.json').write_text(json.dumps(out, indent=2) + '\n')
+           variant=V, run=json.loads((RES / 'run_config.json').read_text()))
+assert V != 'bm25' or out['all']['retrieval_exact_id']['count'] == 239  # the frozen 698 configuration on dev
+(RES / 'aggregate.json').write_text(json.dumps(out, indent=2) + '\n')
 print(json.dumps({k: out[k] for k in ('all', 'simple', 'multi_hop')}, indent=1))
