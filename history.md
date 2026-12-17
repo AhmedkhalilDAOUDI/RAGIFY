@@ -326,6 +326,24 @@ Enrollment or personal paperwork and source corpora are not part of this public 
 - **Synthetic QA:** hybrid with reranking 80/100 vs GraphRAG 76/100 multi-hop fully correct, exact McNemar p = 0.5716; 71/100 fully attributed in either arm.
 - **Defense demo:** 4/4 local acceptance checks passed; labeled screenshot reconstruction prepared. Hosted end-to-end readiness still open.
 
+### 2026-12-17: AgentEval development answer comparison
+
+Six local setups generated answers on the same 573 AgentEval development questions (395 single-passage and 178 two-passage), with eight retrieved passages per question. The table compares plain BM25 with the bundled BM25 setup that adds title routing, neighboring passages, and same-title alternates.
+
+| Metric (development only) | Plain BM25 | BM25 with title and neighbor rules |
+| --- | ---: | ---: |
+| All required exact passage IDs in top 8 | 73/573 (12.7%) | 239/573 (41.7%) |
+| All required passage text in top 8, any source | 136/573 (23.7%) | 573/573 (100%) |
+| Passed sentence-level citation check | 399/573 (69.6%) | 566/573 (98.8%) |
+| Same-model judge marked correct | 178/573 (31.1%) | 526/573 (91.8%) |
+| Exact gold phrase present | 32/573 (5.6%) | 25/573 (4.4%) |
+
+The citation check verifies references to supplied passages, not whether those passages support each claim. The same local Qwen 3.5 9B generated and judged the answers; neither its score nor exact phrase matching establishes independent answer accuracy. Identical text from any source does not verify document provenance. The comparison is exploratory: it compares bundled setups and does not isolate the effect of title routing.
+
+The earlier “no answers were generated” note describes the Dec 16 snapshot. This run generated answers on the development split only, not on the 1,627-question fixed test split. Exact-ID retrieval remains **459/1,627 (28.2%)** on that split and **698/2,200 (31.7%)** overall.
+
+Source: [published six-setup comparison and aggregate results](https://github.com/AhmedkhalilDAOUDI/RAGIFY/commit/e30433cc07221e41166729f632dd4bca0ecf04c7). Status: exploratory; frozen retrieval results unchanged.
+
 ## How to update this file
 
 Append one dated entry per change, newest last, using this shape:
