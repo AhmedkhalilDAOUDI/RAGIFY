@@ -25,6 +25,8 @@ Condition names follow the evaluation protocol (`EXPERIMENTS/PROTOCOL.md`): C2 d
 | C4 hybrid | 0.767 | 0.724 | 0.988 | 0.836 |
 | **C5 hybrid + reranking** | **0.826** | **0.802** | **0.996** | **0.905** |
 
+![Bar chart, hosted NVIDIA models, MultiHop-RAG test split, 2,105 questions per mode: Recall@8 and nDCG@8 with 95% CIs for dense (0.752, 0.702), sparse (0.725, 0.689), hybrid (0.767, 0.724) and hybrid + rerank (0.826, 0.802).](EXPERIMENTS/charts/fig2_multihop_retrieval_modes.png)
+
 Reranking added 0.059 Recall@8 over hybrid (95% CI 0.051 to 0.068, Holm p = 0.0003).
 Inference questions were the hardest type for every setup: C5 reached Recall@8 0.764 on them, against 0.876 on comparison and 0.841 on temporal questions.
 
@@ -81,9 +83,20 @@ Both suites used fictional documents, a local Qwen2.5 14B model, a deterministic
 - **heldout_v1 with more passages** (development rerun, same model and graph): with 4 passages from 8 candidates instead of 2 from 4, both arms answered 23 of 30 multi-hop questions correctly, so most of GraphRAG's earlier lead came from the very small context. With 6 passages the result was 24 against 25.
 - **Answer prompt** (heldout_v1, 48 questions, hosted NVIDIA answer model): the citation prompt v2 and a parts-based prompt v3 both answered 35 of 48 correctly (exact McNemar p = 1.0), so v2 stayed.
 
+### AgentEval
+
+**AgentEval** (Kaggle grounded-RAG benchmark, 2,200 labelled questions): BM25 with neighbouring passages and title routing put all required evidence in the top 8 for 698 questions (31.7%), against 193 (8.8%) for plain BM25. Without the title rules, every setup, GraphRAG included, retrieves both gold passages for at most 4 of 178 multi-hop development questions. A dev audit found that every remaining miss is a word-for-word twin of a passage already retrieved, with nothing in the text to tell them apart, so 698 stays the final figure. A diagnosis showed why the graph cannot help there: none of the 178 multi-hop gold passage pairs share an entity, because the questions link the two passages only by naming the documents' titles. [Answers on the development split](EXPERIMENTS/results/agenteval_answers_dev_v1) · [Six retrieval setups compared](EXPERIMENTS/results/agenteval_retrievers_dev_v1)
+
+![Bar chart: plain keyword search found all evidence for 193 of 2,200 questions (8.8%); adding neighboring passages raised this to 540 (24.5%); title routing raised it to 691 (31.4%); using spare slots for same-title alternatives raised it to 698 (31.7%).](docs/evaluation/agenteval-retrieval-progress.svg)
+
+![Grouped bar chart, BM25 retrieval, for Simple RAG (395 questions) and Multi-hop RAG (178 questions): retrieval by exact passage ID 46.8% and 30.3%, by text level 100% for both; evidence check passed 99.7% and 96.6%; correct answers by the local self-judge 96.5% and 81.5% (strict match 6.3% and 0.0%).](EXPERIMENTS/results/agenteval_answers_dev_v1/fig_agenteval_dev_three_metrics.png)
+
+![Grouped bar chart comparing six retrieval setups on 395 simple and 178 multi-hop AgentEval development questions: retrieval by exact ID and text level, evidence check, and correctness by local self-judge and strict match. The BM25 baseline with title rules leads every retrieval and correctness measure; the other five setups find the gold text for about a third of simple questions and almost no multi-hop questions.](EXPERIMENTS/results/agenteval_retrievers_dev_v1/fig_agenteval_dev_retrievers.png)
+
+The AgentEval answer figures use the same local Qwen 3.5 9B model for answers and for grading, which is lenient, so treat the correctness figures as an upper estimate.
+
 ### Other evaluations
 
-- **AgentEval** (Kaggle grounded-RAG benchmark, 2,200 labelled questions): BM25 with neighbouring passages and title routing put all required evidence in the top 8 for 698 questions (31.7%), against 193 (8.8%) for plain BM25. Without the title rules, every setup, GraphRAG included, retrieves both gold passages for at most 4 of 178 multi-hop development questions. A dev audit found that every remaining miss is a word-for-word twin of a passage already retrieved, with nothing in the text to tell them apart, so 698 stays the final figure. A diagnosis showed why the graph cannot help there: none of the 178 multi-hop gold passage pairs share an entity, because the questions link the two passages only by naming the documents' titles. [Answers on the development split](EXPERIMENTS/results/agenteval_answers_dev_v1) · [Six retrieval setups compared](EXPERIMENTS/results/agenteval_retrievers_dev_v1)
 - **Clause metadata:** on 120 frozen questions, adding verified clause labels raised the reply rate from 28% to 82% on the 100 answerable cases. This measures response behaviour, not answer accuracy. [Protocol, counts and limitations](docs/evaluation/clause-metadata.md)
 - **French WCAG 2.1** (public accessibility guidelines, French text, keyword retrieval): the exact supporting span was in the top 8 for 88 of 100 answerable questions, and 85 after context packing. A separate audit judged 89 contexts sufficient, 8 insufficient and 3 uncertain. These figures are provisional and measure retrieval only.
 
