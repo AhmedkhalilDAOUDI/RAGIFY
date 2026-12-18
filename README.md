@@ -67,9 +67,9 @@ C6 adds a knowledge graph built from the 609 articles: 29,414 entities (people, 
 
 #### Other MultiHop-RAG findings
 
-- **Development split, hosted models, 150 answerable questions:** Recall@8 was 0.831 for C5, 0.783 for hybrid, 0.759 for dense and 0.751 for BM25. All gold articles reached the top 8 for 95, 83, 79 and 73 questions.
+- **Development split, hosted models, 150 answerable questions:** Recall@8 was 0.831 for C5, 0.783 for hybrid, 0.759 for dense and 0.751 for BM25. All gold articles reached the top 8 for 95, 83, 79 and 73 questions. For C5, the share of questions with every gold article retrieved grows with depth: 21% at 2 passages, 43% at 4, 63% at 8, 67% at 12 and 74% at 16.
 - **Retrieval depth, development split (200 questions, 50 with no answer, C5, hosted answer model):** passing 16 passages instead of 8 did not help: 129 against 131 correct (exact McNemar p = 0.86).
-- **Sibling chunks and title weighting (BM25, 2,105 test questions):** both lowered Recall@8. Title weighting cost 0.025, and adding neighbouring chunks cost 0.135 to 0.208 (all Holm p = 0.0004). Both stay off.
+- **Sibling chunks and title weighting (BM25, 2,105 test questions):** both lowered Recall@8. Title weighting cost 0.025, and adding neighbouring chunks cost 0.135 to 0.208 (all Holm p = 0.0004). Both stay off. Routing by document title, which helps on AgentEval, changed no ranking on MultiHop-RAG.
 - **Excluded:** a development answer run testing article dates was invalid and is not reported.
 
 ### Earlier synthetic paired suites
@@ -78,11 +78,24 @@ Both suites used fictional documents, a local Qwen2.5 14B model, a deterministic
 
 - **heldout_v1** (48 questions over 80 documents, frozen before the run and used for development since): on the 30 multi-hop questions, C5 answered 17 fully correctly and C6 22 (exact McNemar p = 0.180). An automated reviewer graded the answers without knowing which system wrote them.
 - **heldout_v2** (140 questions over 250 documents, frozen before the run, primary endpoint preregistered): on the 100 multi-hop questions, C5 answered 80 correctly and C6 76 (exact McNemar p = 0.5716). A language-model grader labelled all answers blind to the system.
+- **heldout_v1 with more passages** (development rerun, same model and graph): with 4 passages from 8 candidates instead of 2 from 4, both arms answered 23 of 30 multi-hop questions correctly, so most of GraphRAG's earlier lead came from the very small context. With 6 passages the result was 24 against 25.
+- **Answer prompt** (heldout_v1, 48 questions, hosted NVIDIA answer model): the citation prompt v2 and a parts-based prompt v3 both answered 35 of 48 correctly (exact McNemar p = 1.0), so v2 stayed.
 
 ### Other evaluations
 
-- **AgentEval** (Kaggle grounded-RAG benchmark, 2,200 labelled questions): BM25 with neighbouring passages and title routing put all required evidence in the top 8 for 698 questions (31.7%), against 193 (8.8%) for plain BM25. Without the title rules, every setup, GraphRAG included, retrieves both gold passages for at most 4 of 178 multi-hop development questions. A diagnosis showed why the graph cannot help there: none of the 178 multi-hop gold passage pairs share an entity, because the questions link the two passages only by naming the documents' titles. [Answers on the development split](EXPERIMENTS/results/agenteval_answers_dev_v1) · [Six retrieval setups compared](EXPERIMENTS/results/agenteval_retrievers_dev_v1)
+- **AgentEval** (Kaggle grounded-RAG benchmark, 2,200 labelled questions): BM25 with neighbouring passages and title routing put all required evidence in the top 8 for 698 questions (31.7%), against 193 (8.8%) for plain BM25. Without the title rules, every setup, GraphRAG included, retrieves both gold passages for at most 4 of 178 multi-hop development questions. A dev audit found that every remaining miss is a word-for-word twin of a passage already retrieved, with nothing in the text to tell them apart, so 698 stays the final figure. A diagnosis showed why the graph cannot help there: none of the 178 multi-hop gold passage pairs share an entity, because the questions link the two passages only by naming the documents' titles. [Answers on the development split](EXPERIMENTS/results/agenteval_answers_dev_v1) · [Six retrieval setups compared](EXPERIMENTS/results/agenteval_retrievers_dev_v1)
 - **Clause metadata:** on 120 frozen questions, adding verified clause labels raised the reply rate from 28% to 82% on the 100 answerable cases. This measures response behaviour, not answer accuracy. [Protocol, counts and limitations](docs/evaluation/clause-metadata.md)
+- **French WCAG 2.1** (public accessibility guidelines, French text, keyword retrieval): the exact supporting span was in the top 8 for 88 of 100 answerable questions, and 85 after context packing. A separate audit judged 89 contexts sufficient, 8 insufficient and 3 uncertain. These figures are provisional and measure retrieval only.
+
+### Acceptance and controls
+
+These are self-checks by the author unless stated otherwise.
+
+- **Acceptance suite** (14 cases through the real API: upload, cited answer, refusal, rejected files, provider outage): the starting version passed 2 of 14; after the fixes, 14 of 14. Two independent reviews withheld sign-off and found checker false passes and citation-parser cases; all were fixed, and the 46 checker tests pass. [Cases, reviews and fix log](EXPERIMENTS/acceptance/README.md)
+- **Release check:** clean build, multi-document citations in the browser, abstention, restart persistence and tenant isolation all passed locally; the hosted checks were not run because no host was approved. [Results](EXPERIMENTS/release_check/README.md)
+- **Graph positive control:** with a bridge entity linking two synthetic documents, graph expansion added the passage that plain retrieval missed, and the answer cited both. This tests the mechanism only. [Protocol](EXPERIMENTS/positive_control/README.md)
+- **Known limitation, negative control:** with the bridge fact removed, C5 and C6 (with and without graph expansion) answered with the bridge person's name instead of abstaining, in 6 of 6 runs. No general fix was found that is safe, so it is documented, not fixed.
+- **Local demo check (16 Dec):** upload of a fictional PDF, grounded answer, citation to the correct page and refusal of an unsupported question: 4 of 4 passed.
 
 ## What it does
 
@@ -149,7 +162,10 @@ Run `docker compose up --build -d --wait`, then open <http://127.0.0.1:8000>. Us
 ```bash
 RAG/CODE/scripts/test.sh                      # Python suite; Neo4j tests run when NEO4J_* is set
 node --test RAG/CODE/frontend/tests/          # frontend logic
+RAG/CODE/scripts/e2e.sh                       # browser end-to-end test: open the workspace, upload, ask, cite
 ```
+
+The Python suite includes security tests (no account routes, rate limits by address, input and upload limits, unsafe filenames, generic error messages, security headers and CORS) and observability tests (request IDs, logs without document content, per-query summaries, readiness and liveness checks).
 
 ## Continuous integration
 
@@ -160,6 +176,8 @@ Every push and pull request runs the Python suite both offline from Neo4j and ag
 Datasets are not included. MultiHop-RAG (ODC-BY) is downloaded separately; see `EXPERIMENTS/DATASETS.md`.
 
 ## Reports and evaluation
+
+These reports are earlier drafts (5 and 6 Dec), written before the C5 vs. C6 results and while the retired ISO 9001 benchmark was still in use. The README above is current.
 
 - [Academic report (English)](docs/reports/Final_Report_EN.pdf)
 - [Rapport académique (français)](docs/reports/Final_Report_FR.pdf)
