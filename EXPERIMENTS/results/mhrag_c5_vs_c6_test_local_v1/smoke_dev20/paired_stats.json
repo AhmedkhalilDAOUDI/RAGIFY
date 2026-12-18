@@ -1,0 +1,270 @@
+{
+ "comparison": "C6 (graphrag) - C5 (hybrid_rerank), local models",
+ "n_pairs": 20,
+ "seed": 20261202,
+ "resamples": 10000,
+ "test": "two-sided paired sign-flip (Monte Carlo, +1 correction); CI = paired percentile bootstrap",
+ "holm_families": {
+  "overall": "recall@8 and ndcg@8 (2 tests); hit@8 and mrr unadjusted",
+  "per_type": "per metric, across the 3 question types (3 tests)"
+ },
+ "overall": {
+  "recall@8": {
+   "n": 20,
+   "c6": 0.7708,
+   "c5": 0.7792,
+   "diff": -0.0083,
+   "diff_ci95": [
+    -0.0667,
+    0.0583
+   ],
+   "p": 1.0,
+   "c6_better": 1,
+   "c5_better": 2,
+   "ties": 17,
+   "p_holm": 1.0
+  },
+  "ndcg@8": {
+   "n": 20,
+   "c6": 0.717,
+   "c5": 0.7222,
+   "diff": -0.0052,
+   "diff_ci95": [
+    -0.0383,
+    0.0278
+   ],
+   "p": 1.0,
+   "c6_better": 2,
+   "c5_better": 2,
+   "ties": 16,
+   "p_holm": 1.0
+  },
+  "hit@8": {
+   "n": 20,
+   "c6": 1,
+   "c5": 0.95,
+   "diff": 0.05,
+   "diff_ci95": [
+    0.0,
+    0.15
+   ],
+   "p": 1.0,
+   "c6_better": 1,
+   "c5_better": 0,
+   "ties": 19
+  },
+  "mrr": {
+   "n": 20,
+   "c6": 0.8017,
+   "c5": 0.7917,
+   "diff": 0.01,
+   "diff_ci95": [
+    0.0,
+    0.03
+   ],
+   "p": 1.0,
+   "c6_better": 1,
+   "c5_better": 0,
+   "ties": 19
+  }
+ },
+ "by_type": {
+  "comparison_query": {
+   "recall@8": {
+    "n": 6,
+    "c6": 0.8056,
+    "c5": 0.7778,
+    "diff": 0.0278,
+    "diff_ci95": [
+     -0.1667,
+     0.25
+    ],
+    "p": 1.0,
+    "c6_better": 1,
+    "c5_better": 1,
+    "ties": 4,
+    "p_holm": 1.0
+   },
+   "ndcg@8": {
+    "n": 6,
+    "c6": 0.7436,
+    "c5": 0.7377,
+    "diff": 0.0058,
+    "diff_ci95": [
+     -0.1011,
+     0.1186
+    ],
+    "p": 1.0,
+    "c6_better": 1,
+    "c5_better": 1,
+    "ties": 4,
+    "p_holm": 1.0
+   },
+   "hit@8": {
+    "n": 6,
+    "c6": 1,
+    "c5": 0.8333,
+    "diff": 0.1667,
+    "diff_ci95": [
+     0.0,
+     0.5
+    ],
+    "p": 1.0,
+    "c6_better": 1,
+    "c5_better": 0,
+    "ties": 5,
+    "p_holm": 1.0
+   },
+   "mrr": {
+    "n": 6,
+    "c6": 0.7833,
+    "c5": 0.75,
+    "diff": 0.0333,
+    "diff_ci95": [
+     0.0,
+     0.1
+    ],
+    "p": 1.0,
+    "c6_better": 1,
+    "c5_better": 0,
+    "ties": 5,
+    "p_holm": 1.0
+   }
+  },
+  "inference_query": {
+   "recall@8": {
+    "n": 8,
+    "c6": 0.7396,
+    "c5": 0.7396,
+    "diff": 0.0,
+    "diff_ci95": [
+     0.0,
+     0.0
+    ],
+    "p": 1.0,
+    "c6_better": 0,
+    "c5_better": 0,
+    "ties": 8,
+    "p_holm": 1.0
+   },
+   "ndcg@8": {
+    "n": 8,
+    "c6": 0.7184,
+    "c5": 0.7163,
+    "diff": 0.0021,
+    "diff_ci95": [
+     0.0,
+     0.0064
+    ],
+    "p": 1.0,
+    "c6_better": 1,
+    "c5_better": 0,
+    "ties": 7,
+    "p_holm": 1.0
+   },
+   "hit@8": {
+    "n": 8,
+    "c6": 1,
+    "c5": 1,
+    "diff": 0,
+    "diff_ci95": [
+     0.0,
+     0.0
+    ],
+    "p": 1.0,
+    "c6_better": 0,
+    "c5_better": 0,
+    "ties": 8,
+    "p_holm": 1.0
+   },
+   "mrr": {
+    "n": 8,
+    "c6": 0.875,
+    "c5": 0.875,
+    "diff": 0.0,
+    "diff_ci95": [
+     0.0,
+     0.0
+    ],
+    "p": 1.0,
+    "c6_better": 0,
+    "c5_better": 0,
+    "ties": 8,
+    "p_holm": 1.0
+   }
+  },
+  "temporal_query": {
+   "recall@8": {
+    "n": 6,
+    "c6": 0.7778,
+    "c5": 0.8333,
+    "diff": -0.0556,
+    "diff_ci95": [
+     -0.1667,
+     0.0
+    ],
+    "p": 1.0,
+    "c6_better": 0,
+    "c5_better": 1,
+    "ties": 5,
+    "p_holm": 1.0
+   },
+   "ndcg@8": {
+    "n": 6,
+    "c6": 0.6884,
+    "c5": 0.7144,
+    "diff": -0.0261,
+    "diff_ci95": [
+     -0.0782,
+     0.0
+    ],
+    "p": 1.0,
+    "c6_better": 0,
+    "c5_better": 1,
+    "ties": 5,
+    "p_holm": 1.0
+   },
+   "hit@8": {
+    "n": 6,
+    "c6": 1,
+    "c5": 1,
+    "diff": 0,
+    "diff_ci95": [
+     0.0,
+     0.0
+    ],
+    "p": 1.0,
+    "c6_better": 0,
+    "c5_better": 0,
+    "ties": 6,
+    "p_holm": 1.0
+   },
+   "mrr": {
+    "n": 6,
+    "c6": 0.7222,
+    "c5": 0.7222,
+    "diff": 0.0,
+    "diff_ci95": [
+     0.0,
+     0.0
+    ],
+    "p": 1.0,
+    "c6_better": 0,
+    "c5_better": 0,
+    "ties": 6,
+    "p_holm": 1.0
+   }
+  }
+ },
+ "graph_effect": {
+  "questions": 20,
+  "with_novel_doc": 8,
+  "novel_docs": 10,
+  "novel_gold_docs": 1,
+  "with_novel_gold_doc": 1,
+  "with_gold_doc_lost_vs_c5": 4,
+  "gold_docs_lost_vs_c5": 4,
+  "graph_found_sum": 200,
+  "note": "novel = in the C6 top 8 but in neither the C5 nor the hybrid top 8 (document level)"
+ }
+}

@@ -1,0 +1,102 @@
+{
+ "questions": 400,
+ "models": {
+  "generation": "hf.co/HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive:Q8_0",
+  "generation_digest": "c10dd385a53aa574ac91ecd23343bc05a69e6ebb2667eea0f502a26f3f5c1af5",
+  "temperature": 0,
+  "think": false,
+  "num_ctx": 8192,
+  "embedding": "all-minilm:22m",
+  "embedding_digest": "1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef",
+  "reranking": "hf.co/QuantFactory/Qwen3-Reranker-0.6B-GGUF:Q8_0",
+  "reranking_digest": "d1fbfc6fcfab1863adf923fa92de115882793f0cab8759a80a7bd5de04d50e98",
+  "graph_extraction": "deepseek-chat (2026-12-15 EvalDs graph, read only)"
+ },
+ "arms": {
+  "hybrid_rerank": {
+   "answerable": {
+    "n": 300,
+    "correct": 208,
+    "refusals": 0,
+    "technical_failures": 1
+   },
+   "null": {
+    "n": 100,
+    "correct_abstentions": 62,
+    "technical_failures": 7
+   },
+   "technical_failures_by_kind": {
+    "token_budget": 8
+   },
+   "pipeline_error_rows": 0,
+   "citation_precision_mean": 0.7158,
+   "citation_precision_n": 297,
+   "citation_recall_mean": 0.7353,
+   "citation_recall_n": 300,
+   "accuracy_by_type": {
+    "comparison_query": {
+     "n": 100,
+     "correct": 54
+    },
+    "inference_query": {
+     "n": 100,
+     "correct": 96
+    },
+    "temporal_query": {
+     "n": 100,
+     "correct": 58
+    }
+   }
+  },
+  "graphrag": {
+   "answerable": {
+    "n": 300,
+    "correct": 203,
+    "refusals": 0,
+    "technical_failures": 2
+   },
+   "null": {
+    "n": 100,
+    "correct_abstentions": 60,
+    "technical_failures": 7
+   },
+   "technical_failures_by_kind": {
+    "token_budget": 9
+   },
+   "pipeline_error_rows": 0,
+   "citation_precision_mean": 0.7341,
+   "citation_precision_n": 298,
+   "citation_recall_mean": 0.7286,
+   "citation_recall_n": 300,
+   "accuracy_by_type": {
+    "comparison_query": {
+     "n": 100,
+     "correct": 55
+    },
+    "inference_query": {
+     "n": 100,
+     "correct": 97
+    },
+    "temporal_query": {
+     "n": 100,
+     "correct": 51
+    }
+   }
+  }
+ },
+ "paired": {
+  "answerable": {
+   "n": 300,
+   "c6_only_correct": 7,
+   "c5_only_correct": 12,
+   "mcnemar_exact_p": 0.3593
+  },
+  "null": {
+   "n": 100,
+   "c6_only_abstained": 5,
+   "c5_only_abstained": 7,
+   "mcnemar_exact_p": 0.7744
+  }
+ },
+ "note": "technical failures count as wrong for accuracy and are reported separately; refusals are INSUFFICIENT_EVIDENCE answers without a technical failure"
+}

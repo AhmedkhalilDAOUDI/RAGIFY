@@ -1,0 +1,59 @@
+{
+ "split": "dev",
+ "queries": 20,
+ "modes": [
+  "hybrid",
+  "hybrid_rerank",
+  "graphrag"
+ ],
+ "top_k": 8,
+ "candidates": 40,
+ "owner": "eval-mhrag",
+ "neo4j": {
+  "database": "neo4j",
+  "label_prefix": "EvalDs",
+  "graph": {
+   "entities": 29414,
+   "relations": 50705
+  },
+  "chunks": 7485
+ },
+ "models": {
+  "embedding": "all-minilm:22m",
+  "embedding_digest": "1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef",
+  "reranking": "hf.co/QuantFactory/Qwen3-Reranker-0.6B-GGUF:Q8_0",
+  "reranking_digest": "d1fbfc6fcfab1863adf923fa92de115882793f0cab8759a80a7bd5de04d50e98",
+  "reranking_score": "P(yes) / (P(yes) + P(no)), first answer token, top 20 logprobs",
+  "graph_extraction": "deepseek-chat (2026-12-15, existing graph, no new calls)",
+  "note": "local stand-ins; not the production NIM embedding or reranker"
+ },
+ "pipeline": {
+  "rrf_k": 60,
+  "rerank_depth": 40,
+  "graph_seeds": 5,
+  "graph_limit": 10,
+  "graph_slots": 2,
+  "generation": {
+   "context_token_budget": 4096,
+   "max_tokens": 1024,
+   "retry_max_tokens": 2048,
+   "model": null
+  },
+  "indexing": {
+   "strategy": "structure",
+   "chunk_size": 1200,
+   "chunk_overlap": 150
+  }
+ },
+ "commit": "6ce3bd553c6cf9db25506a2ef09c33fc02ee07e3",
+ "dataset": {
+  "name": "MultiHop-RAG",
+  "revision": "71ac0d0bd1f951d2d6b70311f7d2ae404e1ffa82",
+  "sha256": {
+   "corpus.json": "20b61b5ab84de84a927420c5d265b7ec8d859ae49980699958a787ade9e4d28f",
+   "MultiHopRAG.json": "03cfb4926461f868684903aadc8024447bdda5bb3f6804741424cce338515bff"
+  },
+  "split_seed": 20261202
+ },
+ "started": "2026-12-17T20:56:45+0000"
+}

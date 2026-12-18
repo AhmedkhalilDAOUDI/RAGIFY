@@ -1,0 +1,24 @@
+{
+ "split": "test_gen",
+ "queries": 400,
+ "modes": [
+  "hybrid_rerank",
+  "graphrag"
+ ],
+ "top_k": 8,
+ "candidates": 40,
+ "models": {
+  "generation": "hf.co/HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive:Q8_0",
+  "generation_digest": "c10dd385a53aa574ac91ecd23343bc05a69e6ebb2667eea0f502a26f3f5c1af5",
+  "temperature": 0,
+  "think": false,
+  "num_ctx": 8192,
+  "embedding": "all-minilm:22m",
+  "embedding_digest": "1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef",
+  "reranking": "hf.co/QuantFactory/Qwen3-Reranker-0.6B-GGUF:Q8_0",
+  "reranking_digest": "d1fbfc6fcfab1863adf923fa92de115882793f0cab8759a80a7bd5de04d50e98",
+  "graph_extraction": "deepseek-chat (2026-12-15 EvalDs graph, read only)"
+ },
+ "source_digest": "b011cd70492708c91097ab9dad25d10e5321d6fb91684c7bce97ee09498a0e61",
+ "started": "2026-12-17T22:34:51+0000"
+}

@@ -98,6 +98,42 @@ Both systems declined all **10 unsupported questions**. Of those refusals, **3/1
 
 GraphRAG led on this set, but the difference is not statistically significant: on the 30 paired multi-hop questions, GraphRAG alone was right on 7 and Regular RAG alone on 2 (exact McNemar test, **p = 0.180**). At this effect size, about 91 paired multi-hop questions would be needed for 80% power. This is a synthetic, controlled benchmark using local deterministic embedding and reranking, not a measure of production accuracy.
 
+### MultiHop-RAG test split: reranked hybrid (C5) vs. GraphRAG (C6), local models
+
+Both arms ran through the product pipeline on all **2,105 test questions**, with the top 8 passages in each case. Then **400 stratified questions** (100 per type, including 100 with no answer) were answered by each arm, 800 answers in total. Every model ran locally on the RTX desktop:
+
+- embeddings: all-MiniLM
+- reranker: Qwen3-Reranker-0.6B
+- answers: Qwen 3.5 9B at temperature 0
+
+The graph is the finished 15 Dec DeepSeek extraction, read only. No paid or hosted model calls were made. All runs completed with 0 technical failures and 0 pipeline errors.
+
+![Left: Recall@8, nDCG@8, Hit@8 and MRR@8 with 95% CIs for hybrid, C5 and C6 on 2,105 test questions; C5 leads on Recall@8 (0.796 vs 0.770) and nDCG@8 (0.761 vs 0.746). Right: C6 minus C5 by question type, all negative, Holm p < 0.001.](EXPERIMENTS/results/mhrag_c5_vs_c6_test_local_v1/fig_mhrag_c5_c6_retrieval.png)
+
+| Retrieval, n = 2,105 | Hybrid | C5 | C6 | C6 − C5 [95% CI] | p (Holm) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Recall@8 | 0.686 | 0.796 | 0.770 | −0.027 [−0.033, −0.021] | 0.0002 |
+| nDCG@8 | 0.641 | 0.761 | 0.746 | −0.014 [−0.018, −0.011] | 0.0002 |
+| Hit@8 | 0.968 | 0.996 | 0.992 | −0.004 [−0.008, −0.001] | 0.032 (unadjusted) |
+| MRR@8 | 0.777 | 0.871 | 0.870 | −0.001 [−0.002, 0.001] | 0.35 (unadjusted) |
+
+![Answers on 400 test questions: correct answers 208/300 (C5) vs 203/300 (C6), correct abstentions on no-answer questions 62/100 vs 60/100, with per-type results.](EXPERIMENTS/results/mhrag_c5_vs_c6_test_local_v1/fig_mhrag_c5_c6_answers.png)
+
+| Answers, 400 questions | C5 | C6 | Exact McNemar p |
+| --- | ---: | ---: | ---: |
+| Correct, answerable questions (n = 300) | 208 (69.3%) | 203 (67.7%) | 0.36 |
+| Correct abstentions, no-answer questions (n = 100) | 62 | 60 | 0.77 |
+| Answerable questions refused | 0 | 0 | |
+
+**Result:** adding the graph lowered Recall@8 by 2.7 points. The drop is significant overall and within each of the three question types (Holm p ≤ 0.0003). The graph added 963 documents that C5 had not retrieved, of which only 47 were gold, and it displaced a gold document C5 had kept on 232 questions. Answer accuracy did not differ significantly.
+
+**Caveats:**
+- The embedding model and reranker are local stand-ins. The hosted NVIDIA run reached C5 Recall@8 0.826 on the same split, so only the gap within this run is comparable.
+- The graph has not been rebuilt with a local model.
+- This test sits outside the protocol's original family of four Holm-corrected comparisons.
+
+[Setup, by-type tables and files](EXPERIMENTS/results/mhrag_c5_vs_c6_test_local_v1/RESULTS.md)
+
 ### Retrieval metrics: keyword search on MultiHop-RAG (development split)
 
 BM25 keyword search alone, on the public MultiHop-RAG benchmark: 150 answerable development questions, 609 articles, 7,485 chunks, no provider calls.
