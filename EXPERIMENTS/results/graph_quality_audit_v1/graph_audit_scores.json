@@ -1,0 +1,30 @@
+{
+ "entity": {
+  "graded": 242,
+  "ungraded": 0,
+  "correct": 222,
+  "wrong": 14,
+  "generic": 6,
+  "precision": 0.917,
+  "precision_ci95": [
+   0.876,
+   0.946
+  ],
+  "recall_estimate_g01_g20": 0.814,
+  "recall_missed_listed": 44
+ },
+ "relation": {
+  "graded": 223,
+  "ungraded": 0,
+  "correct": 176,
+  "wrong": 35,
+  "generic": 12,
+  "precision": 0.789,
+  "precision_ci95": [
+   0.731,
+   0.838
+  ],
+  "recall_estimate_g01_g20": 0.655,
+  "recall_missed_listed": 69
+ }
+}

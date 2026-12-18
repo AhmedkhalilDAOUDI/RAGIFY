@@ -67,6 +67,10 @@ C6 adds a knowledge graph built from the 609 articles: 29,414 entities (people, 
 
 [Setup, by-type tables and files](EXPERIMENTS/results/mhrag_c5_vs_c6_test_local_v1/RESULTS.md)
 
+**No-retrieval baseline (C1):** the same answer model, given no passages, answered 200 of the 300 answerable questions. That is not significantly fewer than C5's 208 (exact McNemar p = 0.28) or C6's 203 (p = 0.78). Split by answer form (exploratory, chosen after the results), retrieval helps on the 120 questions with a named answer: 113 correct for C5 against 102 for C1 (p = 0.0074). On the 180 yes/no questions every arm is close to a coin flip (49% to 54%). C1's score is likely inflated: the articles are late-2023 news the model may already know, and the scorer only checks that the answer appears in the reply, which favours C1's replies (median 349 words, against 159 for C5). [C1 results](EXPERIMENTS/results/mhrag_c1_llm_only_test_local_v1/RESULTS.md)
+
+**Graph quality:** a hand-graded audit of the DeepSeek graph checked 465 extracted items from 50 random passages against the passage text. Entity precision was 0.917 (95% CI 0.876 to 0.946) and relation precision 0.789 (0.731 to 0.838). 60% of the sampled relations were the untyped `RELATED_TO`. On 20 of the passages, estimated recall was 0.81 for entities and 0.66 for relations, so about a third of the important links never became edges. One grader, no second annotator. [Audit results](EXPERIMENTS/results/graph_quality_audit_v1/AUDIT_RESULTS.md)
+
 #### Other MultiHop-RAG findings
 
 - **Development split, hosted models, 150 answerable questions:** Recall@8 was 0.831 for C5, 0.783 for hybrid, 0.759 for dense and 0.751 for BM25. All gold articles reached the top 8 for 95, 83, 79 and 73 questions. For C5, the share of questions with every gold article retrieved grows with depth: 21% at 2 passages, 43% at 4, 63% at 8, 67% at 12 and 74% at 16.

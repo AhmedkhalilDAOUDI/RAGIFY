@@ -1,0 +1,16 @@
+{
+ "split": "test_gen",
+ "queries": 400,
+ "modes": [
+  "llm_only"
+ ],
+ "models": {
+  "generation": "hf.co/HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive:Q8_0",
+  "generation_digest": "c10dd385a53aa574ac91ecd23343bc05a69e6ebb2667eea0f502a26f3f5c1af5",
+  "temperature": 0,
+  "think": false,
+  "num_ctx": 8192
+ },
+ "source_digest": "b011cd70492708c91097ab9dad25d10e5321d6fb91684c7bce97ee09498a0e61",
+ "started": "2026-12-18T11:49:23+0000"
+}

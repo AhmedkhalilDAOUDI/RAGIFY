@@ -1,0 +1,98 @@
+{
+ "questions": 400,
+ "arms": {
+  "llm_only": {
+   "answerable_correct": 200,
+   "answerable_n": 300,
+   "answerable_technical_failures": 1,
+   "null_correct_abstentions": 0,
+   "null_n": 100,
+   "null_technical_failures": 13,
+   "accuracy_by_type": {
+    "comparison_query": "59/100",
+    "inference_query": "84/100",
+    "temporal_query": "57/100"
+   }
+  },
+  "hybrid_rerank": {
+   "answerable_correct": 208,
+   "answerable_n": 300,
+   "answerable_technical_failures": 1,
+   "null_correct_abstentions": 62,
+   "null_n": 100,
+   "null_technical_failures": 7,
+   "accuracy_by_type": {
+    "comparison_query": "54/100",
+    "inference_query": "96/100",
+    "temporal_query": "58/100"
+   }
+  },
+  "graphrag": {
+   "answerable_correct": 203,
+   "answerable_n": 300,
+   "answerable_technical_failures": 2,
+   "null_correct_abstentions": 60,
+   "null_n": 100,
+   "null_technical_failures": 7,
+   "accuracy_by_type": {
+    "comparison_query": "55/100",
+    "inference_query": "97/100",
+    "temporal_query": "51/100"
+   }
+  }
+ },
+ "paired_answerable": {
+  "hybrid_rerank_vs_llm_only": {
+   "n": 300,
+   "only_retrieval_correct": 25,
+   "only_llm_only_correct": 17,
+   "mcnemar_exact_p": 0.27995623852893914
+  },
+  "graphrag_vs_llm_only": {
+   "n": 300,
+   "only_retrieval_correct": 28,
+   "only_llm_only_correct": 25,
+   "mcnemar_exact_p": 0.7838463022094988
+  }
+ },
+ "exploratory_by_answer_form": {
+  "yes_no_hybrid_rerank_vs_llm_only": {
+   "n": 180,
+   "llm_only_correct": 98,
+   "retrieval_correct": 95,
+   "only_retrieval_correct": 12,
+   "only_llm_only_correct": 15,
+   "mcnemar_exact_p": 0.7011080384254456
+  },
+  "yes_no_graphrag_vs_llm_only": {
+   "n": 180,
+   "llm_only_correct": 98,
+   "retrieval_correct": 89,
+   "only_retrieval_correct": 14,
+   "only_llm_only_correct": 23,
+   "mcnemar_exact_p": 0.18774155899882317
+  },
+  "entity_hybrid_rerank_vs_llm_only": {
+   "n": 120,
+   "llm_only_correct": 102,
+   "retrieval_correct": 113,
+   "only_retrieval_correct": 13,
+   "only_llm_only_correct": 2,
+   "mcnemar_exact_p": 0.00738525390625
+  },
+  "entity_graphrag_vs_llm_only": {
+   "n": 120,
+   "llm_only_correct": 102,
+   "retrieval_correct": 114,
+   "only_retrieval_correct": 14,
+   "only_llm_only_correct": 2,
+   "mcnemar_exact_p": 0.004180908203125
+  }
+ },
+ "median_answer_words": {
+  "llm_only": 349,
+  "hybrid_rerank": 159,
+  "graphrag": 164
+ },
+ "note": "technical failures (token budget, transport) count as wrong; C1 prompt has no abstention rule"
+}

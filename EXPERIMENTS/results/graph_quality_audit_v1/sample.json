@@ -1,0 +1,406 @@
+{
+ "seed": 20261218,
+ "owner": "eval-mhrag",
+ "chunks": [
+  {
+   "chunk": "G01",
+   "chunk_id": "740bbf445fcfc7ab:0:2751:structure:1200:150",
+   "doc_id": "740bbf445fcfc7ab61d0c769536815f63055577b9b30adff2b6af1ba479f988e",
+   "entities_total": 9,
+   "relations_total": 6,
+   "recall": true
+  },
+  {
+   "chunk": "G02",
+   "chunk_id": "02e68b606ac56b57:0:6877:structure:1200:150",
+   "doc_id": "02e68b606ac56b57c19fb557d4f819458b2a2169aa8d6f86bd12a195914a5233",
+   "entities_total": 11,
+   "relations_total": 9,
+   "recall": true
+  },
+  {
+   "chunk": "G03",
+   "chunk_id": "ec73d555b0e6aa1d:0:8953:structure:1200:150",
+   "doc_id": "ec73d555b0e6aa1d3bbeb249b1ae83717ac290e28ff12411d77d16ecc3207b51",
+   "entities_total": 20,
+   "relations_total": 18,
+   "recall": true
+  },
+  {
+   "chunk": "G04",
+   "chunk_id": "a41571f3c5e94dff:0:11836:structure:1200:150",
+   "doc_id": "a41571f3c5e94dff2986459d5a9746492a828c0d506a7452110653629c4204e6",
+   "entities_total": 12,
+   "relations_total": 8,
+   "recall": true
+  },
+  {
+   "chunk": "G05",
+   "chunk_id": "4e04121971ec09ef:0:3497:structure:1200:150",
+   "doc_id": "4e04121971ec09ef9de3691d6c5f2ce31dca54170e3279372d55b5f965b9e7ca",
+   "entities_total": 9,
+   "relations_total": 5,
+   "recall": true
+  },
+  {
+   "chunk": "G06",
+   "chunk_id": "4f828da078a00edd:0:8048:structure:1200:150",
+   "doc_id": "4f828da078a00edd9fcdba142f7642dd2ad912e014e3f4b2908f4d9431247384",
+   "entities_total": 17,
+   "relations_total": 12,
+   "recall": true
+  },
+  {
+   "chunk": "G07",
+   "chunk_id": "0a1729ec9e7ed157:0:2655:structure:1200:150",
+   "doc_id": "0a1729ec9e7ed157f2142debbb276c30137b9aea8a532902fef6d3ed982798e7",
+   "entities_total": 9,
+   "relations_total": 8,
+   "recall": true
+  },
+  {
+   "chunk": "G08",
+   "chunk_id": "dd0c8cdeb5fc2894:0:8349:structure:1200:150",
+   "doc_id": "dd0c8cdeb5fc28947310dd476aaad893d2b1d23b041a0fdf033e02c07b71147f",
+   "entities_total": 15,
+   "relations_total": 11,
+   "recall": true
+  },
+  {
+   "chunk": "G09",
+   "chunk_id": "50b2e313aec022c7:0:2273:structure:1200:150",
+   "doc_id": "50b2e313aec022c76c86f93cdd08ec13af313ad627c1727595fdd5c2cc1dd3d9",
+   "entities_total": 6,
+   "relations_total": 6,
+   "recall": true
+  },
+  {
+   "chunk": "G10",
+   "chunk_id": "fe6f3fc1fef141bb:0:8251:structure:1200:150",
+   "doc_id": "fe6f3fc1fef141bb7e62293c8c7cf1c3cca41836d1e1c5a29d7dceea540fab3d",
+   "entities_total": 9,
+   "relations_total": 6,
+   "recall": true
+  },
+  {
+   "chunk": "G11",
+   "chunk_id": "842b1881c060b371:0:5487:structure:1200:150",
+   "doc_id": "842b1881c060b3711a60bd23e95cb7d45a6335af8a0b24e9406afdd3e241efa5",
+   "entities_total": 5,
+   "relations_total": 3,
+   "recall": true
+  },
+  {
+   "chunk": "G12",
+   "chunk_id": "b87c077496d53df4:0:15375:structure:1200:150",
+   "doc_id": "b87c077496d53df464866aa7875af1aa0f17eb6f0eb8e314475a2cbea8e22e4a",
+   "entities_total": 4,
+   "relations_total": 2,
+   "recall": true
+  },
+  {
+   "chunk": "G13",
+   "chunk_id": "88500dd456416f98:0:22023:structure:1200:150",
+   "doc_id": "88500dd456416f9892791334b7df7881fe9d8093c28fa0144b8b0c3676596f3c",
+   "entities_total": 9,
+   "relations_total": 6,
+   "recall": true
+  },
+  {
+   "chunk": "G14",
+   "chunk_id": "c573413fdd13ca77:0:0:structure:1200:150",
+   "doc_id": "c573413fdd13ca779a033e6403a7717e6de640aa45a56ecbf552f6ad9c4ca922",
+   "entities_total": 13,
+   "relations_total": 8,
+   "recall": true
+  },
+  {
+   "chunk": "G15",
+   "chunk_id": "2ee9c5871d93688e:0:47506:structure:1200:150",
+   "doc_id": "2ee9c5871d93688eb2a276269bf49a5e3c1702294fd72aeb02f0ed6457e425c2",
+   "entities_total": 5,
+   "relations_total": 3,
+   "recall": true
+  },
+  {
+   "chunk": "G16",
+   "chunk_id": "4aa242d76fe8ea60:0:1661:structure:1200:150",
+   "doc_id": "4aa242d76fe8ea60f08b8c9c99a6e3e6c31ace61ce01ccfc27dbc07182a36907",
+   "entities_total": 14,
+   "relations_total": 11,
+   "recall": true
+  },
+  {
+   "chunk": "G17",
+   "chunk_id": "fa532a895baa73f4:0:1487:structure:1200:150",
+   "doc_id": "fa532a895baa73f421b01f207e15ebaa004b7301073fc8886b25321294bc581d",
+   "entities_total": 9,
+   "relations_total": 7,
+   "recall": true
+  },
+  {
+   "chunk": "G18",
+   "chunk_id": "74f302992720abf4:0:9519:structure:1200:150",
+   "doc_id": "74f302992720abf4cf1526fca5c8ab2d83e9efb5c9e3cce0c27754425146a9d2",
+   "entities_total": 7,
+   "relations_total": 6,
+   "recall": true
+  },
+  {
+   "chunk": "G19",
+   "chunk_id": "8a78433ac2ea995d:0:759:structure:1200:150",
+   "doc_id": "8a78433ac2ea995d8682c8b6fecffb77f6b121cad3731d2312a3368545fb83fa",
+   "entities_total": 15,
+   "relations_total": 15,
+   "recall": true
+  },
+  {
+   "chunk": "G20",
+   "chunk_id": "f7418f0c9548d897:0:5505:structure:1200:150",
+   "doc_id": "f7418f0c9548d89798d428f590bcef30148a73f9417a2a204a23825d37e4163d",
+   "entities_total": 3,
+   "relations_total": 1,
+   "recall": true
+  },
+  {
+   "chunk": "G21",
+   "chunk_id": "7bc65165bade918b:0:952:structure:1200:150",
+   "doc_id": "7bc65165bade918b16cd87c4f2db2f947158acd6f67dba6d186bc712eeaa7d0d",
+   "entities_total": 7,
+   "relations_total": 5,
+   "recall": false
+  },
+  {
+   "chunk": "G22",
+   "chunk_id": "d72a939ed96058d9:0:7246:structure:1200:150",
+   "doc_id": "d72a939ed96058d9bb5058ff0d8d63464be02a8487eeb01ca23a9dc124c76a11",
+   "entities_total": 8,
+   "relations_total": 5,
+   "recall": false
+  },
+  {
+   "chunk": "G23",
+   "chunk_id": "39d9d2548611e16a:0:691:structure:1200:150",
+   "doc_id": "39d9d2548611e16ac682df2a1e0173b816b0a3df2164856c1dd7374fee55f084",
+   "entities_total": 6,
+   "relations_total": 5,
+   "recall": false
+  },
+  {
+   "chunk": "G24",
+   "chunk_id": "e58617ee18b6f482:0:3554:structure:1200:150",
+   "doc_id": "e58617ee18b6f482f89663d3e85a4b9bb240b1dceb0cfe9989b01065592abe5a",
+   "entities_total": 13,
+   "relations_total": 12,
+   "recall": false
+  },
+  {
+   "chunk": "G25",
+   "chunk_id": "94436ddec0924550:0:916:structure:1200:150",
+   "doc_id": "94436ddec0924550be1f3b43222eccbe55d03533903c9f1e2025b393a79aa34d",
+   "entities_total": 9,
+   "relations_total": 6,
+   "recall": false
+  },
+  {
+   "chunk": "G26",
+   "chunk_id": "03548d59d0accece:0:10010:structure:1200:150",
+   "doc_id": "03548d59d0accecea2789e799e66bbeff4f202832316184e9a285547f69a3b4f",
+   "entities_total": 9,
+   "relations_total": 8,
+   "recall": false
+  },
+  {
+   "chunk": "G27",
+   "chunk_id": "2a2d6e675ce750c4:0:5958:structure:1200:150",
+   "doc_id": "2a2d6e675ce750c4059e7b8d1ad26eb13887aa0f8283c0fa4be59645cbafcd36",
+   "entities_total": 6,
+   "relations_total": 5,
+   "recall": false
+  },
+  {
+   "chunk": "G28",
+   "chunk_id": "504232018bcc9745:0:2901:structure:1200:150",
+   "doc_id": "504232018bcc97451c2d6ffb1016d81026bca27fd4579e4ab8854c5981b34028",
+   "entities_total": 10,
+   "relations_total": 11,
+   "recall": false
+  },
+  {
+   "chunk": "G29",
+   "chunk_id": "535a8f324750e82f:0:5641:structure:1200:150",
+   "doc_id": "535a8f324750e82f6f04825c1552c9974c40ef8441626112fb39a778a13d2ff3",
+   "entities_total": 4,
+   "relations_total": 3,
+   "recall": false
+  },
+  {
+   "chunk": "G30",
+   "chunk_id": "3622bfaf2a55b285:0:2606:structure:1200:150",
+   "doc_id": "3622bfaf2a55b28565b4409514ce8e77852d3461cf757ada99dad078d799fa88",
+   "entities_total": 9,
+   "relations_total": 8,
+   "recall": false
+  },
+  {
+   "chunk": "G31",
+   "chunk_id": "f2a91db8c9161a14:0:151:structure:1200:150",
+   "doc_id": "f2a91db8c9161a144f556a6277249eb250bf05d0f03aafbc42a4d268f6f652a7",
+   "entities_total": 10,
+   "relations_total": 7,
+   "recall": false
+  },
+  {
+   "chunk": "G32",
+   "chunk_id": "5410ffaef7ad0ca0:0:868:structure:1200:150",
+   "doc_id": "5410ffaef7ad0ca0fdc36ef38d9c1a81c97f6afe1eaeebc19b27e93416b450a8",
+   "entities_total": 6,
+   "relations_total": 4,
+   "recall": false
+  },
+  {
+   "chunk": "G33",
+   "chunk_id": "77d00896a736b0d8:0:5797:structure:1200:150",
+   "doc_id": "77d00896a736b0d8a8e226e80575bb555c8cf7b00404d2ed91c3e2a4f78e038e",
+   "entities_total": 6,
+   "relations_total": 5,
+   "recall": false
+  },
+  {
+   "chunk": "G34",
+   "chunk_id": "4aaaef225355e824:0:7989:structure:1200:150",
+   "doc_id": "4aaaef225355e82487deab1bd8425c28f06bf4bf59e2511b9b575f756cfce549",
+   "entities_total": 6,
+   "relations_total": 4,
+   "recall": false
+  },
+  {
+   "chunk": "G35",
+   "chunk_id": "87ec3e16629bbbe1:0:4562:structure:1200:150",
+   "doc_id": "87ec3e16629bbbe140f2314c52e766af7c06afb3e9ab8b9161978af6aab674fc",
+   "entities_total": 12,
+   "relations_total": 11,
+   "recall": false
+  },
+  {
+   "chunk": "G36",
+   "chunk_id": "d8de2ca02196a478:0:3858:structure:1200:150",
+   "doc_id": "d8de2ca02196a478846c31136fa9bdcfed77d45a51d1f82065752dc2372b0f9e",
+   "entities_total": 7,
+   "relations_total": 6,
+   "recall": false
+  },
+  {
+   "chunk": "G37",
+   "chunk_id": "e30ac1b80e3b5587:0:4091:structure:1200:150",
+   "doc_id": "e30ac1b80e3b5587e8980c8ec8bca86412f22ca0ae6c9ede28b604cc48226014",
+   "entities_total": 6,
+   "relations_total": 4,
+   "recall": false
+  },
+  {
+   "chunk": "G38",
+   "chunk_id": "a55fa94c61009890:0:3163:structure:1200:150",
+   "doc_id": "a55fa94c610098905a757a592ec3a92b3ae570f2f6431b2363955cdc2ce12f42",
+   "entities_total": 8,
+   "relations_total": 7,
+   "recall": false
+  },
+  {
+   "chunk": "G39",
+   "chunk_id": "5aa0feddc4f1e3a8:0:3635:structure:1200:150",
+   "doc_id": "5aa0feddc4f1e3a808e6931600eb8d7fc637eb45a438e0afe1b2f49ccd373db4",
+   "entities_total": 9,
+   "relations_total": 7,
+   "recall": false
+  },
+  {
+   "chunk": "G40",
+   "chunk_id": "3ab4b2762c36fffa:0:38789:structure:1200:150",
+   "doc_id": "3ab4b2762c36fffaebe45589efffb06d24dca9660ce472fb7f152d436cebbe29",
+   "entities_total": 5,
+   "relations_total": 2,
+   "recall": false
+  },
+  {
+   "chunk": "G41",
+   "chunk_id": "2de951880e29e94e:0:0:structure:1200:150",
+   "doc_id": "2de951880e29e94e3073247eba6b8aea6135e452e768e99ebd107df8026e26ff",
+   "entities_total": 8,
+   "relations_total": 8,
+   "recall": false
+  },
+  {
+   "chunk": "G42",
+   "chunk_id": "93ac8b9247c2c691:0:53408:structure:1200:150",
+   "doc_id": "93ac8b9247c2c6910d88211e7793fb3d44dedc9465485e551e653e5b5075f3ea",
+   "entities_total": 15,
+   "relations_total": 11,
+   "recall": false
+  },
+  {
+   "chunk": "G43",
+   "chunk_id": "a672191dc3d71a32:0:5982:structure:1200:150",
+   "doc_id": "a672191dc3d71a32d79265d4b476877db85113753a3e1070171fdc0a38d89547",
+   "entities_total": 8,
+   "relations_total": 6,
+   "recall": false
+  },
+  {
+   "chunk": "G44",
+   "chunk_id": "2ee9c5871d93688e:0:11133:structure:1200:150",
+   "doc_id": "2ee9c5871d93688eb2a276269bf49a5e3c1702294fd72aeb02f0ed6457e425c2",
+   "entities_total": 13,
+   "relations_total": 11,
+   "recall": false
+  },
+  {
+   "chunk": "G45",
+   "chunk_id": "0d4358094e13d8e3:0:10279:structure:1200:150",
+   "doc_id": "0d4358094e13d8e36dc4d10bf8a07fba0f05e650d849ef85383cdb419b78674c",
+   "entities_total": 11,
+   "relations_total": 10,
+   "recall": false
+  },
+  {
+   "chunk": "G46",
+   "chunk_id": "778926c7afccfef6:0:43242:structure:1200:150",
+   "doc_id": "778926c7afccfef6911c614389a2ffe258a59dafe1409f9cf8d3a09b9c348cfe",
+   "entities_total": 3,
+   "relations_total": 0,
+   "recall": false
+  },
+  {
+   "chunk": "G47",
+   "chunk_id": "a703b32ae53b3175:0:6489:structure:1200:150",
+   "doc_id": "a703b32ae53b3175526c7f1558f9b11fed94942d668a953a161bfd61e9514eea",
+   "entities_total": 6,
+   "relations_total": 5,
+   "recall": false
+  },
+  {
+   "chunk": "G48",
+   "chunk_id": "a172da16ee1bb608:0:0:structure:1200:150",
+   "doc_id": "a172da16ee1bb6087a370a389b42590b480d29608d6d579a4d78139a2962d19c",
+   "entities_total": 3,
+   "relations_total": 2,
+   "recall": false
+  },
+  {
+   "chunk": "G49",
+   "chunk_id": "78956f2127069829:0:227:structure:1200:150",
+   "doc_id": "78956f2127069829d6f30b106dab98b1ae867373dc4a7e78a47782d92f90acee",
+   "entities_total": 11,
+   "relations_total": 7,
+   "recall": false
+  },
+  {
+   "chunk": "G50",
+   "chunk_id": "d169d1dae5852872:0:1927:structure:1200:150",
+   "doc_id": "d169d1dae5852872faa9c531c56640cd665f7f4b2c5c661c29aacbfe922493c4",
+   "entities_total": 8,
+   "relations_total": 7,
+   "recall": false
+  }
+ ]
+}
