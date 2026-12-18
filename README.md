@@ -58,7 +58,7 @@ C6 adds a knowledge graph built from the 609 articles: 29,414 entities (people, 
 
 ![Answers on 400 test questions: correct answers 208/300 (C5) vs 203/300 (C6), correct abstentions on no-answer questions 62/100 vs 60/100, with per-type results.](EXPERIMENTS/results/mhrag_c5_vs_c6_test_local_v1/fig_mhrag_c5_c6_answers.png)
 
-**Result:** adding the graph lowered Recall@8 by 2.7 points. The drop is significant overall and within each of the three question types (Holm p ≤ 0.0003). The graph added 963 documents that C5 had not retrieved, of which only 47 were gold, and it displaced a gold document C5 had kept on 232 questions. Answer accuracy did not differ significantly. Answers were graded automatically; a hand-graded sample is in progress.
+**Result:** adding the graph lowered Recall@8 by 2.7 points. The drop is significant overall and within each of the three question types (Holm p ≤ 0.0003). The graph added 963 documents that C5 had not retrieved, of which only 47 were gold, and it displaced a gold document C5 had kept on 232 questions. Answer accuracy did not differ significantly. Answers were graded automatically. In a blind human audit of 50 answers (stratified by type, 25 per arm), the human grader agreed with the auto-scorer on 43 (86%, 95% CI 74% to 93%). The auto-scorer passed 36 and the human 37; its errors go both ways and come mostly from yes/no answers given only in prose. [Audit results](EXPERIMENTS/results/mhrag_c5_vs_c6_test_local_v1/human_audit/AUDIT_RESULTS.md)
 
 **Caveats:**
 - The embedding model and reranker are local stand-ins. The hosted NVIDIA run reached C5 Recall@8 0.826 on the same split, so only the gap within this run is comparable.

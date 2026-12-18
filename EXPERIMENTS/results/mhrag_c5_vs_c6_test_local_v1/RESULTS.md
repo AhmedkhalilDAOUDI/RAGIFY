@@ -66,7 +66,7 @@ On this benchmark, with these local models, graph expansion lowers retrieval qua
 - **The graph is the 15 Dec DeepSeek extraction, used read only.** It holds 29,414 entities, 50,705 entity-to-entity links and 66,945 passage-to-entity links.
 - **A separate significance test.** This comparison is not part of the protocol's original family of four Holm-corrected comparisons. Here the correction covers only the metrics and types listed above.
 - **Source tree.** The run used the local source tree (its digest is in `run_manifest.json`). The published `RAG/CODE` has since added a full-context demo mode and a broader abstention check. The fusion, reranking and graph-expansion code used here is unchanged.
-- **Answer grading is automatic.** It uses the repository's `generation_metrics`. A hand-graded sample of the answers is in progress.
+- **Answer grading is automatic.** It uses the repository's `generation_metrics`. A blind human audit of 50 answers agreed with it on 43 (86%, 95% CI 74% to 93%); the auto-scorer passed 36 and the human 37, so the answer accuracy above is close but not exact. See [human_audit/AUDIT_RESULTS.md](human_audit/AUDIT_RESULTS.md).
 
 ## Files
 

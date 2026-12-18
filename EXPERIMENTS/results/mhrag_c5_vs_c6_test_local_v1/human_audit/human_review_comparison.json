@@ -1,0 +1,213 @@
+{
+ "items": 50,
+ "agreement": {
+  "agree": 43,
+  "n": 50,
+  "rate": 0.86
+ },
+ "agreement_pass_fail": {
+  "agree": 43,
+  "n": 50,
+  "rate": 0.86
+ },
+ "by_type": {
+  "comparison": {
+   "exact": {
+    "agree": 11,
+    "n": 13,
+    "rate": 0.846
+   },
+   "pass_fail": {
+    "agree": 11,
+    "n": 13,
+    "rate": 0.846
+   }
+  },
+  "inference": {
+   "exact": {
+    "agree": 14,
+    "n": 15,
+    "rate": 0.933
+   },
+   "pass_fail": {
+    "agree": 14,
+    "n": 15,
+    "rate": 0.933
+   }
+  },
+  "null": {
+   "exact": {
+    "agree": 9,
+    "n": 10,
+    "rate": 0.9
+   },
+   "pass_fail": {
+    "agree": 9,
+    "n": 10,
+    "rate": 0.9
+   }
+  },
+  "temporal": {
+   "exact": {
+    "agree": 9,
+    "n": 12,
+    "rate": 0.75
+   },
+   "pass_fail": {
+    "agree": 9,
+    "n": 12,
+    "rate": 0.75
+   }
+  }
+ },
+ "confusion_human_vs_auto": {
+  "correct / correct": 27,
+  "correct / wrong": 3,
+  "proper_refusal / proper_refusal": 6,
+  "proper_refusal / wrong": 1,
+  "wrong / correct": 3,
+  "wrong / wrong": 10
+ },
+ "discrepancies": [
+  {
+   "item": "A07",
+   "type": "temporal",
+   "condition": "C5",
+   "human": "wrong",
+   "auto": "correct",
+   "technical_failure": null,
+   "notes": ""
+  },
+  {
+   "item": "A11",
+   "type": "temporal",
+   "condition": "C6",
+   "human": "correct",
+   "auto": "wrong",
+   "technical_failure": null,
+   "notes": ""
+  },
+  {
+   "item": "A19",
+   "type": "comparison",
+   "condition": "C6",
+   "human": "wrong",
+   "auto": "correct",
+   "technical_failure": null,
+   "notes": ""
+  },
+  {
+   "item": "A23",
+   "type": "null",
+   "condition": "C6",
+   "human": "proper_refusal",
+   "auto": "wrong",
+   "technical_failure": null,
+   "notes": ""
+  },
+  {
+   "item": "A29",
+   "type": "comparison",
+   "condition": "C6",
+   "human": "wrong",
+   "auto": "correct",
+   "technical_failure": null,
+   "notes": ""
+  },
+  {
+   "item": "A45",
+   "type": "temporal",
+   "condition": "C5",
+   "human": "correct",
+   "auto": "wrong",
+   "technical_failure": null,
+   "notes": ""
+  },
+  {
+   "item": "A48",
+   "type": "inference",
+   "condition": "C6",
+   "human": "correct",
+   "auto": "wrong",
+   "technical_failure": null,
+   "notes": ""
+  }
+ ],
+ "unblinded": {
+  "C5": {
+   "n": 25,
+   "human": {
+    "correct": 17,
+    "wrong": 5,
+    "proper_refusal": 3
+   },
+   "auto": {
+    "correct": 17,
+    "wrong": 5,
+    "proper_refusal": 3
+   },
+   "human_pass": 20,
+   "auto_pass": 20,
+   "by_type": {
+    "comparison": {
+     "n": 6,
+     "human_pass": 5,
+     "auto_pass": 5
+    },
+    "inference": {
+     "n": 8,
+     "human_pass": 8,
+     "auto_pass": 8
+    },
+    "null": {
+     "n": 5,
+     "human_pass": 3,
+     "auto_pass": 3
+    },
+    "temporal": {
+     "n": 6,
+     "human_pass": 4,
+     "auto_pass": 4
+    }
+   }
+  },
+  "C6": {
+   "n": 25,
+   "human": {
+    "wrong": 8,
+    "correct": 13,
+    "proper_refusal": 4
+   },
+   "auto": {
+    "wrong": 9,
+    "correct": 13,
+    "proper_refusal": 3
+   },
+   "human_pass": 17,
+   "auto_pass": 16,
+   "by_type": {
+    "comparison": {
+     "n": 7,
+     "human_pass": 3,
+     "auto_pass": 5
+    },
+    "inference": {
+     "n": 7,
+     "human_pass": 7,
+     "auto_pass": 6
+    },
+    "null": {
+     "n": 5,
+     "human_pass": 4,
+     "auto_pass": 3
+    },
+    "temporal": {
+     "n": 6,
+     "human_pass": 3,
+     "auto_pass": 2
+    }
+   }
+  }
+ },
+ "note": "One answer per question, 25 per arm, so C5 and C6 answered different questions here: the arm counts are unpaired and too small for a significance test; they check the auto-scorer, not the arms."
+}
