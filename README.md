@@ -106,7 +106,7 @@ Both arms ran through the product pipeline on all **2,105 test questions**, with
 - reranker: Qwen3-Reranker-0.6B
 - answers: Qwen 3.5 9B at temperature 0
 
-The graph is the finished 15 Dec DeepSeek extraction, read only. No paid or hosted model calls were made. All runs completed with 0 technical failures and 0 pipeline errors.
+C6 adds a knowledge graph built from the 609 articles: 29,414 entities (people, companies, products), 50,705 links between related entities, and 66,945 links from passages to the entities they mention. DeepSeek extracted it on 15 Dec; this run only read it. For each question, C6 starts from the top 5 hybrid passages, follows their entities to other passages, and can give up to 2 of the top 8 places to graph passages. No paid or hosted model calls were made. All runs completed with 0 technical failures and 0 pipeline errors.
 
 ![Left: Recall@8, nDCG@8, Hit@8 and MRR@8 with 95% CIs for hybrid, C5 and C6 on 2,105 test questions; C5 leads on Recall@8 (0.796 vs 0.770) and nDCG@8 (0.761 vs 0.746). Right: C6 minus C5 by question type, all negative, Holm p < 0.001.](EXPERIMENTS/results/mhrag_c5_vs_c6_test_local_v1/fig_mhrag_c5_c6_retrieval.png)
 
@@ -125,11 +125,11 @@ The graph is the finished 15 Dec DeepSeek extraction, read only. No paid or host
 | Correct abstentions, no-answer questions (n = 100) | 62 | 60 | 0.77 |
 | Answerable questions refused | 0 | 0 | |
 
-**Result:** adding the graph lowered Recall@8 by 2.7 points. The drop is significant overall and within each of the three question types (Holm p ≤ 0.0003). The graph added 963 documents that C5 had not retrieved, of which only 47 were gold, and it displaced a gold document C5 had kept on 232 questions. Answer accuracy did not differ significantly.
+**Result:** adding the graph lowered Recall@8 by 2.7 points. The drop is significant overall and within each of the three question types (Holm p ≤ 0.0003). The graph added 963 documents that C5 had not retrieved, of which only 47 were gold, and it displaced a gold document C5 had kept on 232 questions. Answer accuracy did not differ significantly. Answers were graded automatically; a hand-graded sample is in progress.
 
 **Caveats:**
 - The embedding model and reranker are local stand-ins. The hosted NVIDIA run reached C5 Recall@8 0.826 on the same split, so only the gap within this run is comparable.
-- The graph has not been rebuilt with a local model.
+- The graph was extracted by DeepSeek, not by a local model, so C6 mixes a hosted-model graph with local retrieval.
 - This test sits outside the protocol's original family of four Holm-corrected comparisons.
 
 [Setup, by-type tables and files](EXPERIMENTS/results/mhrag_c5_vs_c6_test_local_v1/RESULTS.md)

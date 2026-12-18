@@ -63,10 +63,10 @@ On this benchmark, with these local models, graph expansion lowers retrieval qua
 ## Caveats
 
 - **Local stand-ins, not the production models.** The production embedding and reranker are NVIDIA-hosted. all-MiniLM truncates long chunks, and the 0.6B reranker is a different model. The hosted run on the same split reached C5 Recall@8 0.826, so only the C5−C6 gap within this run is a fair comparison, and the local reranker may change its size.
-- **The graph is the 15 Dec DeepSeek extraction, used read only.** A graph rebuilt with a local model has not been tested.
+- **The graph is the 15 Dec DeepSeek extraction, used read only.** It holds 29,414 entities, 50,705 entity-to-entity links and 66,945 passage-to-entity links.
 - **A separate significance test.** This comparison is not part of the protocol's original family of four Holm-corrected comparisons. Here the correction covers only the metrics and types listed above.
 - **Source tree.** The run used the local source tree (its digest is in `run_manifest.json`). The published `RAG/CODE` has since added a full-context demo mode and a broader abstention check. The fusion, reranking and graph-expansion code used here is unchanged.
-- **Answer grading is automatic.** It uses the repository's `generation_metrics`, and no answers were checked by hand.
+- **Answer grading is automatic.** It uses the repository's `generation_metrics`. A hand-graded sample of the answers is in progress.
 
 ## Files
 
