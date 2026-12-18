@@ -1,0 +1,55 @@
+{
+ "stage": "retrieval",
+ "split": "test",
+ "queries": 2105,
+ "modes": [
+  "dense",
+  "sparse",
+  "hybrid"
+ ],
+ "top_k": 8,
+ "candidates": 40,
+ "owner": "eval-mhrag",
+ "chunks": 7485,
+ "models": {
+  "generation": "hf.co/HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive:Q8_0",
+  "generation_digest": "c10dd385a53aa574ac91ecd23343bc05a69e6ebb2667eea0f502a26f3f5c1af5",
+  "temperature": 0,
+  "think": false,
+  "num_ctx": 8192,
+  "embedding": "all-minilm:22m",
+  "embedding_digest": "1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef",
+  "reranking": null,
+  "graph": null
+ },
+ "pipeline": {
+  "rrf_k": 60,
+  "rerank_depth": 40,
+  "graph_seeds": 5,
+  "graph_limit": 10,
+  "graph_slots": 2,
+  "generation": {
+   "context_token_budget": 4096,
+   "max_tokens": 1024,
+   "retry_max_tokens": 2048,
+   "model": null
+  },
+  "indexing": {
+   "strategy": "structure",
+   "chunk_size": 1200,
+   "chunk_overlap": 150
+  }
+ },
+ "source_digest": "b011cd70492708c91097ab9dad25d10e5321d6fb91684c7bce97ee09498a0e61",
+ "commit": "6ce3bd553c6cf9db25506a2ef09c33fc02ee07e3",
+ "dataset": {
+  "name": "MultiHop-RAG",
+  "revision": "71ac0d0bd1f951d2d6b70311f7d2ae404e1ffa82",
+  "sha256": {
+   "corpus.json": "20b61b5ab84de84a927420c5d265b7ec8d859ae49980699958a787ade9e4d28f",
+   "MultiHopRAG.json": "03cfb4926461f868684903aadc8024447bdda5bb3f6804741424cce338515bff"
+  },
+  "split_seed": 20261202
+ },
+ "started": "2026-12-18T21:07:50+0000"
+}

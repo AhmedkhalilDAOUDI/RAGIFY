@@ -1,0 +1,173 @@
+{
+ "refused": {
+  "n": 116,
+  "all_facts_present": 24,
+  "fact_missing": 92
+ },
+ "answered": {
+  "n": 184,
+  "all_facts_present": 72
+ },
+ "refusal_rate": {
+  "all_facts_present": "24/96",
+  "fact_missing": "92/204"
+ },
+ "local_9b_correct_where_luna_refused_fact_missing": 58,
+ "yes_no_among_refused_fact_missing": 56,
+ "passages_with_outlet_and_date": "920/2400",
+ "refusals_citing_attribution": {
+  "all": 50,
+  "all_facts_present": 13
+ },
+ "refused_all_facts_present_by_type": {
+  "comparison_query": 10,
+  "temporal_query": 13,
+  "inference_query": 1
+ },
+ "refused_all_facts_present_qids": [
+  "q0081",
+  "q0171",
+  "q0292",
+  "q0307",
+  "q0373",
+  "q0395",
+  "q0477",
+  "q0500",
+  "q0591",
+  "q0607",
+  "q0795",
+  "q0799",
+  "q0816",
+  "q0884",
+  "q0901",
+  "q1044",
+  "q1142",
+  "q1215",
+  "q1533",
+  "q1670",
+  "q1819",
+  "q1983",
+  "q2018",
+  "q2352"
+ ],
+ "evidence_aware_score": {
+  "rule": "refusal correct if a gold fact is missing from the passages, wrong if all are present; answers scored as usual",
+  "all": {
+   "n": 300,
+   "luna": 251,
+   "local_9b": 208,
+   "only_luna": 69,
+   "only_9b": 26,
+   "p": 0.0
+  },
+  "comparison_query": {
+   "n": 100,
+   "luna": 76,
+   "local_9b": 54,
+   "only_luna": 35,
+   "only_9b": 13,
+   "p": 0.0021
+  },
+  "inference_query": {
+   "n": 100,
+   "luna": 98,
+   "local_9b": 96,
+   "only_luna": 3,
+   "only_9b": 1,
+   "p": 0.625
+  },
+  "temporal_query": {
+   "n": 100,
+   "luna": 77,
+   "local_9b": 58,
+   "only_luna": 31,
+   "only_9b": 12,
+   "p": 0.0054
+  },
+  "exploratory_yes_no": {
+   "n": 180,
+   "luna": 143,
+   "local_9b": 95,
+   "only_luna": 65,
+   "only_9b": 17,
+   "p": 0.0
+  },
+  "exploratory_named_entity": {
+   "n": 120,
+   "luna": 108,
+   "local_9b": 113,
+   "only_luna": 4,
+   "only_9b": 9,
+   "p": 0.2668
+  },
+  "luna_breakdown": {
+   "correct_answers": 159,
+   "justified_refusals": 92,
+   "unjustified_refusals": 24,
+   "wrong_answers": 25
+  }
+ },
+ "not_wrong": {
+  "rule": "correct answer or any refusal; a model that refused everything would score 100%, so report with answered counts",
+  "all": {
+   "n": 300,
+   "luna_not_wrong": 275,
+   "luna_answered": 184,
+   "local_9b_not_wrong": 208,
+   "local_9b_answered": 300,
+   "only_luna": 78,
+   "only_9b": 11,
+   "p": 1.4e-13
+  },
+  "comparison_query": {
+   "n": 100,
+   "luna_not_wrong": 86,
+   "luna_answered": 67,
+   "local_9b_not_wrong": 54,
+   "local_9b_answered": 100,
+   "only_luna": 40,
+   "only_9b": 8,
+   "p": 3.3e-06
+  },
+  "inference_query": {
+   "n": 100,
+   "luna_not_wrong": 99,
+   "luna_answered": 64,
+   "local_9b_not_wrong": 96,
+   "local_9b_answered": 100,
+   "only_luna": 3,
+   "only_9b": 0,
+   "p": 0.25
+  },
+  "temporal_query": {
+   "n": 100,
+   "luna_not_wrong": 90,
+   "luna_answered": 53,
+   "local_9b_not_wrong": 58,
+   "local_9b_answered": 100,
+   "only_luna": 35,
+   "only_9b": 3,
+   "p": 6.7e-08
+  },
+  "exploratory_yes_no": {
+   "n": 180,
+   "luna_not_wrong": 161,
+   "luna_answered": 106,
+   "local_9b_not_wrong": 95,
+   "local_9b_answered": 180,
+   "only_luna": 74,
+   "only_9b": 8,
+   "p": 1.6e-14
+  },
+  "exploratory_named_entity": {
+   "n": 120,
+   "luna_not_wrong": 114,
+   "luna_answered": 78,
+   "local_9b_not_wrong": 113,
+   "local_9b_answered": 120,
+   "only_luna": 4,
+   "only_9b": 3,
+   "p": 1.0
+  }
+ }
+}
