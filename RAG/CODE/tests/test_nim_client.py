@@ -306,3 +306,38 @@ def test_discovery_ocr_report_contains_no_image_text(tmp_path, monkeypatch, caps
     assert report["chat"]["reasoning_tokens"] == 4
     assert report["reranking"]["model_id"] == "nvidia/nemotron-3.5-rerank-1b"
     assert KEY not in output and "private-document-text" not in output and "secret-reasoning" not in output
+
+
+@respx.mock
+@pytest.mark.parametrize("error", [httpx.RemoteProtocolError, httpx.ReadError, httpx.WriteError])
+def test_dropped_connections_are_retried(monkeypatch, error):
+    monkeypatch.setattr("backend.nim.client.time.sleep", lambda _: None)
+    route = respx.get(BASE + "/models")
+    route.side_effect = [error(KEY), httpx.Response(200, json={"data": [{"id": "m"}]})]
+    with NimClient(settings(max_retries=1)) as client:
+        assert client.list_models() == ["m"]
+    route.side_effect = error(KEY)
+    with NimClient(settings(max_retries=1)) as client, pytest.raises(NimUnavailableError) as exc:
+        client.list_models()
+    assert KEY not in str(exc.value) and route.call_count == 4
+
+
+@respx.mock
+def test_configuration_errors_are_not_retried(monkeypatch):
+    monkeypatch.setattr("backend.nim.client.time.sleep", lambda _: None)
+    route = respx.get(BASE + "/models").mock(side_effect=httpx.UnsupportedProtocol("bad"))
+    with NimClient(settings(max_retries=3)) as client, pytest.raises(httpx.UnsupportedProtocol):
+        client.list_models()
+    assert route.call_count == 1
+
+
+@respx.mock
+def test_chat_stream_retries_a_drop_before_any_text(monkeypatch):
+    monkeypatch.setattr("backend.nim.client.time.sleep", lambda _: None)
+    events = 'data: {"choices":[{"delta":{"content":"ok"}}]}\n\ndata: [DONE]\n'
+    route = respx.post(BASE + "/chat/completions")
+    route.side_effect = [httpx.RemoteProtocolError("drop"),
+                         httpx.Response(200, text=events, headers={"content-type": "text/event-stream"})]
+    with NimClient(settings(max_retries=1)) as client:
+        assert list(client.chat_stream([{"role": "user", "content": "hi"}])) == ["ok"]
+    assert route.call_count == 2

@@ -15,6 +15,11 @@ import httpx
 from .config import NimSettings
 
 
+# Retried: timeouts, connect/read/write/close failures and connections the server drops mid-response.
+# Not retried: configuration errors such as a malformed URL or unsupported protocol.
+_TRANSIENT = (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError)
+
+
 class NimResponseError(Exception):
     def __init__(self, message: str, status_code: int | None = None):
         self.status_code = status_code
@@ -117,7 +122,7 @@ class NimClient:
                 response = self._client.request(
                     method, url, headers=self._headers(), json=body, timeout=self.settings.timeout
                 )
-            except (httpx.ConnectError, httpx.TimeoutException):
+            except _TRANSIENT:
                 if attempt == self.settings.max_retries:
                     self.last_metadata = RequestMetadata(time.monotonic() - start, {}, None)
                     raise NimUnavailableError("NVIDIA API connection or timeout failure") from None
@@ -311,7 +316,7 @@ class NimClient:
                     if exhausted:
                         raise NimTokenBudgetError("NVIDIA API token budget exhausted", response.status_code)
                     return
-            except (httpx.ConnectError, httpx.TimeoutException):
+            except _TRANSIENT:
                 if emitted or attempt == self.settings.max_retries:
                     self.last_metadata = RequestMetadata(time.monotonic() - start, {}, None)
                     raise NimUnavailableError("NVIDIA API connection or timeout failure") from None
