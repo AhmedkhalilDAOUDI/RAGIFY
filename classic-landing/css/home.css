@@ -1,0 +1,68 @@
+/* Landing page. Shares tokens, header bar, beam and buttons with app.css. */
+
+html { scroll-behavior: smooth; }
+.bar { grid-template-columns: 1fr auto; }
+/* Calls to action are quiet text like the rest of the header: the primary one bright with a hairline under it. */
+[data-page="home"] .button {
+  position: relative; height: auto; padding: 4px 0; border: 0; border-radius: 0; background: none;
+  color: var(--ink); font-size: 14px; font-weight: 600; letter-spacing: 0.01em; text-decoration: none; transition: color 0.25s ease;
+}
+[data-page="home"] .button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: currentColor; opacity: 0.7; transform-origin: left; transition: transform 0.3s ease, opacity 0.3s ease; }
+[data-page="home"] .button:hover::after { opacity: 1; }
+[data-page="home"] .button.quiet { color: var(--faint); }
+[data-page="home"] .button.quiet::after { transform: scaleX(0); }
+[data-page="home"] .button.quiet:hover { color: var(--muted); }
+[data-page="home"] .button.quiet:hover::after { transform: scaleX(1); }
+[data-page="home"] .button.big { font-size: 16px; }
+.hero { min-height: calc(100vh - var(--bar)); display: grid; justify-items: center; align-content: center; padding: 20px 24px 60px; text-align: center; }
+.hero-orb { width: min(440px, 64vw, 52vh); height: min(440px, 64vw, 52vh); }
+.hero h1 { max-width: 18ch; margin: 18px 0 0; font-family: var(--serif); font-size: clamp(38px, 5.6vw, 68px); line-height: 1.06; letter-spacing: -0.015em; font-weight: 500; }
+.hero { position: relative; }
+.hero h1 { max-width: none; }
+.hero .pw { color: var(--ice); }
+/* "Ask" opens the workspace, "more" opens MORE. */
+.pw-link { color: inherit; text-decoration: none; cursor: pointer; border-radius: 6px; }
+.pw-link:focus-visible { outline: 1px solid var(--ice); outline-offset: 6px; }
+/* Once the particles run they draw these words; the text stays in the page for screen readers and selection. */
+.hero.words-live .pw { color: transparent; }
+.hero-aura { position: fixed; inset: 0; z-index: 21; width: 100%; height: 100%; pointer-events: none; } /* over the header too, so pieces can start beside the logo */
+.hero-orb, .hero h1 { position: relative; } /* painted above the aura */
+.more-open .hero-aura { visibility: hidden; }
+.hero-words { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+
+
+@media (max-width: 900px) {
+    .bar { grid-template-columns: 1fr auto; }
+  .more-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* MORE: the whole screen is one orb; only the step's name and a few faint controls sit on it. */
+.more { position: fixed; inset: 0; z-index: 50; background: var(--ground); outline: none; animation: more-in 0.6s ease; }
+.more[hidden] { display: none; }
+html.more-open { overflow: hidden; }
+/* Only the ground fades in, so the particles appear exactly where the landing orb was. */
+@keyframes more-in { from { background-color: transparent; } }
+.more-open .hero-orb { visibility: hidden; }
+.more-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.more-caption { position: absolute; left: 24px; right: 24px; bottom: calc(4vh + 34px); text-align: center; pointer-events: none; }
+.more-num { display: block; color: var(--faint); font-size: 12px; font-weight: 600; letter-spacing: 0.14em; font-variant-numeric: tabular-nums; }
+.more-name { margin: 6px 0 0; font-family: var(--serif); font-size: clamp(32px, 4.4vw, 52px); line-height: 1.05; font-weight: 500; letter-spacing: -0.01em; }
+.more-def { max-width: 54ch; min-height: 2.9em; margin: 12px auto 0; font-family: var(--serif); font-size: clamp(15px, 1.35vw, 17.5px); line-height: 1.45; color: var(--muted); text-wrap: balance; }
+.more-close, .more-hint, .more-paused { position: absolute; top: 24px; margin: 0; color: var(--faint); font-size: 13px; }
+.more-close { right: 28px; padding: 4px 0; border: 0; background: none; font-weight: 600; transition: color 0.25s ease; }
+.more-close:hover { color: var(--ink); }
+.more-hint { left: 28px; animation: more-hint 1.2s ease 6s forwards; pointer-events: none; }
+@keyframes more-hint { to { opacity: 0; } }
+.more-paused { left: 50%; transform: translateX(-50%); letter-spacing: 0.06em; }
+.more-ticks { position: absolute; left: 50%; bottom: 5vh; transform: translateX(-50%); display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.more-ticks button { position: relative; width: 26px; height: 20px; padding: 0; border: 0; background: none; }
+.more-ticks button::before { content: ""; position: absolute; left: 3px; right: 3px; top: 50%; height: 1px; background: var(--faint); opacity: 0.5; transition: background 0.3s ease, opacity 0.3s ease; }
+.more-ticks button:hover::before { opacity: 1; }
+.more-ticks button[aria-current="true"]::before { background: var(--ink); opacity: 1; }
+.more-end { position: absolute; left: 0; right: 0; bottom: calc(4vh + 200px); display: flex; gap: 36px; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.9s ease; }
+.more-end.show { opacity: 1; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .more, .more-hint { animation: none; } }
