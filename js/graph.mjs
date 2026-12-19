@@ -394,6 +394,7 @@ export function mountGraph(root, { request, onAsk }) {
       if (error?.status === 409) setStatus('graph.unconfigured');
       else if (error?.message) { statusMessage = null; status.textContent = error.message; }
       else setStatus('graph.loadError');
+      if (error?.status === 401) throw error;
     } finally {
       if (asked === generation) delete root.dataset.loading;
     }

@@ -1,0 +1,544 @@
+/* Visi, the workspace guide: bottom left beside the documents, clear of the composer's Ask button. */
+.assistant { left: 20px; right: auto; bottom: 20px; align-items: flex-start; }
+/* The box stays anchored bottom-left while Hassan travels inside it: let clicks through to the chat bar beneath. */
+.assistant { pointer-events: none; }
+.assistant > * { pointer-events: auto; }
+.assistant-panel { transform-origin: bottom left; }
+.assistant.open .guide-bubble { display: none; }
+
+:root {
+  --visi: 440px;
+  /* Liquid Glass, as on the iOS lock screen: almost no frost, the scene shows straight through, and the edge does the
+     work: a bright rim that catches light at the top-left and again at the bottom-right, with a soft shadow under it. */
+  --glass-fill:
+    radial-gradient(130% 100% at 12% 0%, rgba(255, 255, 255, 0.07), transparent 50%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0)),
+    linear-gradient(rgba(10, 14, 24, 0.08), rgba(10, 14, 24, 0.08));
+  /* No blur at all: the scene behind shows through sharp; only a little colour and light come from the glass. */
+  --glass-filter: saturate(150%) brightness(1.12);
+  --glass-rim:
+    inset 1.5px 1.5px 0.5px -0.5px rgba(255, 255, 255, 0.6),
+    inset -1.5px -1.5px 0.5px -0.5px rgba(255, 255, 255, 0.32),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 0 14px rgba(255, 255, 255, 0.05);
+  --glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+.guide {
+  --face: var(--visi);
+  --item: 46px;
+  --blob: #c9d6ff;
+  position: relative;
+  width: var(--face);
+  height: var(--face);
+  flex: none;
+  /* Visi travels by translating the whole guide: face, bubble and menu move together. */
+  transition: transform 0.95s cubic-bezier(0.45, 0, 0.2, 1);
+}
+.guide.dragging { transition: none; }
+
+/* While the menu is open, the page behind it fades so the labels read cleanly. */
+.guide::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  /* Centred on the menu column and fading out on every side, so it never leaves an edge across the chat. */
+  left: calc(var(--face) / 2 - 300px);
+  bottom: calc(var(--face) / 2 - 60px);
+  width: 600px;
+  height: calc(8 * 56px + 200px);
+  background: radial-gradient(closest-side, rgba(5, 7, 13, 0.4), rgba(5, 7, 13, 0.25) 60%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease-out);
+}
+.guide.menu-shown::before { opacity: 1; }
+
+/* The face sits on the base blob; the menu oozes out of it. */
+.guide-face {
+  position: relative;
+  z-index: 3;
+  width: var(--face);
+  height: var(--face);
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+.guide.dragging .guide-face { cursor: grabbing; }
+.guide-face canvas { display: block; width: 100%; height: 100%; }
+/* No box when Visi is clicked: the keyboard ring is a soft glow under the figure, not an outline. */
+.guide-face, .guide-face:focus, .guide-face:focus-visible { outline: none; -webkit-tap-highlight-color: transparent; }
+.guide-face:focus-visible { background: radial-gradient(closest-side, rgba(142, 176, 255, 0.22), transparent); }
+
+.guide-goo, .guide-menu {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(var(--face) + 220px);
+  height: calc(var(--face) + 8 * 56px + 40px);
+  pointer-events: none;
+}
+/* The goo strand is a faint light tint under the glass buttons, so the pull-out still reads as one liquid. */
+.guide-goo { z-index: 1; filter: url(#guide-goo); opacity: 0.12; }
+.guide-menu { z-index: 2; }
+
+.guide-blob, .guide-item {
+  position: absolute;
+  left: calc((var(--face) - var(--item)) / 2);
+  bottom: calc((var(--face) - var(--item)) / 2);
+  width: var(--item);
+  height: var(--item);
+  border-radius: 50%;
+  transform: translateY(0) scale(0.4);
+  transition: transform 0.38s cubic-bezier(0.5, 0, 0.75, 0);
+}
+.guide-blob { background: var(--blob); }
+/* No disc behind Visi: the base blob only appears while the menu pulls out of it. */
+.guide-blob.base { transform: scale(0); transition: transform 0.3s var(--ease-out); }
+.guide.menu-shown .guide-blob.base { transform: scale(1.1); }
+.guide.menu-shown .guide-blob:not(.base), .guide.menu-shown .guide-item {
+  transform: translateY(calc(-1 * (var(--face) / 2 + 8px + var(--item) / 2 + (var(--k) - 1) * 56px))) scale(1);
+  /* No stagger: the blobs overlap for most of the way out, so they pull out of Visi as one strand before they part. */
+  transition: transform 0.62s cubic-bezier(0.34, 1.32, 0.5, 1);
+}
+
+.guide-item {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.guide-item svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity 0.15s; }
+.guide.menu-shown .guide-item svg { opacity: 1; transition: opacity 0.25s calc(0.12s + var(--k) * 38ms); }
+.guide-item, .guide-label {
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+}
+/* Labels sit over bright clouds as well as dark space: a darker fill keeps their text readable. */
+/* The menus share one look: Hassan's buttons and labels and the mode pills are the same clear glass. */
+.guide-label { border: 0; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); }
+.guide-item:hover, .guide-item:focus-visible {
+  background: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1)), var(--glass-fill);
+  outline: none;
+}
+.guide-item:focus-visible { box-shadow: var(--glass-rim), 0 0 0 2px #8eb0ff; }
+
+.guide-label {
+  position: absolute;
+  left: calc(var(--item) + 10px);
+  top: 50%;
+  padding: 5px 11px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 560;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-6px, -50%);
+  transition: opacity 0.12s, transform 0.12s;
+  pointer-events: none;
+}
+.guide.menu-shown .guide-label { opacity: 1; transform: translate(0, -50%); transition: opacity 0.25s calc(0.18s + var(--k) * 38ms), transform 0.3s var(--ease-out) calc(0.18s + var(--k) * 38ms); }
+
+/* The speech bubble above Visi's head: greetings, the tour and upload status. The border beam runs while a file is in progress. */
+.guide .guide-bubble {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  bottom: calc(var(--face) + 6px);
+  width: max-content;
+  max-width: min(300px, calc(100vw - 40px));
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  transform-origin: 30px 100%;
+  animation: guide-pop 0.34s var(--ease-out);
+}
+.guide .guide-bubble[hidden] { display: none; }
+.guide-bubble[data-state="done"]:not([data-talk]) { border-color: rgba(48, 209, 88, 0.45); }
+.guide-bubble[data-state="failed"]:not([data-talk]) { border-color: rgba(255, 69, 58, 0.55); }
+.guide-text { margin: 0; overflow-wrap: anywhere; }
+.guide-tail {
+  position: absolute;
+  left: 30px;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: linear-gradient(rgba(10, 14, 24, 0.08), rgba(10, 14, 24, 0.08));
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  border-right: 1px solid rgba(255, 255, 255, 0.3);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  transform: rotate(45deg);
+}
+.guide-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.guide-extra:empty { display: none; }
+.guide-count { margin-right: auto; color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
+.guide-button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--glass-fill);
+  box-shadow: var(--glass-rim);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.guide-button.primary { border-color: transparent; background: var(--ink); color: #05070d; }
+.guide-button:focus-visible { outline: 2px solid #8eb0ff; outline-offset: 2px; }
+.guide-progress {
+  display: block;
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--beam-a), var(--beam-b)) 0 0 / var(--p, 0%) 100% no-repeat, rgba(255, 255, 255, 0.12);
+  transition: background-size 0.2s;
+}
+@keyframes guide-pop { from { opacity: 0; transform: translateY(6px) scale(0.92); } }
+
+/* The greeting: Visi springs up, overshoots a little and settles; its bubble follows. */
+.guide.pop .guide-face { transform-origin: 50% 100%; animation: visi-pop 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) 0.4s both; }
+.guide.pop .guide-bubble { animation: guide-pop 0.34s var(--ease-out) 1.1s both; }
+@keyframes visi-pop {
+  0% { opacity: 0; transform: translateY(48px) scale(0.2); }
+  45% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+
+/* The part of the workspace Visi is talking about during the tour. */
+.guide-spot { outline: 2px solid #8eb0ff; outline-offset: 4px; box-shadow: 0 0 0 8px rgba(142, 176, 255, 0.14); border-radius: 10px; transition: outline-color 0.2s, box-shadow 0.2s; }
+
+.assistant-bot { display: block; flex: none; width: 52px; height: 52px; margin: -6px 0; }
+
+/* The documents column scrolls past the guide instead of under it. */
+/* Near an edge of the screen, the bubble and the menu open the other way. */
+.guide.bubble-below .guide-bubble { bottom: auto; top: calc(var(--face) + 6px); transform-origin: 30px 0; }
+.guide.bubble-below .guide-tail { bottom: auto; top: -7px; transform: rotate(225deg); }
+.guide.end .guide-bubble { left: auto; right: 0; transform-origin: calc(100% - 30px) 100%; }
+.guide.end .guide-tail { left: auto; right: 30px; }
+.guide.end .guide-label { left: auto; right: calc(var(--item) + 10px); }
+/* Beside Visi: a column centred on the figure, on the side with room (left when Visi is near the right edge). */
+.guide { --dir: 1; }
+.guide.end { --dir: -1; }
+.guide.menu-side .guide-goo, .guide.menu-side .guide-menu { left: -240px; width: calc(var(--face) + 480px); height: calc(var(--face) + 40px); }
+.guide.menu-side .guide-blob, .guide.menu-side .guide-item { left: calc((var(--face) - var(--item)) / 2 + 240px); }
+.guide.menu-side.menu-shown .guide-blob:not(.base), .guide.menu-side.menu-shown .guide-item {
+  transform: translate(calc(var(--dir) * (var(--face) * 0.28 + 8px + var(--item) / 2)), calc((4.5 - var(--k)) * 56px)) scale(1);
+}
+.guide.menu-side::before { left: calc(var(--face) / 2 - 300px + var(--dir) * var(--face) * 0.3); bottom: calc(var(--face) / 2 - 8 * 28px - 100px); }
+.guide.menu-down::before { bottom: auto; top: calc(var(--face) / 2 - 60px); }
+.guide.menu-down .guide-goo, .guide.menu-down .guide-menu { bottom: auto; top: 0; }
+.guide.menu-down .guide-blob, .guide.menu-down .guide-item { bottom: auto; top: calc((var(--face) - var(--item)) / 2); }
+.guide.menu-down.menu-shown .guide-blob:not(.base), .guide.menu-down.menu-shown .guide-item {
+  transform: translateY(calc(var(--face) / 2 + 8px + var(--item) / 2 + (var(--k) - 1) * 56px)) scale(1);
+}
+
+/* Only the chat bar and Visi are on screen; the header, the documents and the view tabs are reached through Visi. */
+body:has(#workspace:not([hidden])) :is(.site-header, .site-footer) { display: none; }
+/* Visi belongs to the workspace: hidden while the page is still deciding, so its entrance is the first time it is seen. */
+body:not(:has(#workspace:not([hidden]))) .guide { visibility: hidden; }
+/* The embedding-space backdrop (js/backdrop.mjs) sits behind everything in the workspace only. */
+/* z-index 0, not -1: the body paints its own background, which would cover a negative layer. */
+#backdrop { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+#workspace { position: relative; z-index: 1; }
+body:not(:has(#workspace:not([hidden]))) #backdrop { display: none; }
+/* Once a conversation is on screen the space steps back so answers stay easy to read. */
+#backdrop { transition: opacity 1.2s var(--ease-out); }
+body:has(#conversation .turn) #backdrop { opacity: 0.45; }
+#workspace { width: min(900px, calc(100% - 32px)); padding: 16px 0; }
+/* On wide screens Visi stands at the right edge; the chat keeps clear of it and stays centred when there is room. */
+@media (min-width: 901px) {
+  #workspace { width: auto; max-width: none; margin-left: max(16px, calc(50% - 450px)); margin-right: max(calc(var(--visi) + 32px), calc(50% - 450px)); }
+}
+#workspace .workspace-grid { display: block; }
+#ask-view { height: calc(100vh - 32px); background: none; border: 0; box-shadow: none; }
+#ask-view > .panel-head, #ask-view .chat-empty { display: none; }
+#graph-view { height: calc(100vh - 32px); }
+.panel-head .icon-button + .icon-button { margin-left: -6px; }
+#workspace .library {
+  position: fixed;
+  z-index: 20;
+  top: 12px;
+  bottom: 12px;
+  left: 12px;
+  width: min(360px, calc(100vw - 24px));
+  max-height: none;
+  border: 0;
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  transform: translateX(calc(-100% - 24px));
+  visibility: hidden;
+  transition: transform 0.45s var(--ease-out), visibility 0s 0.45s;
+}
+#workspace .library.open { transform: none; visibility: visible; transition: transform 0.45s var(--ease-out); }
+.panel-head:has(#close-library) { gap: 4px; }
+#library-title { margin-right: auto; }
+
+/* Visi sits on the chat bar's right end; let the conversation scroll clear of it. */
+.conversation { padding-bottom: 190px; }
+
+@media (max-width: 720px) {
+  .guide { --face: 224px; }
+  .assistant { left: 12px; bottom: 12px; }
+  .library { padding-bottom: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #workspace .library, .guide, .guide-blob, .guide-item, .guide-item svg, .guide-label, .guide-progress { transition: none !important; }
+  .guide .guide-bubble, .guide.pop .guide-face, .guide.pop .guide-bubble { animation: none; }
+}
+
+/* The chat bar, after iOS 27's Liquid Glass: the settings float above as glass chips (like the suggestion row
+   over the keyboard), and the question sits in a glass capsule with a round send button inside, as in Messages.
+   Glass = a light translucent fill, a strong backdrop blur, and a specular rim that is brightest along the top edge. */
+/* The bar floats over the conversation, so answers scroll behind the glass. */
+#ask-view { position: relative; }
+#query-form.composer {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 30px;
+  background: none;
+  box-shadow: none;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+}
+#query-form.composer::before, #query-form.composer::after { display: none; }
+#query-form .composer-row, #query-form .composer-controls label, #query-form #send {
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+}
+#query-form .composer-row {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 7px 7px 7px 20px;
+  border-radius: 30px;
+  isolation: isolate;
+  transition: box-shadow 0.25s;
+}
+#query-form .composer-row:focus-within {
+  box-shadow:
+    var(--glass-rim),
+    inset 0 0 0 1px rgba(142, 176, 255, 0.3),
+    var(--glass-shadow),
+    0 0 0 5px rgba(10, 132, 255, 0.12);
+}
+/* While an answer is written, the spectrum ring runs round the capsule. */
+#query-form .composer-row::before, #query-form .composer-row::after {
+  content: "";
+  position: absolute;
+  border-radius: inherit;
+  background: var(--spectrum);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s var(--ease-out);
+}
+#query-form .composer-row::before {
+  inset: -1px;
+  z-index: -1;
+  padding: 1.5px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+#query-form .composer-row::after { inset: 6px; z-index: -2; filter: blur(22px); }
+/* At rest the bar carries the backdrop's colours as a faint rim and glow; while an answer runs they turn at full strength. */
+#query-form .composer-row::before { opacity: 0.4; }
+#query-form .composer-row::after { opacity: 0.16; }
+#query-form .composer-row:focus-within::before { opacity: 0.7; }
+#query-form .composer-row:focus-within::after { opacity: 0.26; }
+#query-form:has(#send:disabled) .composer-row::before { opacity: 1; animation: spin 3s linear infinite; }
+#query-form:has(#send:disabled) .composer-row::after { opacity: 0.45; animation: spin 3s linear infinite; }
+#query-form .composer-field { flex: 1; min-width: 0; border-radius: 0; }
+#query-form .composer-field::before, #query-form .composer-field::after { display: none; }
+#query-form textarea {
+  min-height: 0;
+  max-height: 30vh;
+  padding: 8px 4px 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  resize: none;
+  field-sizing: content;
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+#query-form textarea:focus { box-shadow: none; }
+#query-form textarea::placeholder { color: rgba(235, 235, 245, 0.4); }
+#query-form .composer-controls { flex-wrap: nowrap; gap: 8px; padding: 0 6px; }
+#query-form .composer-controls label {
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: rgba(235, 235, 245, 0.62);
+  font-size: 13px;
+  white-space: nowrap;
+  transition: transform 0.15s;
+}
+#query-form .composer-controls label:active { transform: scale(0.96); }
+#query-form select, #query-form input[type="number"] {
+  min-height: 0;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+}
+#query-form select {
+  -webkit-appearance: none;
+  appearance: none;
+  width: auto;
+  field-sizing: content;
+  min-width: 0;
+  max-width: 40vw;
+  padding-right: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%23ebebf5' stroke-opacity='.6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right center / 12px no-repeat;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+#query-form select option { background: #1c1c1e; }
+#query-form input[type="number"] { width: 2.4ch; text-align: center; -moz-appearance: textfield; }
+#query-form input[type="number"]::-webkit-inner-spin-button, #query-form input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+#query-form #send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  min-width: 0;
+  height: 38px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #3a9bff, #0a7cf0);
+  color: #fff;
+  line-height: 1;
+  transition: background 0.2s, color 0.2s, transform 0.15s;
+}
+#query-form #send::before, #query-form #send::after { display: none; }
+#query-form #send svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#query-form #send:active { transform: scale(0.9); }
+#query-form #send:focus-visible { outline: 2px solid #0a84ff; outline-offset: 2px; }
+#query-form:has(textarea:placeholder-shown) #send, #query-form #send:disabled {
+  background: var(--glass-fill);
+  color: rgba(235, 235, 245, 0.55);
+}
+
+/* The RAG mode selector (js/goo-select.mjs): the chip is a button, and the options pull out of it as one liquid
+   strand, then part into glass pills. Same goo and glass as Hassan's menu. */
+#query-form .composer-controls { position: relative; }
+#query-form .goo-select-button {
+  height: 32px;
+  min-height: 0;
+  padding: 0 16px 0 0;
+  border: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 7.5 6 4.5 9 7.5' fill='none' stroke='%23ebebf5' stroke-opacity='.6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right center / 12px no-repeat;
+  box-shadow: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#query-form .goo-select-button::before, #query-form .goo-select-button::after { display: none; }
+#query-form .goo-select-button:focus-visible { outline: 2px solid #0a84ff; outline-offset: 6px; border-radius: 8px; }
+.goo-select {
+  --pill: 34px;
+  --step: 40px;
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 5;
+  visibility: hidden;
+  transition: visibility 0s 0.35s;
+}
+.goo-select.open { visibility: visible; transition: none; }
+.goo-select-goo, .goo-select-list { position: relative; display: grid; gap: calc(var(--step) - var(--pill)); justify-items: start; }
+.goo-select-goo { position: absolute; inset: 0; filter: url(#select-goo); opacity: 0.12; pointer-events: none; }
+.goo-select-blob, .goo-select-option {
+  height: var(--pill);
+  border-radius: 999px;
+  transform-origin: 18px 50%;
+  transform: translateY(calc(var(--k) * var(--step) + var(--step) + 8px)) scale(0.45);
+  transition: transform 0.3s cubic-bezier(0.5, 0, 0.75, 0);
+}
+.goo-select-blob { display: block; background: #c9d6ff; }
+.goo-select.open :is(.goo-select-blob, .goo-select-option) {
+  transform: none;
+  transition: transform 0.58s cubic-bezier(0.34, 1.32, 0.5, 1) calc(var(--k) * 18ms);
+}
+#query-form .goo-select-option {
+  min-height: 0;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  cursor: pointer;
+}
+#query-form .goo-select-option::before, #query-form .goo-select-option::after { display: none; }
+#query-form .goo-select-option:hover, #query-form .goo-select-option:focus-visible {
+  background: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1)), var(--glass-fill);
+  outline: none;
+}
+#query-form .goo-select-option[aria-selected="true"] { box-shadow: var(--glass-rim), inset 0 0 0 1px rgba(142, 176, 255, 0.55), var(--glass-shadow); color: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .goo-select, .goo-select-blob, .goo-select-option, .goo-select.open :is(.goo-select-blob, .goo-select-option) { transition: none; }
+}
+/* The native select stays for its value only; `#query-form select` above would otherwise outrank .visually-hidden. */
+#query-form select.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); opacity: 0; pointer-events: none; }
+/* Inside the drawer the drop zone and the header buttons are the same glass, not panels of their own. */
+#workspace #dropzone { background-color: transparent; }
+#workspace .library .panel-head .icon-button, #refresh-docs, #close-library { background: var(--glass-fill); box-shadow: var(--glass-rim); }
+/* While the mode menu is open it sits above Hassan, who otherwise stands over the chat bar on narrow screens. */
+body:has(.goo-select.open) #workspace { z-index: 31; }
