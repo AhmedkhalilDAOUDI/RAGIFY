@@ -11,6 +11,7 @@ import { mountGoo, mountMosaic, revealWave } from './fx.mjs';
 import { visi, mountVisi } from './visi.mjs';
 import { mountGuide } from './guide.mjs';
 import { mountBackdrop } from './backdrop.mjs';
+import { mountGooSelect } from './goo-select.mjs';
 
 const $ = id => document.getElementById(id);
 const node = (tag, className, content) => {
@@ -415,6 +416,7 @@ $('query-form').addEventListener('submit', async event => {
   busy = false;
   $('send').disabled = false;
 });
+mountGooSelect($('mode'), document.querySelector('label[for="mode"]'));
 $('mode').addEventListener('change', () => {
   $('top-k').disabled = $('mode').value === 'full_context';
 });

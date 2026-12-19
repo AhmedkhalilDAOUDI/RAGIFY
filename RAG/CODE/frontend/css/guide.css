@@ -1,13 +1,32 @@
 /* Visi, the workspace guide: bottom left beside the documents, clear of the composer's Ask button. */
 .assistant { left: 20px; right: auto; bottom: 20px; align-items: flex-start; }
+/* The box stays anchored bottom-left while Hassan travels inside it: let clicks through to the chat bar beneath. */
+.assistant { pointer-events: none; }
+.assistant > * { pointer-events: auto; }
 .assistant-panel { transform-origin: bottom left; }
 .assistant.open .guide-bubble { display: none; }
 
-:root { --visi: 440px; }
+:root {
+  --visi: 440px;
+  /* Liquid Glass, as on the iOS lock screen: almost no frost, the scene shows straight through, and the edge does the
+     work: a bright rim that catches light at the top-left and again at the bottom-right, with a soft shadow under it. */
+  --glass-fill:
+    radial-gradient(130% 100% at 12% 0%, rgba(255, 255, 255, 0.07), transparent 50%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0)),
+    linear-gradient(rgba(10, 14, 24, 0.08), rgba(10, 14, 24, 0.08));
+  /* No blur at all: the scene behind shows through sharp; only a little colour and light come from the glass. */
+  --glass-filter: saturate(150%) brightness(1.12);
+  --glass-rim:
+    inset 1.5px 1.5px 0.5px -0.5px rgba(255, 255, 255, 0.6),
+    inset -1.5px -1.5px 0.5px -0.5px rgba(255, 255, 255, 0.32),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 0 14px rgba(255, 255, 255, 0.05);
+  --glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
 .guide {
   --face: var(--visi);
   --item: 46px;
-  --blob: #2b3753;
+  --blob: #c9d6ff;
   position: relative;
   width: var(--face);
   height: var(--face);
@@ -27,7 +46,7 @@
   bottom: calc(var(--face) / 2 - 60px);
   width: 600px;
   height: calc(8 * 56px + 200px);
-  background: radial-gradient(closest-side, rgba(5, 7, 13, 0.94), rgba(5, 7, 13, 0.82) 60%, transparent);
+  background: radial-gradient(closest-side, rgba(5, 7, 13, 0.4), rgba(5, 7, 13, 0.25) 60%, transparent);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.3s var(--ease-out);
@@ -61,7 +80,8 @@
   height: calc(var(--face) + 8 * 56px + 40px);
   pointer-events: none;
 }
-.guide-goo { z-index: 1; filter: url(#guide-goo); }
+/* The goo strand is a faint light tint under the glass buttons, so the pull-out still reads as one liquid. */
+.guide-goo { z-index: 1; filter: url(#guide-goo); opacity: 0.12; }
 .guide-menu { z-index: 2; }
 
 .guide-blob, .guide-item {
@@ -96,8 +116,20 @@
 }
 .guide-item svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity 0.15s; }
 .guide.menu-shown .guide-item svg { opacity: 1; transition: opacity 0.25s calc(0.12s + var(--k) * 38ms); }
-.guide-item:hover, .guide-item:focus-visible { background: rgba(255, 255, 255, 0.1); outline: none; }
-.guide-item:focus-visible { box-shadow: 0 0 0 2px #8eb0ff; }
+.guide-item, .guide-label {
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+}
+/* Labels sit over bright clouds as well as dark space: a darker fill keeps their text readable. */
+/* The menus share one look: Hassan's buttons and labels and the mode pills are the same clear glass. */
+.guide-label { border: 0; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); }
+.guide-item:hover, .guide-item:focus-visible {
+  background: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1)), var(--glass-fill);
+  outline: none;
+}
+.guide-item:focus-visible { box-shadow: var(--glass-rim), 0 0 0 2px #8eb0ff; }
 
 .guide-label {
   position: absolute;
@@ -106,7 +138,6 @@
   padding: 5px 11px;
   border: 1px solid var(--rule);
   border-radius: 999px;
-  background: rgba(13, 17, 27, 0.94);
   font-size: 13px;
   font-weight: 560;
   white-space: nowrap;
@@ -126,13 +157,16 @@
   width: max-content;
   max-width: min(300px, calc(100vw - 40px));
   padding: 12px 14px;
-  border: 1px solid var(--rule);
+  border: 0;
   border-radius: 16px;
-  background: #121a2a;
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
   color: var(--ink);
   font-size: 14px;
   line-height: 1.45;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
   transform-origin: 30px 100%;
   animation: guide-pop 0.34s var(--ease-out);
 }
@@ -146,9 +180,11 @@
   bottom: -7px;
   width: 12px;
   height: 12px;
-  background: #121a2a;
-  border-right: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
+  background: linear-gradient(rgba(10, 14, 24, 0.08), rgba(10, 14, 24, 0.08));
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  border-right: 1px solid rgba(255, 255, 255, 0.3);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
   transform: rotate(45deg);
 }
 .guide-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
@@ -156,9 +192,10 @@
 .guide-count { margin-right: auto; color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
 .guide-button {
   padding: 6px 12px;
-  border: 1px solid var(--rule);
+  border: 0;
   border-radius: 999px;
-  background: none;
+  background: var(--glass-fill);
+  box-shadow: var(--glass-rim);
   color: var(--ink);
   font-size: 13px;
   font-weight: 600;
@@ -243,7 +280,12 @@ body:has(#conversation .turn) #backdrop { opacity: 0.45; }
   left: 12px;
   width: min(360px, calc(100vw - 24px));
   max-height: none;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  border: 0;
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
   transform: translateX(calc(-100% - 24px));
   visibility: hidden;
   transition: transform 0.45s var(--ease-out), visibility 0s 0.45s;
@@ -289,18 +331,10 @@ body:has(#conversation .turn) #backdrop { opacity: 0.45; }
 }
 #query-form.composer::before, #query-form.composer::after { display: none; }
 #query-form .composer-row, #query-form .composer-controls label, #query-form #send {
-  /* Clear glass: a sheen from the top-left over an almost colourless fill; the blur does the rest. */
-  background:
-    radial-gradient(120% 90% at 15% 0%, rgba(255, 255, 255, 0.14), transparent 55%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
-  -webkit-backdrop-filter: blur(14px) saturate(200%) brightness(1.08);
-  backdrop-filter: blur(14px) saturate(200%) brightness(1.08);
-  box-shadow:
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.42),
-    inset 0 -1px 0.5px rgba(255, 255, 255, 0.10),
-    inset 1px 0 0.5px rgba(255, 255, 255, 0.08),
-    inset -1px 0 0.5px rgba(255, 255, 255, 0.08),
-    0 8px 28px rgba(0, 0, 0, 0.35);
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
 }
 #query-form .composer-row {
   position: relative;
@@ -314,10 +348,9 @@ body:has(#conversation .turn) #backdrop { opacity: 0.45; }
 }
 #query-form .composer-row:focus-within {
   box-shadow:
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.5),
-    inset 0 -1px 0.5px rgba(255, 255, 255, 0.12),
-    inset 0 0 0 1px rgba(142, 176, 255, 0.35),
-    0 8px 28px rgba(0, 0, 0, 0.35),
+    var(--glass-rim),
+    inset 0 0 0 1px rgba(142, 176, 255, 0.3),
+    var(--glass-shadow),
     0 0 0 5px rgba(10, 132, 255, 0.12);
 }
 /* While an answer is written, the spectrum ring runs round the capsule. */
@@ -428,6 +461,84 @@ body:has(#conversation .turn) #backdrop { opacity: 0.45; }
 #query-form #send:active { transform: scale(0.9); }
 #query-form #send:focus-visible { outline: 2px solid #0a84ff; outline-offset: 2px; }
 #query-form:has(textarea:placeholder-shown) #send, #query-form #send:disabled {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.04));
-  color: rgba(235, 235, 245, 0.45);
+  background: var(--glass-fill);
+  color: rgba(235, 235, 245, 0.55);
 }
+
+/* The RAG mode selector (js/goo-select.mjs): the chip is a button, and the options pull out of it as one liquid
+   strand, then part into glass pills. Same goo and glass as Hassan's menu. */
+#query-form .composer-controls { position: relative; }
+#query-form .goo-select-button {
+  height: 32px;
+  min-height: 0;
+  padding: 0 16px 0 0;
+  border: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 7.5 6 4.5 9 7.5' fill='none' stroke='%23ebebf5' stroke-opacity='.6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right center / 12px no-repeat;
+  box-shadow: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#query-form .goo-select-button::before, #query-form .goo-select-button::after { display: none; }
+#query-form .goo-select-button:focus-visible { outline: 2px solid #0a84ff; outline-offset: 6px; border-radius: 8px; }
+.goo-select {
+  --pill: 34px;
+  --step: 40px;
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 5;
+  visibility: hidden;
+  transition: visibility 0s 0.35s;
+}
+.goo-select.open { visibility: visible; transition: none; }
+.goo-select-goo, .goo-select-list { position: relative; display: grid; gap: calc(var(--step) - var(--pill)); justify-items: start; }
+.goo-select-goo { position: absolute; inset: 0; filter: url(#select-goo); opacity: 0.12; pointer-events: none; }
+.goo-select-blob, .goo-select-option {
+  height: var(--pill);
+  border-radius: 999px;
+  transform-origin: 18px 50%;
+  transform: translateY(calc(var(--k) * var(--step) + var(--step) + 8px)) scale(0.45);
+  transition: transform 0.3s cubic-bezier(0.5, 0, 0.75, 0);
+}
+.goo-select-blob { display: block; background: #c9d6ff; }
+.goo-select.open :is(.goo-select-blob, .goo-select-option) {
+  transform: none;
+  transition: transform 0.58s cubic-bezier(0.34, 1.32, 0.5, 1) calc(var(--k) * 18ms);
+}
+#query-form .goo-select-option {
+  min-height: 0;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  cursor: pointer;
+}
+#query-form .goo-select-option::before, #query-form .goo-select-option::after { display: none; }
+#query-form .goo-select-option:hover, #query-form .goo-select-option:focus-visible {
+  background: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1)), var(--glass-fill);
+  outline: none;
+}
+#query-form .goo-select-option[aria-selected="true"] { box-shadow: var(--glass-rim), inset 0 0 0 1px rgba(142, 176, 255, 0.55), var(--glass-shadow); color: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .goo-select, .goo-select-blob, .goo-select-option, .goo-select.open :is(.goo-select-blob, .goo-select-option) { transition: none; }
+}
+/* The native select stays for its value only; `#query-form select` above would otherwise outrank .visually-hidden. */
+#query-form select.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); opacity: 0; pointer-events: none; }
+/* Inside the drawer the drop zone and the header buttons are the same glass, not panels of their own. */
+#workspace #dropzone { background-color: transparent; }
+#workspace .library .panel-head .icon-button, #refresh-docs, #close-library { background: var(--glass-fill); box-shadow: var(--glass-rim); }
+/* While the mode menu is open it sits above Hassan, who otherwise stands over the chat bar on narrow screens. */
+body:has(.goo-select.open) #workspace { z-index: 31; }
