@@ -22,7 +22,7 @@
 textarea, input { caret-color: var(--step-searching); }
 .conversation { scrollbar-color: rgba(190, 205, 255, 0.22) transparent; }
 
-canvas.orb-hero, canvas.orb-dot, canvas.orb-mini { display: block; }
+canvas.orb-dot { display: block; }
 
 /* Empty conversation: the orb is the invitation to ask. */
 .chat-empty {
@@ -30,10 +30,6 @@ canvas.orb-hero, canvas.orb-dot, canvas.orb-mini { display: block; }
   display: grid;
   justify-items: center;
   gap: 8px;
-}
-.chat-empty canvas.orb-hero {
-  width: min(280px, 60vw);
-  aspect-ratio: 1;
 }
 
 /* Step line above each answer: small orb, then what it is doing. */
@@ -69,9 +65,6 @@ canvas.orb-hero, canvas.orb-dot, canvas.orb-mini { display: block; }
 .upload-card .orb-status { grid-row: 1 / span 3; margin: 0; align-self: start; }
 .upload-card .orb-status canvas.orb-dot { width: 32px; height: 32px; }
 
-/* Floating assistant: its mark is a live orb. */
-.assistant-toggle { background: var(--surface); color: var(--ink); border: 1px solid var(--rule); padding-left: 10px; }
-.assistant-toggle canvas.orb-mini { width: 30px; height: 30px; }
 
 @media (prefers-reduced-motion: reduce) {
   .orb-status { transition: none; }
@@ -84,9 +77,6 @@ canvas.orb-hero, canvas.orb-dot, canvas.orb-mini { display: block; }
 /* Header mark and assistant face. */
 .brand { display: inline-flex; align-items: center; gap: 8px; }
 .brand-orb { width: 30px; height: 30px; display: block; }
-.assistant-bot { width: 44px; height: 44px; flex: none; display: block; }
-.assistant-toggle .fx-ring { width: 30px; height: 30px; }
 .assistant-form { border-radius: var(--radius-s); overflow: hidden; }
 .composer-field { display: block; border-radius: var(--radius-s); }
 .composer-field textarea { display: block; }
-.assistant-bot { width: 52px; height: 52px; margin: -6px 0; }

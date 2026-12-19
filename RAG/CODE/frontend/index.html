@@ -3,79 +3,91 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a0b0e">
-  <meta name="description" data-i18n-attr="content:home.meta" content="RAGIFY answers questions about your documents and cites the exact passages it used.">
+  <meta name="theme-color" content="#05070d">
+  <meta name="description" data-i18n-attr="content:meta.description" content="RAGIFY answers questions about your documents and shows the passages each answer is based on.">
   <title>RAGIFY</title>
-  <script>
-  /* Arriving through the fly-through (js/warp.mjs): keep the particles moving from the first byte of this page
-     until the page's scripts load and take over, so the trip never pauses on a frozen frame. */
-  (function () {
-    if (!sessionStorage.getItem("ragify-warp")) return;
-    var root = document.documentElement, c = document.createElement("canvas"), r = Math.min(2, devicePixelRatio || 1);
-    var W = innerWidth, H = innerHeight, F = Math.max(W, H) * 0.32, S = [], on = true, last = performance.now(), i;
-    root.classList.add("warp-in");
-    c.className = "warp"; c.setAttribute("aria-hidden", "true");
-    c.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:1001;pointer-events:none";
-    c.width = W * r; c.height = H * r; root.appendChild(c);
-    var g = c.getContext("2d");
-    for (i = 0; i < 700; i++) S.push([(Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3, Math.random() * 0.98 + 0.02]);
-    function frame(now) {
-      if (!on) return;
-      var dt = Math.min(0.05, (now - last) / 1000); last = now;
-      g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = "#0a0b0e"; g.fillRect(0, 0, W, H); g.lineCap = "round";
-      for (i = 0; i < S.length; i++) {
-        var s = S[i], z0 = s[2]; s[2] -= 3.3 * dt;
-        if (s[2] <= 0.02) { s[2] += 0.98; continue; }
-        g.strokeStyle = "rgba(127,214,255," + (1 - s[2]) + ")"; g.lineWidth = 0.6 + (1 - s[2]) * 2.2;
-        g.beginPath(); g.moveTo(W / 2 + s[0] / z0 * F, H / 2 + s[1] / z0 * F); g.lineTo(W / 2 + s[0] / s[2] * F, H / 2 + s[1] / s[2] * F); g.stroke();
-      }
-      requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-    window.__warpBoot = function () { on = false; c.remove(); };
-  })();
-  </script>
-  <link rel="stylesheet" href="./css/app.css">
-  <link rel="stylesheet" href="./css/home.css">
+  <link rel="stylesheet" href="./css/landing.css">
+  <link rel="stylesheet" href="./css/fx.css">
   <link rel="stylesheet" href="./css/demo-banner.css">
   <script type="module" src="./js/demo-banner.mjs"></script>
   <!-- Older links to /#workspace (gallery variants, bookmarks) open the workspace page. -->
   <script>if (location.hash === "#workspace") location.replace("/workspace/");</script>
-  <script type="module" src="./js/home.mjs"></script>
+  <script type="module" src="./js/landing.mjs"></script>
 </head>
-<body data-page="home">
-  <header class="bar beam" id="bar">
-    <a class="brand" href="#top" aria-label="RAGIFY home" data-i18n-attr="aria-label:app.home">
-      <canvas data-orb="brand" data-dots="70" data-interactive aria-hidden="true"></canvas><span>RAGIFY</span>
+<body>
+  <header class="top">
+    <a class="brand" href="#top" aria-label="RAGIFY home" data-i18n-attr="aria-label:nav.home">
+      <canvas class="brand-orb" data-orb="brand" data-dots="70" aria-hidden="true"></canvas>RAGIFY
     </a>
-    <div class="bar-end">
-      <div class="lang" role="group" aria-label="Language" data-i18n-attr="aria-label:app.language">
+    <nav aria-label="Main navigation" data-i18n-attr="aria-label:nav.main">
+      <a href="#how" data-i18n="nav.how">How it works</a>
+      <a href="#modes" data-i18n="nav.modes">Retrieval modes</a>
+      <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:nav.lang" data-lang-switch>
         <button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="fr" lang="fr">FR</button>
       </div>
-    </div>
+    </nav>
   </header>
 
   <main id="top">
     <section class="hero" aria-labelledby="hero-title">
-      <canvas class="hero-aura" aria-hidden="true"></canvas>
-      <canvas class="hero-orb" data-orb-target data-dots="420" aria-hidden="true"></canvas>
-      <h1 id="hero-title"><a class="pw-link" href="/workspace/" data-start><span class="pw" data-particle-word data-i18n="home.title.ask">Ask</span></a><span data-i18n="home.title.mid"> once, see </span><a class="pw-link" href="#more" data-more><span class="pw" data-particle-word data-i18n="home.title.more">more</span></a><span data-i18n="home.title.end">.</span></h1>
+      <div class="hero-copy">
+        <h1 id="hero-title" data-i18n="hero.title">Ask your documents. Check every answer against its source.</h1>
+        <p class="lede" data-i18n="hero.lede">RAGIFY indexes your PDFs, Word files and notes, answers questions about them, and links each sentence of the answer to the passage it came from.</p>
+        <div class="actions">
+          <a class="button primary metal" href="/workspace/" data-wave data-i18n="hero.open">Open workspace</a>
+          <a class="button quiet" href="#how" data-i18n="hero.how">See how it works</a>
+        </div>
+      </div>
+      <figure class="hero-orb">
+        <canvas data-hero-orb aria-hidden="true"></canvas>
+        <figcaption aria-live="off">
+          <span class="step-name" data-hero-step></span>
+          <span class="step-text" data-hero-text></span>
+        </figcaption>
+        <button type="button" class="pause" data-hero-pause aria-pressed="false" data-i18n-attr="aria-label:orbs.pause" aria-label="Pause the animation">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M9 6v12M15 6v12"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg>
+        </button>
+      </figure>
     </section>
 
+    <section class="how" id="how" aria-labelledby="how-title">
+      <h2 id="how-title" data-i18n="story.label">How an answer is built</h2>
+      <p class="section-lede" data-i18n="orbs.howLede">Each orb below is one step of the pipeline, moving the way the workspace orb moves while that step runs.</p>
+      <div class="phase">
+        <h3 data-i18n="story.phase1">Indexing your documents</h3>
+        <ol class="steps" data-steps="1-5"></ol>
+      </div>
+      <div class="phase">
+        <h3 data-i18n="story.phase2">Answering a question</h3>
+        <ol class="steps" start="6" data-steps="6-10"></ol>
+      </div>
+    </section>
+
+    <section class="modes" id="modes" aria-labelledby="modes-title">
+      <div class="modes-intro">
+        <h2 id="modes-title" data-i18n="modes.title">Six retrieval modes</h2>
+        <p data-i18n="modes.lede">Switch mode per question to see how the retrieval strategy changes the passages found and the answer written. Research mode shows every ranking, score and timing behind the answer.</p>
+      </div>
+      <dl class="mode-list">
+        <div><canvas data-orb="linking" data-dots="90" aria-hidden="true"></canvas><dt>GraphRAG</dt><dd data-i18n="modes.graphrag">Hybrid search, then expansion through linked entities, then reranking.</dd></div>
+        <div><canvas data-orb="ranking" data-dots="90" aria-hidden="true"></canvas><dt data-i18n="modes.hybrid_rerank.name">Hybrid with reranking</dt><dd data-i18n="modes.hybrid_rerank">Meaning and keyword results combined, then reordered by a reranking model.</dd></div>
+        <div><canvas data-orb="searching" data-dots="90" aria-hidden="true"></canvas><dt data-i18n="modes.hybrid.name">Hybrid</dt><dd data-i18n="modes.hybrid">Meaning and keyword rankings merged with reciprocal rank fusion.</dd></div>
+        <div><canvas data-orb="embedding" data-dots="90" aria-hidden="true"></canvas><dt data-i18n="modes.dense.name">Dense</dt><dd data-i18n="modes.dense">Passages closest in meaning to the question.</dd></div>
+        <div><canvas data-orb="reading" data-dots="90" aria-hidden="true"></canvas><dt data-i18n="modes.sparse.name">Sparse</dt><dd data-i18n="modes.sparse">Passages that share the question's terms (BM25).</dd></div>
+        <div><canvas data-orb="composing" data-dots="90" aria-hidden="true"></canvas><dt data-i18n="modes.llm.name">LLM only</dt><dd data-i18n="modes.llm">The model answers without your documents. A baseline for comparison.</dd></div>
+      </dl>
+    </section>
+
+    <section class="close" aria-labelledby="cta-title">
+      <canvas data-orb="done" data-dots="160" aria-hidden="true"></canvas>
+      <h2 id="cta-title" data-i18n="cta.title">Start with your own documents.</h2>
+      <a class="button primary metal" href="/workspace/" data-wave data-i18n="hero.open">Open workspace</a>
+    </section>
   </main>
 
-  <section id="more" class="more" hidden tabindex="-1" role="dialog" aria-modal="true" aria-label="MORE: how RAGIFY answers, step by step" data-i18n-attr="aria-label:more.label">
-    <canvas class="more-canvas" aria-hidden="true"></canvas>
-    <p class="more-hint" data-i18n="more.hint">Scroll, click or use the arrow keys. Space pauses.</p>
-    <p class="more-paused" hidden data-i18n="more.paused">Paused</p>
-    <button class="more-close" type="button" data-i18n="more.close">Close</button>
-    <div class="more-caption"><span class="more-num">01</span><h2 class="more-name" aria-live="polite">Upload</h2><p class="more-def"></p></div>
-    <div class="more-end">
-      <a class="button big" href="/workspace/" data-start data-i18n="home.start">Start asking</a>
-      <button class="button quiet big" type="button" data-more-replay data-i18n="more.replay">Watch again</button>
-    </div>
-    <ol class="more-ticks"></ol>
-  </section>
-
+  <footer class="foot">
+    <span>RAGIFY</span>
+    <span data-i18n="footer.program">Executive Master in Data Engineering, EHTP, 2025–2026</span>
+  </footer>
 </body>
 </html>

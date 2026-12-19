@@ -58,8 +58,8 @@ def test_workspace_opens_without_sign_in_upload_ask_cite(server, page, tmp_path)
     doc = tmp_path / "policy.md"
     doc.write_text("# Policy\n\nA fact.\n")
     page.set_input_files("#file-input", str(doc))
-    playwright.expect(page.locator("#doc-list")).to_contain_text("policy.md")
+    playwright.expect(page.locator("#document-list")).to_contain_text("policy.md")
 
     page.fill("#question", "What is the fact?")
     page.click("#send")
-    playwright.expect(page.locator("#thread")).to_contain_text("A fact")
+    playwright.expect(page.locator("#conversation")).to_contain_text("A fact")

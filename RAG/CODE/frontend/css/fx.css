@@ -1,7 +1,7 @@
 /*
   Effects shared by the home page and the workspace. Each one marks a job:
   beam = work in progress, metal = the main way in, glow = the assistant is thinking,
-  ring = the assistant button is busy, goo = which view is open.
+  goo = which view is open.
 */
 @property --fx-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 @property --fx-x { syntax: '<percentage>'; inherits: false; initial-value: 50%; }
@@ -64,18 +64,6 @@
 [data-glow="on"]::after { opacity: 1; animation-play-state: running; }
 @keyframes fx-sweep { from { --fx-x: 15%; } to { --fx-x: 85%; } }
 
-/* Ring: a spectrum ring with a running highlight around the assistant button's orb while busy. */
-.fx-ring { position: relative; display: grid; place-items: center; }
-.fx-ring::after {
-  content: ""; position: absolute; inset: -4px; border-radius: 50%; pointer-events: none;
-  background: conic-gradient(from var(--fx-angle), rgba(104, 220, 200, 0.1), #68dcc8, #8eb0ff, #aa96ff, #f6c468, rgba(104, 220, 200, 0.1));
-  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
-  mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
-  opacity: 0; transition: opacity 0.3s ease;
-  animation: fx-spin 1.2s linear infinite paused;
-}
-[data-busy="true"] .fx-ring::after { opacity: 1; animation-play-state: running; }
-
 /* Goo: the selected-view pill is liquid; it melts out of one tab and into the other. */
 .goo { position: relative; isolation: isolate; }
 .goo-layer { position: absolute; inset: 0; z-index: -1; filter: url(#fx-goo); pointer-events: none; }
@@ -85,6 +73,6 @@
 .goo button[aria-selected="true"] { color: #05070d !important; }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-beam]::before, [data-beam]::after, .metal::before, [data-glow]::after, .fx-ring::after { animation: none; }
+  [data-beam]::before, [data-beam]::after, .metal::before, [data-glow]::after { animation: none; }
   .goo-blob { transition: none; }
 }

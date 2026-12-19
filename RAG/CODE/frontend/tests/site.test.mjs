@@ -5,29 +5,27 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 const root = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8');
 
-test('the home page is the new landing: assets, sections, workspace links and old-link redirect', () => {
+test('the home page is the orb landing, with the workspace links, sections and old-link redirect', () => {
   const home = read('index.html');
-  for (const asset of ['./css/app.css', './css/home.css', './js/home.mjs', './css/demo-banner.css', './js/demo-banner.mjs']) assert.ok(home.includes(asset), asset);
-  for (const id of ['top', 'more']) assert.match(home, new RegExp(`id="${id}"`));
-  assert.ok((home.match(/href="\/workspace\/" data-start/g) || []).length >= 1);
-  assert.ok((home.match(/href="#more" data-more/g) || []).length >= 1);
-  assert.doesNotMatch(read('workspace/index.html'), /auth-dialog|id="signin"/);
+  for (const asset of ['./css/landing.css', './js/landing.mjs', './css/demo-banner.css', './js/demo-banner.mjs']) assert.ok(home.includes(asset), asset);
+  for (const id of ['how', 'modes', 'top']) assert.match(home, new RegExp(`id="${id}"`));
+  assert.ok((home.match(/href="\/workspace\/"/g) || []).length >= 2);
+  assert.match(home, /data-hero-orb/);
   assert.match(home, /location\.hash === "#workspace"\) location\.replace\("\/workspace\/"\)/);
-  // The orb glides between pages with a cross-document view transition.
-  for (const page of [home, read('workspace/index.html')]) assert.match(page, /sessionStorage\.getItem\("ragify-warp"\)/);
 });
 
-test('the workspace page loads the new app, its dialogs and its assets', () => {
+test('the workspace page loads the app with no sign-in, and every id the script looks up exists', () => {
   const page = read('workspace/index.html');
   assert.match(page, /<body data-page="workspace">/);
-  assert.match(page, /href="\.\.\/css\/app\.css"/);
-  assert.match(page, /src="\.\.\/js\/workspace\.mjs"/);
-  for (const id of ['thread', 'ask-form', 'question', 'graph-view', 'docs', 'history-list', 'delete-dialog', 'popover']) {
+  assert.match(page, /href="\.\.\/css\/style\.css"/);
+  assert.match(page, /src="\.\.\/js\/main\.mjs"/);
+  for (const id of ['workspace', 'library', 'query-form', 'question', 'send', 'conversation', 'graph-view', 'guide', 'backdrop', 'delete-dialog']) {
     assert.match(page, new RegExp(`id="${id}"`), id);
   }
-  // Every id the script looks up exists in the page.
-  const script = read('js/workspace.mjs');
-  for (const [, id] of script.matchAll(/\$\('([a-z-]+)'\)/g)) assert.match(page, new RegExp(`id="${id}"`), id);
+  assert.doesNotMatch(page, /auth-dialog|signin|signout/);
+  const main = read('js/main.mjs');
+  assert.doesNotMatch(main, /\/api\/auth|Authorization/);
+  for (const [, id] of main.matchAll(/\$\('([\w-]+)'\)/g)) assert.match(page, new RegExp(`id="${id}"`), id);
 });
 
 test('the gallery links every variant folder, and each has a page and a thumbnail', () => {
