@@ -6,24 +6,22 @@ import { createOrb } from './orb.mjs';
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
 
-// Tinted towards the orb palette's blue. No ball while working: Visi keeps a face so it can look at the status bubble.
-// Each feeling runs from a light head to the interface's own navy, so Visi's body fades into the page.
-// The hues are the workspace's step colours (css/orbs.css): blue, violet, teal, green, amber, coral.
-const NAVY = '#16203a';
+// Warm slate and dusty blue, with different warmth for Hassan's expressions.
+const GRAPHITE = '#273446';
 const FEELINGS = {
-  calm: ['#dbe5ff', '#8eb0ff', NAVY],
-  warm: ['#e4ddff', '#aa96ff', NAVY],
-  curious: ['#d4f5ee', '#68dcc8', NAVY],
-  delighted: ['#ddf6e4', '#86e2a0', NAVY],
-  unsure: ['#fbecc8', '#f6c468', NAVY],
-  startled: ['#f4f7ff', '#8eb0ff', NAVY],
-  angry: ['#ffd8d1', '#ff8a7a', NAVY],
-  deflated: ['#c3cbe0', '#6b7a99', NAVY],
-  docile: ['#dbe5ff', '#aa96ff', NAVY],
-  disdainful: ['#d0d6e6', '#8a96b4', NAVY],
-  neutral: ['#dfe5f2', '#9fb0d0', NAVY],
+  calm: ['#dde8f1', '#94a6bb', GRAPHITE],
+  warm: ['#e1edf7', '#7ca6cd', GRAPHITE],
+  curious: ['#e4edf5', '#7997b5', GRAPHITE],
+  delighted: ['#e6f3ff', '#83b0da', GRAPHITE],
+  unsure: ['#d5e1ec', '#889db4', GRAPHITE],
+  startled: ['#eff7ff', '#9bbfe0', GRAPHITE],
+  angry: ['#eacbd4', '#a85c76', GRAPHITE],
+  deflated: ['#c5cfda', '#75849a', GRAPHITE],
+  docile: ['#dce8f2', '#829cb6', GRAPHITE],
+  disdainful: ['#cbd7e4', '#7a8da4', GRAPHITE],
+  neutral: ['#dce6ef', '#95a8bd', GRAPHITE],
 };
-export const visi = createVisi({ figure: 'visitor', restingMood: 'warm', ballWhileWorking: false, colours: { tint: '#8eb0ff', feelings: FEELINGS } });
+export const visi = createVisi({ figure: 'visitor', restingMood: 'warm', ballWhileWorking: false, colours: { tint: '#aa6b82', feelings: FEELINGS } });
 
 const faces = new Set();
 

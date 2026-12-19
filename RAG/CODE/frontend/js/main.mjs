@@ -1,4 +1,4 @@
-import { applyI18n, getLang, mountLangSwitch, setLang, t } from './i18n.mjs';
+import { addStrings, applyI18n, getLang, mountLangSwitch, setLang, t } from './i18n.mjs';
 import './i18n-workspace.mjs';
 import { apiRequest, mapApiError } from './api.mjs';
 import { createSSEParser } from './sse.mjs';
@@ -32,6 +32,39 @@ const graph = mountGraph($('graph-view'), {
   onAsk: question => { openAssistant(); askAssistant(question); },
 });
 let currentDocuments = null;
+let documentsOffline = false;
+let requestOffline = false;
+const reviewStrings = {
+  en: {
+    'review.documents': 'Documents +', 'review.loading': 'Checking documents…',
+    'review.offline': 'Server unavailable. Your question cannot be sent right now.',
+    'review.empty': 'Add a document to start.', 'review.indexing': 'Indexing documents…',
+    'review.ready.one': '{count} document ready', 'review.ready.other': '{count} documents ready',
+    'review.close': 'Close source', 'review.source': 'Source passage',
+  },
+  fr: {
+    'review.documents': 'Documents +', 'review.loading': 'Vérification des documents…',
+    'review.offline': 'Serveur indisponible. Votre question ne peut pas être envoyée.',
+    'review.empty': 'Ajoutez un document pour commencer.', 'review.indexing': 'Indexation des documents…',
+    'review.ready.one': '{count} document prêt', 'review.ready.other': '{count} documents prêts',
+    'review.close': 'Fermer la source', 'review.source': 'Passage source',
+  },
+};
+addStrings(reviewStrings);
+applyI18n(document);
+function updateReadiness() {
+  const status = $('workspace-readiness');
+  const offline = documentsOffline || requestOffline;
+  status.classList.toggle('offline', offline);
+  $('send').disabled = busy || offline;
+  const ready = currentDocuments?.filter(doc => !doc.status || doc.status === 'indexed' || doc.status === 'ready').length || 0;
+  const indexing = uploading || currentDocuments?.some(doc => ['uploading', 'indexing', 'processing', 'pending'].includes(doc.status));
+  const key = offline ? 'offline' : indexing ? 'indexing' : !currentDocuments ? 'loading' : !ready ? 'empty' : ready === 1 ? 'ready.one' : 'ready.other';
+  localized(status, 'review.' + key, { count: ready });
+}
+function candidateFilename(candidate) {
+  return candidate.filename || currentDocuments?.find(doc => doc.doc_id === (candidate.doc_id || candidate.document_id))?.filename;
+}
 const researchResults = new WeakMap();
 const sourceCards = new WeakMap();
 function localized(element, key, vars = {}) {
@@ -133,8 +166,10 @@ async function loadDocuments() {
   try {
     const documents = await apiRequest('/api/documents');
     currentDocuments = documents;
+    documentsOffline = requestOffline = false;
     renderDocuments(documents);
-  } catch (error) { delete $('library-status').dataset.i18nDynamic; handleError(error, $('library-status')); }
+  } catch (error) { documentsOffline = true; delete $('library-status').dataset.i18nDynamic; handleError(error, $('library-status')); }
+  updateReadiness();
 }
 $('refresh-docs').addEventListener('click', loadDocuments);
 $('cancel-delete').addEventListener('click', () => $('delete-dialog').close());
@@ -163,8 +198,8 @@ function uploadFiles(files) { for (const file of files) uploadFile(file); }
 async function uploadFile(file) {
   await uploadLimitReady;
   const card = node('div', 'upload-card');
-  uploading++; $('dropzone').dataset.beam = 'on';
-  const settle = () => { uploading = Math.max(0, uploading - 1); if (!uploading) $('dropzone').dataset.beam = 'off'; };
+  uploading++; updateReadiness(); $('dropzone').dataset.beam = 'on';
+  const settle = () => { uploading = Math.max(0, uploading - 1); updateReadiness(); if (!uploading) $('dropzone').dataset.beam = 'off'; };
   const step = orbStatus('reading');
   step.el.querySelector('.orb-label').remove();
   card.append(step.el, node('strong', '', file.name));
@@ -235,10 +270,10 @@ function sourceCard(source) {
   card.tabIndex = -1;
   card.dataset.sourceNumber = String(number);
   sourceCards.set(card, source);
-  card.append(node('h4', '', `[${number}] ${candidate.title || t('documents.untitled')}`));
+  card.append(node('h4', '', `[${number}] ${candidate.title || candidateFilename(candidate) || t('documents.untitled')}`));
   const section = Array.isArray(candidate.section_path) ? candidate.section_path.join(' › ') : candidate.section_path;
-  card.append(node('p', 'source-meta', [candidate.page != null ? t('source.page', { page: candidate.page }) : null, section || null].filter(Boolean).join(', ')));
-  card.append(node('p', '', passageText(candidate.text)));
+  card.append(node('p', 'source-meta', [candidateFilename(candidate), candidate.page != null ? t('source.page', { page: candidate.page }) : null, section || null].filter(Boolean).join(', ')));
+  card.append(node('p', '', candidate.text || ''));
   return card;
 }
 function renderAnswer(container, text, sources) {
@@ -255,11 +290,15 @@ function renderAnswer(container, text, sources) {
       button.dataset.sourceNumber = String(number);
       button.setAttribute('aria-label', t('source.show', { number }));
       button.addEventListener('click', () => {
-        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        card.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'center' });
-        card.focus();
-        card.classList.add('highlight');
-        setTimeout(() => card.classList.remove('highlight'), 1800);
+        const panel = container.parentElement.querySelector('.evidence-preview');
+        const content = sourceCard(sourceCards.get(card));
+        const close = localized(node('button', 'evidence-close'), 'review.close');
+        close.type = 'button';
+        close.addEventListener('click', () => { panel.hidden = true; panel.parentElement.classList.remove('has-evidence'); button.focus(); });
+        panel.replaceChildren(close, content);
+        panel.hidden = false;
+        panel.parentElement.classList.add('has-evidence');
+        content.focus({ preventScroll: true });
       });
       container.append(button);
     });
@@ -343,7 +382,12 @@ async function ask(question, mode, topK, research, conversation = $('conversatio
   answer.setAttribute('aria-live', 'polite');
   answer.setAttribute('aria-atomic', 'false');
   const sources = node('div', 'source-list');
-  turn.append(answer, sources);
+  const layout = node('div', 'evidence-layout');
+  const preview = node('aside', 'evidence-preview');
+  preview.hidden = true;
+  preview.setAttribute('aria-label', t('review.source'));
+  layout.append(answer, preview);
+  turn.append(layout);
   conversation.append(turn);
   conversation.scrollTop = conversation.scrollHeight;
   let partial = '';
@@ -389,6 +433,7 @@ async function ask(question, mode, topK, research, conversation = $('conversatio
     parser.finish();
     if (!completed) throw new Error(t('answer.streamEnded'));
   } catch (error) {
+    if (error.status >= 500 || error instanceof TypeError) { requestOffline = true; updateReadiness(); }
     status.set('failed');
     visi.idle();
     visi.feel('deflated', { hold: 3 });
@@ -401,7 +446,7 @@ async function ask(question, mode, topK, research, conversation = $('conversatio
 }
 $('query-form').addEventListener('submit', async event => {
   event.preventDefault();
-  if (busy) return;
+  if (busy || documentsOffline || requestOffline) return;
   const question = $('question').value.trim();
   const topK = Number($('top-k').value);
   if (!question || !Number.isInteger(topK) || topK < 1 || topK > 40) { $('top-k').reportValidity(); return; }
@@ -414,7 +459,7 @@ $('query-form').addEventListener('submit', async event => {
   answering--; brandState();
   $('question-field').dataset.beam = 'off';
   busy = false;
-  $('send').disabled = false;
+  updateReadiness();
 });
 mountGooSelect($('mode'), document.querySelector('label[for="mode"]'));
 $('mode').addEventListener('change', () => {
@@ -466,6 +511,8 @@ $('question').addEventListener('keydown', event => {
   }
 });
 
+$('quick-documents').addEventListener('click', () => { setLibrary(true); $('file-input').click(); });
+updateReadiness();
 showWorkspace();
 
 // Floating assistant: the same streamed, cited answers, on every page.
@@ -533,9 +580,9 @@ document.addEventListener('langchange', () => {
     const source = sourceCards.get(card);
     if (!source) continue;
     const candidate = source.candidate || source;
-    card.querySelector('h4').textContent = `[${source.number}] ${candidate.title || t('documents.untitled')}`;
+    card.querySelector('h4').textContent = `[${source.number}] ${candidate.title || candidateFilename(candidate) || t('documents.untitled')}`;
     const section = Array.isArray(candidate.section_path) ? candidate.section_path.join(' › ') : candidate.section_path;
-    card.querySelector('.source-meta').textContent = [candidate.page != null ? t('source.page', { page: candidate.page }) : null, section || null].filter(Boolean).join(', ');
+    card.querySelector('.source-meta').textContent = [candidateFilename(candidate), candidate.page != null ? t('source.page', { page: candidate.page }) : null, section || null].filter(Boolean).join(', ');
   }
   for (const button of document.querySelectorAll('.citation[data-source-number]')) {
     button.setAttribute('aria-label', t('source.show', { number: button.dataset.sourceNumber }));

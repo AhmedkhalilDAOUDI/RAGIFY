@@ -2,7 +2,7 @@
 // in a cloud of its own colour, and the whole space turns slowly. Now and then a query lands: lines reach out to
 // its nearest passages and they light up, the way retrieval finds them. ask() fires one for every question.
 
-const COLOURS = ['#8eb0ff', '#aa96ff', '#68dcc8', '#f6c468', '#86e2a0'];
+const COLOURS = ['#a6b7c9', '#82a9cf', '#77859a', '#5982ae', '#c5ceda'];
 const PER_CLOUD = 64;
 const HITS = 6;
 const QUERY_LIFE = 4800;

@@ -10,9 +10,8 @@
   <link rel="stylesheet" href="../css/orbs.css">
   <link rel="stylesheet" href="../css/fx.css">
   <link rel="stylesheet" href="../css/guide.css">
-  <link rel="stylesheet" href="../css/demo-banner.css">
-  <script type="module" src="../js/demo-banner.mjs"></script>
   <script type="module" src="../js/main.mjs"></script>
+<link rel="stylesheet" href="../css/workspace-review.css">
 </head>
 <body data-page="workspace">
   <canvas id="backdrop" aria-hidden="true"></canvas>
@@ -69,6 +68,7 @@
           </div>
         </div>
         <form id="query-form" class="composer">
+          <p id="workspace-readiness" class="workspace-readiness" role="status"></p>
           <label for="question" class="visually-hidden" data-i18n="workspace.question">Your question</label>
           <div class="composer-controls">
             <label for="mode"><span class="visually-hidden" data-i18n="workspace.mode">Mode</span>
@@ -86,6 +86,7 @@
           </div>
           <div class="composer-row">
             <span class="composer-field" id="question-field" data-beam="off"><textarea id="question" rows="1" maxlength="4000" required placeholder="Ask about your documents" data-i18n-attr="placeholder:workspace.questionPlaceholder"></textarea></span>
+            <button id="quick-documents" class="button quick-documents" type="button" aria-controls="library" title="Upload files" data-i18n-attr="title:guide.upload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" transform="rotate(180 12 12)"/></svg><span class="visually-hidden" data-i18n="guide.upload">Upload files</span></button>
             <button id="send" class="button button-primary" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span class="visually-hidden" data-i18n="workspace.ask">Ask</span></button>
           </div>
         </form>

@@ -330,7 +330,7 @@ body:has(#conversation .turn) #backdrop { opacity: 0.45; }
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
 }
 #query-form.composer::before, #query-form.composer::after { display: none; }
-#query-form .composer-row, #query-form .composer-controls label, #query-form #send {
+#query-form .composer-row, #query-form .composer-controls label, #query-form :is(#send, #quick-documents) {
   background: var(--glass-fill);
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
@@ -439,7 +439,7 @@ body:has(#conversation .turn) #backdrop { opacity: 0.45; }
 #query-form select option { background: #1c1c1e; }
 #query-form input[type="number"] { width: 2.4ch; text-align: center; -moz-appearance: textfield; }
 #query-form input[type="number"]::-webkit-inner-spin-button, #query-form input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-#query-form #send {
+#query-form :is(#send, #quick-documents) {
   display: grid;
   place-items: center;
   flex: none;
@@ -456,11 +456,11 @@ body:has(#conversation .turn) #backdrop { opacity: 0.45; }
   line-height: 1;
   transition: background 0.2s, color 0.2s, transform 0.15s;
 }
-#query-form #send::before, #query-form #send::after { display: none; }
-#query-form #send svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-#query-form #send:active { transform: scale(0.9); }
-#query-form #send:focus-visible { outline: 2px solid #0a84ff; outline-offset: 2px; }
-#query-form:has(textarea:placeholder-shown) #send, #query-form #send:disabled {
+#query-form :is(#send, #quick-documents)::before, #query-form :is(#send, #quick-documents)::after { display: none; }
+#query-form :is(#send, #quick-documents) svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#query-form :is(#send, #quick-documents):active { transform: scale(0.9); }
+#query-form :is(#send, #quick-documents):focus-visible { outline: 2px solid #0a84ff; outline-offset: 2px; }
+#query-form:has(textarea:placeholder-shown) :is(#send, #quick-documents), #query-form #send:disabled {
   background: var(--glass-fill);
   color: rgba(235, 235, 245, 0.55);
 }
